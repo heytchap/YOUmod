@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Community Discussions & General Feedback
+    url: https://github.com/heytchap/YOUmod/discussions
+    about: Ask questions, share espresso profiles, or discuss ideas with other Sanremo YOU owners.
+  - name: YOUmod Firmware Builder (Web Patcher)
+    url: https://heytchap.github.io/YOUmod/
+    about: Build verified YOUmod images locally in your browser from official Sanremo D2.13 / P3.10 firmware.

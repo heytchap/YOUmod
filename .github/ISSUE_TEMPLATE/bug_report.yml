@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a firmware, UI, iOS app, or patcher bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Display Firmware (image.bin)
+        - Power Board Firmware (Midi.bin)
+        - iOS App (YOUmodApp)
+        - Web / CLI Patcher
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Installed Versions
+      description: Check Settings -> System info on the machine.
+      placeholder: "e.g., YOUmod v0.4.0 (Display D2.13 smooth2, Power P3.10 v2 12.21)"
+    validations:
+      required: true
+  - type: dropdown
+    id: water_source
+    attributes:
+      label: Machine Setup
+      options:
+        - Water tank
+        - Plumbed-in (direct line)
+        - Not applicable
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select profile ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Photos, videos, or telemetry logs
+      description: Attach screen photos, Boot Guard messages, or shot logs if available.

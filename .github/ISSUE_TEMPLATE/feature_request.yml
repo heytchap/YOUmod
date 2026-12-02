@@ -1,0 +1,30 @@
+name: Feature Request
+description: Suggest an improvement to YOUmod firmware, UI, or the iOS app
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Extraction / Profiling Engine (Power board)
+        - Touchscreen UI / UX (Display board)
+        - Preset Library / Shot Coach
+        - iOS Companion App (YOUmodApp)
+        - Tools / Web Patcher
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or workflow would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe how you'd like it to work on the machine or in the app.
+    validations:
+      required: true

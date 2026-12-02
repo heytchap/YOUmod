@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUmod — Custom Firmware &amp; Builder for the Sanremo YOU</title>
+<style>
+  :root {
+    --bg: #0d0f13;
+    --surface: #151922;
+    --surface-2: #1c222e;
+    --border: #2a3140;
+    --text: #eef1f6;
+    --muted: #9aa4b6;
+    --accent: #d98245;
+    --accent-hover: #e69257;
+    --ok: #3cc68a;
+    --err: #ef6461;
+    --warn: #e5b84b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.85rem;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(217, 130, 69, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(217, 130, 69, 0.35);
+  }
+  .subtitle {
+    color: var(--muted);
+    margin: 4px 0 0;
+    font-size: 0.96rem;
+  }
+
+  /* Single-line top navigation bar */
+  .topnav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 22px;
+  }
+  .topnav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .topnav a:hover {
+    border-color: var(--accent);
+    background: rgba(217, 130, 69, 0.1);
+    text-decoration: none;
+  }
+  .topnav a.cta {
+    background: rgba(217, 130, 69, 0.14);
+    border-color: rgba(217, 130, 69, 0.4);
+    color: var(--accent);
+  }
+  .topnav a.cta:hover {
+    background: var(--accent);
+    color: #0d0f13;
+  }
+
+  /* Showcase GIFs */
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .section-title span {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .showcase-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 305px));
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .shot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .shot-card h3 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .shot-card img {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+    margin: 0 auto 10px;
+    image-rendering: pixelated;
+  }
+  .shot-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Full-scope Features Grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .feat-card h3 {
+    margin: 0 0 8px;
+    font-size: 0.96rem;
+    color: var(--accent);
+  }
+  .feat-card ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .feat-card li { margin-bottom: 5px; }
+  .feat-card strong { color: var(--text); }
+
+  .divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 26px 0 22px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d0f13;
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  p { margin: 0 0 12px; color: var(--muted); font-size: 0.93rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    width: 100%;
+    max-width: 100%;
+  }
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover {
+    border-color: var(--accent);
+    background: rgba(217, 130, 69, 0.08);
+  }
+  .dropzone strong { display: block; font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+  .dropzone span { font-size: 0.86rem; color: var(--muted); }
+  input[type="file"] { display: none; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); text-decoration: none; }
+  .btn.primary {
+    background: var(--accent);
+    color: #0d0f13;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .status-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .status-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+  .status-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .pill {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .pill.wait { background: rgba(154,164,182,0.14); color: var(--muted); }
+  .pill.ok { background: rgba(60,198,138,0.16); color: var(--ok); }
+  .pill.err { background: rgba(239,100,97,0.16); color: var(--err); }
+  .hash {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    word-break: break-all;
+    margin-top: 4px;
+  }
+  .msg {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .msg.show { display: block; }
+  .msg.err { background: rgba(239,100,97,0.12); border: 1px solid rgba(239,100,97,0.35); color: #ffb3b2; }
+  .msg.ok { background: rgba(60,198,138,0.12); border: 1px solid rgba(60,198,138,0.35); color: #a7f3d0; }
+  ul.highlights {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  ul.highlights li { margin-bottom: 4px; }
+  .notice {
+    border-left: 3px solid var(--warn);
+    padding: 10px 14px;
+    background: rgba(229,184,75,0.08);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    .topnav { grid-template-columns: repeat(2, 1fr); }
+    .showcase-grid, .showcase-grid-2 { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span>YOUmod</span> for Sanremo YOU</h1>
+      <p class="subtitle">Open-source custom firmware (Display D2.13 + Power P3.10) &amp; iOS companion app.</p>
+    </div>
+    <span class="badge" id="verBadge">Loading…</span>
+  </header>
+
+  <nav class="topnav" aria-label="Community and Repository Links">
+    <a class="cta" href="https://github.com/heytchap/YOUmod" target="_blank" rel="noopener">GitHub Repo &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Report a Bug &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/issues/new?template=shot_feedback.yml" target="_blank" rel="noopener">Shot Feedback &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/issues/new?template=feature_request.yml" target="_blank" rel="noopener">Feature Request &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">Discussions &nearr;</a>
+  </nav>
+
+  <h2 class="section-title">YOUmod in Action <span>Real v0.4.0 firmware captures</span></h2>
+  <div class="showcase-grid">
+    <div class="shot-card">
+      <h3>1. Pro+ Homescreen &amp; 4 Themes</h3>
+      <img src="media/04_pro_plus_home.gif" alt="Pro+ Home layout cycling Dark, White, Light Grey, and Grey themes">
+      <p><strong>Pro+</strong> layout with hero testing curve + 2&times;2 saved profile charts, live boiler status, and 4 instant neutral themes.</p>
+    </div>
+    <div class="shot-card">
+      <h3>2. Homescreen &rarr; Live Shot</h3>
+      <img src="media/01_home_to_shot.gif?v=3" alt="Homescreen to Live Shot workflow">
+      <p>Real-time pressure (<code>bar</code>) &amp; flow (<code>ml/s</code>) curves, stage progress, Ghost Curve overlay, and live Paddle/Manual flow.</p>
+    </div>
+    <div class="shot-card">
+      <h3>3. Shot &rarr; Post-Shot Coach</h3>
+      <img src="media/02_shot_to_coach.gif?v=3" alt="Live Shot to Shot Summary and Shot Coach workflow (Well balanced &amp; Grind finer)">
+      <p>Updated Shot Summary + on-device <strong>Shot Coach</strong> showing both a <em>Well balanced</em> shot and a <em>Grind finer</em> dial-in diagnosis.</p>
+    </div>
+  </div>
+  <div class="showcase-grid-2">
+    <div class="shot-card">
+      <h3>4. Profiles &rarr; 45-Preset Library</h3>
+      <img src="media/03_profiles_to_library.gif?v=3" alt="Profiles to 45-Preset Library and Preview workflow">
+      <p>45 curated profiles across 5 categories (<em>Meticulous, Decent, Antigravity, Lever, Turbo</em>) with live physics curve previews.</p>
+    </div>
+    <div class="shot-card">
+      <h3>5. Profiles &rarr; Stage Editor</h3>
+      <img src="media/05_profile_editor.gif?v=3" alt="Profiles to Profile Overview, Stage Swipe, Stage Detail, Exits, and Value Slider">
+      <p>Swipe stage rows to Copy/Edit/Delete, configure Pressure/Flow/Power targets, limiters, Stage temp, exit triggers, and fine sliders.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Full-Scope Features &amp; Upgrades <span>Everything YOUmod v0.4.0 adds over stock D2.13 / P3.10</span></h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <h3>1. Native Closed-Loop Flow &amp; Pressure Profiling</h3>
+      <ul>
+        <li><strong>Up to 12 stages per profile</strong> with Pressure, Flow, or Duty control and flexible exit triggers (time, pressure, flow, volume, or weight).</li>
+        <li><strong>Limiters &amp; Per-Stage Temperature:</strong> Pressure caps on flow stages, flow caps on pressure stages, and live <strong>Stage 2+ temperature targets</strong> (auto-restored when the shot finishes).</li>
+        <li><strong>Rotary-Pump Control Upgrades:</strong> Automatic Fast Fill, slip-compensated low-flow tracking, stiff-puck oscillation damping, smooth post-bloom &amp; linear-ramp slew, zero-flow <strong>Manual &amp; Paddle Bloom</strong>, and live <code>ml/s</code> flow on Paddle, Manual, and Classic shots.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>2. 45-Preset Library &amp; On-Device Physics Preview</h3>
+      <ul>
+        <li><strong>45 curated profiles</strong> built right onto the machine across 5 categories (<em>Meticulous, Decent, Antigravity, Lever, Turbo</em>) plus <strong>28 personal slots</strong> and a full on-screen 12-stage editor.</li>
+        <li><strong>On-device physics simulator</strong> lets you preview and finger-scrub the expected pressure + flow curve of any profile before you pull a shot.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>3. Live Shot UI, Shot History &amp; On-Device Shot Coach</h3>
+      <ul>
+        <li><strong>Redesigned Live Shot chart:</strong> Tall <code>210 px</code> real-time <code>bar</code> + <code>ml/s</code> + stage progress + Ghost Curve overlay, with selectable <em>Card</em> or <em>Line tags</em> labels.</li>
+        <li><strong>Clean Shot Summary:</strong> Interactive chart scrub, 3 KPI cards (<em>time / water in / output</em>), Peak pressure, Flow rate, Puck resistance, and Brew ratio (<code>1:X.X</code>).</li>
+        <li><strong>On-Device Shot Coach:</strong> Evaluates live telemetry into a tappable verdict (<em>Well balanced, Grind finer/coarser, Channeling sign, Ramp overshoot, Slow puck fill</em>) with 3 reasons &amp; a <code>TRY NEXT</code> tip.</li>
+        <li><strong>Persistent Shot History:</strong> Long-press any past shot to pin it as a live <strong>Ghost Curve</strong>.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>4. Brew-by-Weight (Zero Hardware Mod) &amp; Smart Yield</h3>
+      <ul>
+        <li><strong>Wi-Fi Brew-by-Weight:</strong> Stream live Bluetooth scale weight (Acaia, Bookoo, Felicita, Decent) over local Wi-Fi via Beanconqueror, our Mac bridge, or our companion iOS app to auto-stop at target weight.</li>
+        <li><strong>Pro Mode &amp; Learned Volumetric Yield:</strong> Tracks dose, brew ratio, and auto-learns puck water absorption for accurate scale-free volumetric yield estimates.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>5. Redesigned Touchscreen UI &amp; Quality-of-Life</h3>
+      <ul>
+        <li><strong>4 Themes &amp; 6 Accents:</strong> <em>White, Light Grey, Grey, Dark</em> (hold top bar to quick-cycle) + 6 live-preview accent swatches and <strong>4 Home layouts</strong> (<em>Pro, Pro+, Standard Wide, Standard Compact</em>).</li>
+        <li><strong>Modern Gestures &amp; Touch Filter:</strong> Swipe-back, swipe-row actions, hold-and-drag reorder, custom <code>0&ndash;60 min</code> screensaver with a taller <code>48&times;212</code> clock + boiler status card, and a <strong>Low (ghost-touch filter)</strong> sensitivity mode.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>6. Smart Standby &amp; Time Slots</h3>
+      <ul>
+        <li><strong>Automatic 3-Stage Smart Standby:</strong> Progresses through <em>Low Ready</em> (<code>85&deg;C</code> brew/group, <code>95&deg;C</code> steam) &rarr; <em>Coffee Eco</em> &rarr; wakeable <em>Overnight Standby</em>.</li>
+        <li><strong>Time Slot Idle Policies:</strong> Choose <em>Low ready</em>, <em>Stay hot</em>, or <em>Full sleep</em> when idle inside scheduled <code>Full on</code> windows.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>7. iOS Companion App (Coming Soon)</h3>
+      <ul>
+        <li><strong>Native SwiftUI App (In Development):</strong> Direct BLE scale Brew-by-Weight, visual 12-stage Profile Studio, Wi-Fi OTA profile push, 10 Hz shot journal, Visualizer.coffee export, and remote standby/purge/temp controls &mdash; releasing separately soon.</li>
+      </ul>
+    </div>
+    <div class="feat-card">
+      <h3>8. Safety &amp; Easy Stock Rollback</h3>
+      <ul>
+        <li><strong>Factory Protections Intact:</strong> Every factory protection (<code>AL1&ndash;AL20</code> alarms, thermal cutoffs, pressure limits, watchdogs) remains 100% preserved.</li>
+        <li><strong>Boot Guard &amp; USB Rollback:</strong> Built-in Display Boot Guard automatically falls back to stock SAFE mode after 3 failed boots, and you can flash back to official Sanremo <code>D2.13 / P3.10</code> via USB at any time.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider" id="builder">
+
+  <div class="card">
+    <h2>Firmware Downloads Temporarily Paused</h2>
+    <div class="notice">
+      <strong>Preview &amp; Feedback Phase:</strong> Direct firmware patching and downloads are temporarily disabled while we finalize testing and gather community feedback. Everything else &mdash; documentation, feature overview, issue forms, and community discussions &mdash; is open. Check back soon or follow the <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">GitHub Discussions</a> thread for release updates!
+    </div>
+  </div>
+
+  <footer>
+    <a href="https://github.com/heytchap/YOUmod" target="_blank" rel="noopener">GitHub Repository</a> &middot;
+    <a href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a> &middot;
+    <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">Discussions</a><br>
+    YOUmod is an independent community project and is not affiliated with Sanremo Coffee Machines.<br>
+    Preset curves adapted from open-source community profiles by Decent Espresso and MeticulousHome (<code>ProfileDefaults</code> MIT / <code>met-community-profiles</code> Apache-2.0).
+  </footer>
+</div>
+
+<script>
+  document.getElementById("verBadge").textContent = "v0.4.0 Preview";
+</script>
+</body>
+</html>

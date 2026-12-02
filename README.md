@@ -1,0 +1,84 @@
+# YOUmod — Custom Firmware & Companion App for the Sanremo YOU
+
+**YOUmod** is an open-source reverse-engineering, firmware enhancement, and iOS companion app project for the **Sanremo YOU** espresso machine.
+
+Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 45-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
+
+> **Disclaimer:** YOUmod is an independent community project and is not affiliated with or endorsed by Sanremo Coffee Machines. Flashing modified firmware carries hardware risk — read the [Safety & Rollback](#safety--stock-rollback) section before flashing.
+
+---
+
+## YOUmod `v0.4.0` in Action *(Real Firmware Captures)*
+
+| 1. Pro+ Homescreen & 4 Themes | 2. Homescreen → Live Shot | 3. Shot → Post-Shot Coach |
+| :---: | :---: | :---: |
+| ![Pro+ Home and 4 Themes](docs/media/04_pro_plus_home.gif) | ![Homescreen to Live Shot](docs/media/01_home_to_shot.gif) | ![Live Shot to Shot Coach](docs/media/02_shot_to_coach.gif) |
+| **Pro+** home layout with hero chart + 2×2 saved profile charts across *Dark, White, Light Grey, Grey* | Real-time `bar` & `ml/s` curves, stage progress, Ghost Curve overlay | Updated Shot Summary + **Shot Coach** showing both *Well balanced* and *Grind finer* feedback |
+
+| 4. Profiles → 45-Preset Library | 5. Profiles → Stage Editor |
+| :---: | :---: |
+| ![Profiles to Preset Library](docs/media/03_profiles_to_library.gif) | ![Profile and Stage Editor](docs/media/05_profile_editor.gif) |
+| 5-category library (*Meticulous, Decent, Antigravity, Lever, Turbo*) + live physics preview | From Profiles → Overview, swipe stage rows (*Copy / Edit / Delete*), inspect Stage Detail & exits, and adjust sliders |
+
+---
+
+## Full-Scope Features & Upgrades (Over Stock `D2.13 / P3.10`)
+
+### 1. Native Closed-Loop Flow & Pressure Profiling
+- Up to **12 stages per profile** with Pressure, Flow, or Duty control and flexible exit triggers (time, pressure, flow, volume, or weight).
+- **Limiters & Per-Stage Temperature:** Set pressure caps on flow stages, flow caps on pressure stages, and live **Stage 2+ temperature targets** (auto-restored when the shot finishes).
+- **Rotary-Pump Control Upgrades:** Automatic Fast Fill, slip-compensated low-flow tracking, stiff-puck oscillation damping, smooth post-bloom & linear-ramp slew, zero-flow **Manual & Paddle Bloom**, and live `ml/s` flow even on Paddle, Manual, and Classic shots.
+
+### 2. 45-Preset Library & On-Device Physics Preview
+- **45 curated profiles** built right onto the machine across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo*) plus **28 personal slots** and a full on-screen 12-stage editor.
+- On-device physics simulator lets you preview and scrub the expected pressure + flow curve of any profile before you pull a shot.
+
+### 3. Live Shot UI, Shot History & On-Device Shot Coach
+- Redesigned tall real-time **Live Shot** chart (`bar` + `ml/s` + stage progress + Ghost Curve overlay, with selectable *Card* or *Line tags* labels).
+- Clean **Shot Summary** with interactive chart scrub, 3 KPI cards (*time / water in / output*), Peak pressure, Flow rate, Puck resistance, and Brew ratio (`1:X.X`).
+- **On-Device Shot Coach:** Evaluates every shot's live telemetry into a tappable verdict (*Well balanced, Grind finer/coarser, Channeling sign, Ramp overshoot, Slow puck fill*) with 3 concrete reasons and a `TRY NEXT` dial-in tip.
+- Persistent **Shot History** where you can long-press any past shot to pin it as a **Ghost Curve**.
+
+### 4. Brew-by-Weight (Zero Hardware Mod) & Smart Yield
+- Stream live Bluetooth scale weight (Acaia, Bookoo, Felicita, Decent) over local Wi-Fi via Beanconqueror, our Mac bridge (`tools/telemetry/acaia_bbw_bridge.py`), or our companion iOS app to auto-stop shots at target weight.
+- **Pro Mode** tracks dose, brew ratio, and auto-learns puck water absorption for accurate scale-free volumetric yield estimates.
+
+### 5. Redesigned Touchscreen UI & Quality-of-Life
+- **4 Themes** (*White, Light Grey, Grey, Dark* — hold top bar to quick-cycle), **6 live-preview accents**, and **4 Home layouts** (*Pro, Pro+, Standard Wide, Standard Compact*).
+- Modern touch gestures (swipe-back, swipe-row actions, hold-and-drag reorder), custom `0–60 min` screensaver with a taller `48×212` clock + boiler status card, and a **Low (ghost-touch filter)** sensitivity mode.
+
+### 6. Smart Standby & Time Slots
+- Automatic 3-stage **Smart Standby:** *Low Ready* (`85 °C` brew/group, `95 °C` steam) → *Coffee Eco* → wakeable *Overnight Standby*.
+- Configurable **Time Slot idle policies** (*Low ready*, *Stay hot*, or *Full sleep*) inside scheduled `Full on` windows.
+
+### 7. iOS Companion App *(Coming Soon)*
+- Native SwiftUI app (currently in private development) with direct BLE scale Brew-by-Weight, visual 12-stage Profile Studio, Wi-Fi OTA profile push, 10 Hz shot journal, Visualizer.coffee export, and remote standby/purge/temp controls.
+
+### 8. Safety & Easy Stock Rollback
+- Every factory protection (`AL1–AL20` alarms, thermal cutoffs, pressure limits, watchdogs) remains 100% intact.
+- Built-in **Display Boot Guard** automatically falls back to stock **SAFE** mode after 3 failed boots, and you can flash back to official Sanremo `D2.13 / P3.10` via USB at any time.
+
+See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation.
+
+---
+
+## Firmware Downloads — Temporarily Paused
+
+> **Preview & Feedback Phase:** Direct firmware downloads and the browser firmware builder are temporarily paused while we finalize testing and gather community feedback. Check back soon or follow [Discussions](../../discussions) for release updates.
+
+---
+
+## Feedback, Bug Reports & Feature Requests
+
+We welcome testing reports, shot logs, profile ideas, and bug reports:
+- **Found a bug or UI glitch?** Open a [Bug Report](../../issues/new?template=bug_report.yml).
+- **Have an idea for a feature or UI tweak?** Open a [Feature Request](../../issues/new?template=feature_request.yml).
+- **Sharing a profile or shot feedback?** Use [Profile & Shot Feedback](../../issues/new?template=shot_feedback.yml) or start a thread in [Discussions](../../discussions).
+
+---
+
+## License & Attribution
+
+Documentation and showcase assets in this repository are released under the [MIT License](LICENSE). Sanremo firmware remains the property of Sanremo Coffee Machines and is not included in this repository.
+
+Preset curves in the library are adapted for the Sanremo YOU rotary-pump architecture from open-source community profiles by **Decent Espresso** (`decentespresso/de1app`) and **MeticulousHome** (`ProfileDefaults` — MIT, `met-community-profiles` — Apache-2.0).

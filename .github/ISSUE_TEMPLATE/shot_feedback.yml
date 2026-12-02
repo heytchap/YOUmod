@@ -1,0 +1,24 @@
+name: Profile & Shot Feedback
+description: Share shot results, Shot Coach feedback, or suggest a new preset profile
+title: "[Feedback]: "
+labels: ["feedback"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: YOUmod Version
+      placeholder: "e.g., v0.4.0"
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: Profile Name / Category
+      placeholder: "e.g., Antigravity / Mizen98 Decent"
+  - type: textarea
+    id: details
+    attributes:
+      label: Shot results & feedback
+      description: Share dose, yield, time, roast level, grinder, and how the pump/UI/Shot Coach behaved. Photos or Visualizer links welcome!
+    validations:
+      required: true
