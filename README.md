@@ -64,7 +64,7 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation.
 
 ---
 
-## Support YOUmod
+## Optional: Please consider supporting YOUmod!
 
 YOUmod is an independent, free community project. Help me fund development costs for future improvements. YOUmod was built and is maintained by a one-man team. Sponsoring on GitHub or grabbing a coffee on Ko-fi directly helps fund ongoing firmware development, testing hardware, AI compute, and the upcoming iOS companion app.
 

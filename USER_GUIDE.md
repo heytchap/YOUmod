@@ -80,7 +80,7 @@ Custom Display (`D2.13 smooth2`, `YOUmod v0.4.0`) + Power (`P3.10 v2 12.21`) fir
 
 ---
 
-## Support YOUmod
+## Optional: Please consider supporting YOUmod!
 
 Enjoying YOUmod? Support ongoing firmware development and the upcoming iOS companion app:
 
