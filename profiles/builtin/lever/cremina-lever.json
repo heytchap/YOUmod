@@ -1,0 +1,71 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/cremina-lever",
+  "preset_index": 16,
+  "name": "Cremina Lever",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 92.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 98,
+  "max_time_s": 120.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 1.1,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 5.0
+        },
+        {
+          "kind": "pressure_over",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 1.1,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 10.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 50.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 50.0
+        }
+      ]
+    }
+  ]
+}

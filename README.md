@@ -60,7 +60,14 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - Every factory protection (`AL1–AL20` alarms, thermal cutoffs, pressure limits, watchdogs) remains 100% intact.
 - Built-in **Display Boot Guard** automatically falls back to stock **SAFE** mode after 3 failed boots, and you can flash back to official Sanremo `D2.13 / P3.10` via USB at any time.
 
-See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation.
+See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, or browse all **45 built-in presets + community profiles** in the **[Interactive Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** ([`profiles/`](profiles/)).
+
+---
+
+## Profile Library (Built-in & Community)
+
+- **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to preview Pressure + Flow curves and download any of the **45 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
+- **Upload Your Own Profile:** Use the **[Submit a Profile](../../issues/new?template=submit_profile.yml)** form (no Git required) or open a Pull Request adding a `.json` file to [`profiles/community/`](profiles/community/).
 
 ---
 

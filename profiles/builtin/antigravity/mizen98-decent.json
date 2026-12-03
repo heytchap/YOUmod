@@ -1,0 +1,75 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "antigravity/mizen98-decent",
+  "preset_index": 41,
+  "name": "Mizen98 Decent",
+  "category": "Antigravity",
+  "source": "builtin",
+  "author": "YOUmod original preset",
+  "temp_c": 93.0,
+  "pmax_bar": 8.0,
+  "max_vol_ml": 118,
+  "max_time_s": 75.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 2.8,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.5
+        },
+        {
+          "kind": "time",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.5,
+      "ramp_s": 22.0,
+      "limit": 3.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 22.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 9.0,
+      "limit": 3.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 12.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 118.0
+        }
+      ]
+    }
+  ]
+}

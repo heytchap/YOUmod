@@ -1,0 +1,79 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/substance",
+  "preset_index": 0,
+  "name": "Substance",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 93.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 120,
+  "max_time_s": 65.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 6.0,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 1.8
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.2,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 12.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 2.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 18.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 90.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 2.5,
+      "ramp_s": 15.0,
+      "limit": 3.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 20.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 120.0
+        }
+      ]
+    }
+  ]
+}

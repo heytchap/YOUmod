@@ -1,0 +1,79 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "decent/adaptive-6-bar",
+  "preset_index": 37,
+  "name": "Adaptive 6-Bar",
+  "category": "Decent",
+  "source": "builtin",
+  "author": "Adapted from Decent Espresso open-source community profiles",
+  "temp_c": 93.0,
+  "pmax_bar": 8.0,
+  "max_vol_ml": 125,
+  "max_time_s": 90.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 3.5,
+      "ramp_s": 0.0,
+      "limit": 4.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 4.0
+        },
+        {
+          "kind": "time",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.5,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.5,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "flow_under",
+          "value": 2.4
+        },
+        {
+          "kind": "time",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 2.4,
+      "ramp_s": 0.0,
+      "limit": 7.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 50.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 112.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "turbo/turbo-6-bar",
+  "preset_index": 20,
+  "name": "Turbo 6-Bar",
+  "category": "Turbo",
+  "source": "builtin",
+  "author": "Modern low-pressure & turbo community adaptation",
+  "temp_c": 92.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 115,
+  "max_time_s": 35.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 6.0,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.5
+        },
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 2.0,
+      "limit": 6.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 18.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 115.0
+        }
+      ]
+    }
+  ]
+}

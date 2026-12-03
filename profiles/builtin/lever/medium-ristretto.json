@@ -1,0 +1,58 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/medium-ristretto",
+  "preset_index": 39,
+  "name": "Medium Ristretto",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 91.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 98,
+  "max_time_s": 50.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 7.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 7.5,
+      "ramp_s": 3.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.5,
+      "ramp_s": 28.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 30.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 98.0
+        }
+      ]
+    }
+  ]
+}

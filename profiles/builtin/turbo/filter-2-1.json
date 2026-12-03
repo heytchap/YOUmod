@@ -1,0 +1,58 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "turbo/filter-2-1",
+  "preset_index": 22,
+  "name": "Filter 2.1",
+  "category": "Turbo",
+  "source": "builtin",
+  "author": "Modern low-pressure & turbo community adaptation",
+  "temp_c": 94.0,
+  "pmax_bar": 4.0,
+  "max_vol_ml": 180,
+  "max_time_s": 90.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.0,
+      "ramp_s": 0.0,
+      "limit": 1.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.0,
+      "ramp_s": 0.0,
+      "limit": 1.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 2.5,
+      "ramp_s": 0.0,
+      "limit": 2.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 50.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 180.0
+        }
+      ]
+    }
+  ]
+}

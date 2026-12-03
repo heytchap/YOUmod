@@ -1,0 +1,58 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/modern-6-bar-lever",
+  "preset_index": 38,
+  "name": "Modern 6-Bar Lever",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 8.0,
+  "max_vol_ml": 112,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.5,
+      "ramp_s": 3.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 35.0,
+      "limit": 3.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 38.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 112.0
+        }
+      ]
+    }
+  ]
+}

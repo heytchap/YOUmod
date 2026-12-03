@@ -1,0 +1,77 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "decent/icbinf",
+  "preset_index": 13,
+  "name": "ICBINF",
+  "category": "Decent",
+  "source": "builtin",
+  "author": "Adapted from Decent Espresso open-source community profiles",
+  "temp_c": 95.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 162,
+  "max_time_s": 175.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 8.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 20.0
+        },
+        {
+          "kind": "pressure_over",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.0,
+      "ramp_s": 0.0,
+      "limit": 6.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 6.0,
+      "shape": "step",
+      "exits": []
+    },
+    {
+      "mode": "flow",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 6.0,
+      "shape": "step",
+      "exits": []
+    },
+    {
+      "mode": "flow",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 6.0,
+      "shape": "step",
+      "exits": []
+    },
+    {
+      "mode": "flow",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 6.0,
+      "shape": "step",
+      "exits": []
+    }
+  ]
+}

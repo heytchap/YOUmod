@@ -1,0 +1,126 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/damians-lrv3",
+  "preset_index": 2,
+  "name": "Damian's LRv3",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 90.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 104,
+  "max_time_s": 120.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 2.0,
+      "ramp_s": 0.0,
+      "limit": 8.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 2.0,
+      "ramp_s": 0.0,
+      "limit": 8.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 25.0
+        },
+        {
+          "kind": "pressure_over",
+          "value": 1.5
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 0.0,
+      "limit": 8.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 12.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 30.0
+        },
+        {
+          "kind": "flow_over",
+          "value": 1.9
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 5.5,
+      "ramp_s": 35.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 35.0
+        },
+        {
+          "kind": "flow_over",
+          "value": 2.8
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 5.5,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "flow_over",
+          "value": 2.8
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 2.2,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": []
+    }
+  ]
+}

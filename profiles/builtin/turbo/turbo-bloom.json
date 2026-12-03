@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "turbo/turbo-bloom",
+  "preset_index": 21,
+  "name": "Turbo Bloom",
+  "category": "Turbo",
+  "source": "builtin",
+  "author": "Modern low-pressure & turbo community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 120,
+  "max_time_s": 45.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 6.0,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.5
+        },
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.2,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 1.5,
+      "limit": 6.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 16.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 120.0
+        }
+      ]
+    }
+  ]
+}

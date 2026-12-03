@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "antigravity/degassed-rescue",
+  "preset_index": 42,
+  "name": "Degassed Rescue",
+  "category": "Antigravity",
+  "source": "builtin",
+  "author": "YOUmod original preset",
+  "temp_c": 89.0,
+  "pmax_bar": 8.0,
+  "max_vol_ml": 100,
+  "max_time_s": 45.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 5.0,
+      "ramp_s": 0.0,
+      "limit": 3.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 3.0
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.0,
+      "ramp_s": 25.0,
+      "limit": 2.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 28.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 100.0
+        }
+      ]
+    }
+  ]
+}

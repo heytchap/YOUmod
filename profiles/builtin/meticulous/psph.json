@@ -1,0 +1,40 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/psph",
+  "preset_index": 5,
+  "name": "PSPH",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 85.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 116,
+  "max_time_s": 120.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.0,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 30.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 65.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 5.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": []
+    }
+  ]
+}

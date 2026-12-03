@@ -1,0 +1,45 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/e61-classic",
+  "preset_index": 27,
+  "name": "E61 Classic",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 100,
+  "max_time_s": 50.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 2.5,
+      "ramp_s": 4.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 4.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 26.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 100.0
+        }
+      ]
+    }
+  ]
+}

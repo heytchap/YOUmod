@@ -1,0 +1,58 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/londinium",
+  "preset_index": 15,
+  "name": "Londinium",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 110,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 3.0,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.5,
+      "ramp_s": 25.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 28.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 110.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/slayer-at-home",
+  "preset_index": 18,
+  "name": "Slayer at Home",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 125,
+  "max_time_s": 100.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 1.8,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 30.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 67.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 10.8,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "total_volume",
+          "value": 108.0
+        }
+      ]
+    }
+  ]
+}

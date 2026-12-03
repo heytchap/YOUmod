@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "decent/scott-rao-9-bar",
+  "preset_index": 31,
+  "name": "Scott Rao 9-Bar",
+  "category": "Decent",
+  "source": "builtin",
+  "author": "Adapted from Decent Espresso open-source community profiles",
+  "temp_c": 92.5,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 110,
+  "max_time_s": 55.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.5,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.2
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 3.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 18.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 22.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 110.0
+        }
+      ]
+    }
+  ]
+}

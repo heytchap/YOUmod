@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/high-extraction",
+  "preset_index": 29,
+  "name": "High Extraction",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 94.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 130,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.5,
+      "ramp_s": 0.0,
+      "limit": 2.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 1.8
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.0,
+      "ramp_s": 0.0,
+      "limit": 2.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 2.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 28.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 130.0
+        }
+      ]
+    }
+  ]
+}

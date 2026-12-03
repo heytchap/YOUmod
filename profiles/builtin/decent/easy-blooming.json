@@ -1,0 +1,75 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "decent/easy-blooming",
+  "preset_index": 36,
+  "name": "Easy Blooming",
+  "category": "Decent",
+  "source": "builtin",
+  "author": "Adapted from Decent Espresso open-source community profiles",
+  "temp_c": 93.0,
+  "pmax_bar": 9.0,
+  "max_vol_ml": 125,
+  "max_time_s": 75.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.0,
+      "ramp_s": 0.0,
+      "limit": 4.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 4.0
+        },
+        {
+          "kind": "time",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "mode": "duty",
+      "target": 0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 2.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.5,
+      "ramp_s": 30.0,
+      "limit": 2.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 34.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 125.0
+        }
+      ]
+    }
+  ]
+}

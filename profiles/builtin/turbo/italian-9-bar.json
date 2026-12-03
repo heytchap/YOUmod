@@ -1,0 +1,45 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "turbo/italian-9-bar",
+  "preset_index": 23,
+  "name": "Italian 9-Bar",
+  "category": "Turbo",
+  "source": "builtin",
+  "author": "Modern low-pressure & turbo community adaptation",
+  "temp_c": 92.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 95,
+  "max_time_s": 45.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 2.0,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 28.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 95.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "decent/best-overall",
+  "preset_index": 12,
+  "name": "Best Overall",
+  "category": "Decent",
+  "source": "builtin",
+  "author": "Adapted from Decent Espresso open-source community profiles",
+  "temp_c": 92.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 110,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.5,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.8
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 8.5,
+      "ramp_s": 4.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 5.0,
+      "ramp_s": 20.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 25.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 110.0
+        }
+      ]
+    }
+  ]
+}

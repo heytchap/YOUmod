@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUmod Profile Library — Built-in &amp; Community Espresso Profiles</title>
+<style>
+  :root {
+    --bg: #0d0f13;
+    --surface: #151922;
+    --surface-2: #1c222e;
+    --border: #2a3140;
+    --text: #eef1f6;
+    --muted: #9aa4b6;
+    --accent: #d98245;
+    --accent-hover: #e69257;
+    --pressure: #e6a24c;
+    --flow: #48c6e0;
+    --ok: #3cc68a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.85rem;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    margin: 4px 0 0;
+    font-size: 0.96rem;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(217, 130, 69, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(217, 130, 69, 0.35);
+  }
+  .sponsor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(234, 74, 170, 0.14);
+    color: #f472b6;
+    border: 1px solid rgba(234, 74, 170, 0.42);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .sponsor-pill:hover {
+    background: #ea4aaa;
+    color: #fff;
+    border-color: #ea4aaa;
+    text-decoration: none;
+  }
+
+  /* Top navigation bar */
+  .topnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 22px;
+  }
+  .topnav > a {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    min-height: 36px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .topnav > a:hover {
+    border-color: var(--accent);
+    background: rgba(217, 130, 69, 0.1);
+    text-decoration: none;
+  }
+  .topnav > a.cta {
+    background: rgba(217, 130, 69, 0.14);
+    border-color: rgba(217, 130, 69, 0.4);
+    color: var(--accent);
+  }
+  .topnav > a.cta:hover {
+    background: var(--accent);
+    color: #0d0f13;
+  }
+  .topnav-kofi {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .topnav-kofi .btn-container {
+    display: inline-flex !important;
+    align-items: center;
+  }
+  .topnav-kofi a.kofi-button {
+    height: 36px !important;
+    line-height: 34px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center;
+  }
+
+  /* Controls bar */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0f13;
+  }
+  .search-input {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    min-width: 220px;
+    flex: 0 1 280px;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .legend-keys {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Profile cards grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .pcard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+  .pcard:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .pcard-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pcard-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .cat-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .cat-tag.community {
+    background: rgba(60, 198, 138, 0.14);
+    border-color: rgba(60, 198, 138, 0.35);
+    color: var(--ok);
+  }
+  .chart-box {
+    background: #10131a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 6px 4px;
+  }
+  .chart-box svg {
+    width: 100%;
+    height: 92px;
+    display: block;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .pcard-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(42, 49, 64, 0.6);
+  }
+  .pcard-author {
+    font-size: 0.76rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dl-mini {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(217, 130, 69, 0.12);
+    border: 1px solid rgba(217, 130, 69, 0.35);
+    border-radius: 6px;
+    padding: 4px 9px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dl-mini:hover {
+    background: var(--accent);
+    color: #0d0f13;
+  }
+
+  /* Cards & Community banner */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+  }
+  .card p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); text-decoration: none; }
+  .btn.primary {
+    background: var(--accent);
+    color: #0d0f13;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .support-card {
+    background: linear-gradient(135deg, rgba(234, 74, 170, 0.08), rgba(114, 164, 242, 0.08));
+    border: 1px solid rgba(234, 74, 170, 0.28);
+  }
+  .btn.sponsor {
+    background: #ea4aaa;
+    color: #ffffff;
+    border-color: #ea4aaa;
+    height: 36px;
+    padding: 0 16px;
+  }
+  .btn.sponsor:hover { background: #f466bc; border-color: #f466bc; }
+  .kofi-badge-link { display: inline-flex; align-items: center; line-height: 0; }
+  .kofi-badge-link img { height: 36px; width: auto; border-radius: 8px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px 24px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .modal-head h2 { margin: 0; font-size: 1.25rem; }
+  .close-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .close-btn:hover { border-color: var(--accent); }
+  .modal .chart-box svg { height: 170px; }
+  table.stages {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.82rem;
+  }
+  table.stages th, table.stages td {
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.stages th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  table.stages td { font-family: var(--mono); }
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .topnav > a { flex: 1 1 calc(50% - 8px); }
+    .topnav-kofi { flex: 1 1 100%; margin-top: 2px; }
+    .grid { grid-template-columns: 1fr; }
+    .search-input { width: 100%; flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span>YOUmod</span> Profile Library</h1>
+      <p class="subtitle">Browse, preview, and download all 45 built-in presets plus community espresso profiles.</p>
+    </div>
+    <div class="header-actions">
+      <a class="sponsor-pill" href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">&#9825; Sponsor on GitHub</a>
+      <span class="badge" id="countBadge">Loading…</span>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="Library Navigation">
+    <a href="index.html">&larr; Showcase</a>
+    <a class="cta" href="https://github.com/heytchap/YOUmod/issues/new?template=submit_profile.yml" target="_blank" rel="noopener">Submit a Profile &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/tree/main/profiles" target="_blank" rel="noopener">Browse on GitHub &nearr;</a>
+    <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">Discussions &nearr;</a>
+    <div class="topnav-kofi">
+      <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'F3G72BQ3S9');kofiwidget2.draw();</script>
+    </div>
+  </nav>
+
+  <div class="controls">
+    <div class="filter-pills" id="filterPills">
+      <button class="pill-btn active" data-filter="all">All</button>
+      <button class="pill-btn" data-filter="builtin">Built-in</button>
+      <button class="pill-btn" data-filter="community">Community</button>
+      <button class="pill-btn" data-filter="Meticulous">Meticulous</button>
+      <button class="pill-btn" data-filter="Decent">Decent</button>
+      <button class="pill-btn" data-filter="Antigravity">Antigravity</button>
+      <button class="pill-btn" data-filter="Lever">Lever</button>
+      <button class="pill-btn" data-filter="Turbo">Turbo</button>
+    </div>
+    <input class="search-input" id="searchInput" type="search" placeholder="Search profiles, notes, authors…">
+  </div>
+
+  <div class="legend-row">
+    <span id="shownCount">Loading profiles…</span>
+    <div class="legend-keys">
+      <span><span class="legend-dot" style="background:var(--pressure)"></span>Pressure (bar)</span>
+      <span><span class="legend-dot" style="background:var(--flow)"></span>Flow (ml/s)</span>
+    </div>
+  </div>
+
+  <div class="grid" id="profileGrid"></div>
+
+  <div class="card">
+    <h2>Share Your Profile with the Community</h2>
+    <p>Dialed in a great shot on your Sanremo YOU? Anyone can contribute a profile to <code>profiles/community/</code> — no Git required if you use the submission form, or open a Pull Request directly with a <code>youmod.profile.v1</code> JSON file.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="https://github.com/heytchap/YOUmod/issues/new?template=submit_profile.yml" target="_blank" rel="noopener">Submit a Profile (Form) &nearr;</a>
+      <a class="btn" href="https://github.com/heytchap/YOUmod/tree/main/profiles/community" target="_blank" rel="noopener">Community Folder &amp; JSON Schema &nearr;</a>
+      <a class="btn" href="profiles.json" download="youmod-profiles-index.json">Download Full Index (.json)</a>
+    </div>
+  </div>
+
+  <div class="card support-card">
+    <h2>Optional: Please consider supporting YOUmod!</h2>
+    <p>YOUmod is an independent, free community project. Help me fund development costs for future improvements. YOUmod was built and is maintained by a one-man team. Sponsoring on GitHub or grabbing a coffee on Ko-fi directly helps fund ongoing firmware development, testing hardware, AI compute, and the upcoming iOS companion app.</p>
+    <div class="btn-row">
+      <a class="btn sponsor" href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">&#9825; Sponsor on GitHub</a>
+      <a class="kofi-badge-link" href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+    </div>
+  </div>
+
+  <footer>
+    <a href="index.html">YOUmod Showcase</a> &middot;
+    <a href="https://github.com/heytchap/YOUmod" target="_blank" rel="noopener">GitHub Repository</a> &middot;
+    <a href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a> &middot;
+    <a href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">GitHub Sponsors</a> &middot;
+    <a href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener">Ko-fi</a><br>
+    Profile Library licensed under MIT. Built-in curves include adaptations from Decent Espresso and MeticulousHome community profiles.
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script>
+(() => {
+  let allProfiles = [];
+  let activeFilter = "all";
+  let searchQuery = "";
+
+  // Lightweight coupled puck-physics simulator for curve preview (matches on-device preview feel)
+  function simulateProfile(prof) {
+    const dt = 0.25;
+    let t = 0, vol = 0, p = 0, f = 0, fill = 0;
+    const maxTime = Math.min(prof.max_time_s || 60, 90);
+    const maxVol = prof.max_vol_ml || 120;
+    const pmax = prof.pmax_bar || 10;
+    const pts = [];
+    const bounds = [];
+
+    for (let si = 0; si < prof.stages.length; si++) {
+      const st = prof.stages[si];
+      const t0 = t, v0 = vol, p0 = p, f0 = f;
+      if (si > 0) bounds.push(t);
+      const ramp = Math.max(0, st.ramp_s || 0);
+      let stageMaxT = 60;
+      for (const ex of (st.exits || [])) {
+        if (ex.kind === "time" && ex.value > 0) stageMaxT = Math.min(stageMaxT, ex.value);
+      }
+
+      while (t - t0 < stageMaxT && t < maxTime && vol < maxVol) {
+        const ts = t - t0;
+        const alpha = (st.shape === "linear" && ramp > 0) ? Math.min(1, ts / ramp) : 1;
+        // Headspace fill + puck resistance model
+        const sat = Math.min(1, fill / 26.0);
+        const R = 1.0 + 2.8 * sat * sat; // bar / (ml/s)
+
+        if (st.mode === "pressure") {
+          const targetP = p0 + (st.target - p0) * alpha;
+          let cmdP = Math.min(targetP, pmax);
+          let estF = cmdP / R;
+          if (st.limit > 0 && estF > st.limit) {
+            estF = st.limit;
+            cmdP = estF * R;
+          }
+          p += (cmdP - p) * 0.45;
+          f += (estF - f) * 0.45;
+        } else if (st.mode === "flow") {
+          const targetF = f0 + (st.target - f0) * alpha;
+          let estP = targetF * R;
+          let cmdF = targetF;
+          const capP = st.limit > 0 ? Math.min(st.limit, pmax) : pmax;
+          if (estP > capP) {
+            estP = capP;
+            cmdF = estP / R;
+          }
+          p += (estP - p) * 0.45;
+          f += (cmdF - f) * 0.45;
+        } else {
+          // duty %
+          const d = Math.max(0, Math.min(100, st.target)) / 100;
+          const cmdP = d * pmax;
+          const cmdF = cmdP / R;
+          p += (cmdP - p) * 0.35;
+          f += (cmdF - f) * 0.35;
+        }
+
+        fill += f * dt;
+        vol += f * dt;
+        t += dt;
+        pts.push({ t, p: Math.max(0, p), f: Math.max(0, f) });
+
+        // Check exits
+        let hit = false;
+        for (const ex of (st.exits || [])) {
+          const v = ex.value;
+          if (ex.kind === "time" && (t - t0) >= v) hit = true;
+          else if (ex.kind === "volume" && (vol - v0) >= v) hit = true;
+          else if (ex.kind === "total_volume" && vol >= v) hit = true;
+          else if (ex.kind === "pressure_over" && p >= v) hit = true;
+          else if (ex.kind === "pressure_under" && (t - t0) > 1.0 && p <= v) hit = true;
+          else if (ex.kind === "flow_over" && f >= v) hit = true;
+          else if (ex.kind === "flow_under" && (t - t0) > 1.0 && f <= v) hit = true;
+          else if ((ex.kind === "weight" || ex.kind === "total_weight") && vol >= v + 22) hit = true;
+        }
+        if (hit) break;
+      }
+      if (t >= maxTime || vol >= maxVol) break;
+    }
+    return { pts, bounds, totalT: Math.max(t, 10) };
+  }
+
+  function renderCurveSVG(prof, detailed = false) {
+    const { pts, bounds, totalT } = simulateProfile(prof);
+    const W = detailed ? 680 : 280;
+    const H = detailed ? 170 : 92;
+    const padL = detailed ? 26 : 6;
+    const padR = 8, padT = 8, padB = detailed ? 20 : 6;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const maxP = 11.0;
+    const maxF = 8.0;
+
+    const xOf = (t) => padL + (t / totalT) * pw;
+    const yP = (p) => padT + ph - (Math.min(p, maxP) / maxP) * ph;
+    const yF = (f) => padT + ph - (Math.min(f, maxF) / maxF) * ph;
+
+    const pPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yP(pt.p).toFixed(1)}`).join(" ");
+    const fPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yF(pt.f).toFixed(1)}`).join(" ");
+
+    let grid = "";
+    for (const g of [3, 6, 9]) {
+      const y = yP(g).toFixed(1);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#232a38" stroke-width="1" stroke-dasharray="3,3"/>`;
+      if (detailed) {
+        grid += `<text x="${padL - 5}" y="${Number(y) + 3}" fill="#7f8ba0" font-size="10" text-anchor="end">${g}</text>`;
+      }
+    }
+    let stageLines = "";
+    for (const bt of bounds) {
+      const x = xOf(bt).toFixed(1);
+      stageLines += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#2f394c" stroke-width="1" stroke-dasharray="2,3"/>`;
+    }
+    let timeAxis = "";
+    if (detailed) {
+      const step = totalT > 50 ? 15 : 10;
+      for (let s = 0; s <= totalT; s += step) {
+        timeAxis += `<text x="${xOf(s).toFixed(1)}" y="${H - 4}" fill="#7f8ba0" font-size="10" text-anchor="middle">${s}s</text>`;
+      }
+    }
+
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${grid}
+      ${stageLines}
+      <path d="${fPath}" fill="none" stroke="#48c6e0" stroke-width="${detailed ? 2.2 : 1.7}" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pPath}" fill="none" stroke="#e6a24c" stroke-width="${detailed ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round"/>
+      ${timeAxis}
+    </svg>`;
+  }
+
+  function formatExit(ex) {
+    const map = {
+      time: `${ex.value}s`,
+      volume: `vol ≥ ${ex.value}ml`,
+      total_volume: `total ≥ ${ex.value}ml`,
+      pressure_over: `P > ${ex.value}b`,
+      pressure_under: `P < ${ex.value}b`,
+      flow_over: `F > ${ex.value}ml/s`,
+      flow_under: `F < ${ex.value}ml/s`,
+      weight: `wt ≥ ${ex.value}g`,
+      total_weight: `wt ≥ ${ex.value}g`,
+    };
+    return map[ex.kind] || `${ex.kind}: ${ex.value}`;
+  }
+
+  function downloadProfile(prof) {
+    const clean = { ...prof };
+    delete clean.file;
+    const blob = new Blob([JSON.stringify(clean, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (prof.id || prof.name).split("/").pop().replace(/[^a-z0-9-_]/gi, "_") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function openModal(prof) {
+    const rows = prof.stages.map((st, idx) => {
+      const unit = st.mode === "pressure" ? "bar" : (st.mode === "flow" ? "ml/s" : "%");
+      const limUnit = st.mode === "flow" ? "bar" : "ml/s";
+      const lim = st.limit > 0 ? `${st.limit} ${limUnit}` : "—";
+      const ramp = st.ramp_s > 0 ? `${st.ramp_s}s (${st.shape})` : st.shape;
+      const temp = st.temp_c ? `${st.temp_c}°C` : "—";
+      const exits = (st.exits || []).map(formatExit).join(" OR ") || "—";
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${st.mode}</td>
+        <td>${st.target} ${unit}</td>
+        <td>${ramp}</td>
+        <td>${lim}</td>
+        <td>${temp}</td>
+        <td>${exits}</td>
+      </tr>`;
+    }).join("");
+
+    const ghUrl = prof.file ? `https://github.com/heytchap/YOUmod/blob/main/${prof.file}` : "https://github.com/heytchap/YOUmod/tree/main/profiles";
+    const notesHtml = prof.notes ? `<p style="margin:10px 0 4px;color:var(--text);font-size:0.9rem;">${prof.notes}</p>` : "";
+    const metaExtra = [
+      prof.roast ? `Roast: ${prof.roast}` : "",
+      prof.dose_g ? `Dose: ${prof.dose_g}g` : "",
+      prof.yield_g ? `Yield: ${prof.yield_g}g` : "",
+    ].filter(Boolean).join(" · ");
+
+    document.getElementById("modalBody").innerHTML = `
+      <div class="modal-head">
+        <div>
+          <h2>${prof.name}</h2>
+          <div style="font-size:0.84rem;color:var(--muted);margin-top:3px;">
+            ${prof.category} &middot; ${prof.source === "community" ? "Community" : "Built-in"} &middot; ${prof.author || "YOUmod"}
+            ${metaExtra ? " &middot; " + metaExtra : ""}
+          </div>
+        </div>
+        <button class="close-btn" id="closeModalBtn">Close &times;</button>
+      </div>
+      ${notesHtml}
+      <div class="chart-box" style="margin:12px 0;">
+        ${renderCurveSVG(prof, true)}
+      </div>
+      <div class="meta-row" style="margin-bottom:8px;">
+        <span>Temp: ${prof.temp_c.toFixed(1)}°C</span>
+        <span>Pmax: ${prof.pmax_bar.toFixed(1)} bar</span>
+        <span>Max Vol: ${prof.max_vol_ml} ml</span>
+        <span>Max Time: ${prof.max_time_s}s</span>
+        <span>Stages: ${prof.stages.length}</span>
+      </div>
+      <table class="stages">
+        <thead>
+          <tr><th>#</th><th>Mode</th><th>Target</th><th>Ramp</th><th>Limit</th><th>Temp</th><th>Exit When Any</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn primary" id="modalDlBtn">Download .json</button>
+        <button class="btn" id="modalCopyBtn">Copy JSON</button>
+        <a class="btn" href="${ghUrl}" target="_blank" rel="noopener">View on GitHub &nearr;</a>
+      </div>
+    `;
+
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("modalDlBtn").onclick = () => downloadProfile(prof);
+    document.getElementById("modalCopyBtn").onclick = async (e) => {
+      const clean = { ...prof }; delete clean.file;
+      await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
+      e.target.textContent = "Copied!";
+      setTimeout(() => { e.target.textContent = "Copy JSON"; }, 1400);
+    };
+    document.getElementById("modalBg").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBg").classList.remove("open");
+  }
+
+  document.getElementById("modalBg").addEventListener("click", (e) => {
+    if (e.target.id === "modalBg") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  function renderGrid() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = allProfiles.filter((p) => {
+      if (activeFilter === "builtin" && p.source !== "builtin") return false;
+      if (activeFilter === "community" && p.source !== "community") return false;
+      if (!["all", "builtin", "community"].includes(activeFilter) && p.category !== activeFilter) return false;
+      if (!q) return true;
+      const hay = `${p.name} ${p.category} ${p.author || ""} ${p.roast || ""} ${p.notes || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    document.getElementById("shownCount").textContent = `Showing ${filtered.length} of ${allProfiles.length} profiles (click any card to inspect stages)`;
+    const grid = document.getElementById("profileGrid");
+    grid.innerHTML = "";
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state">
+        ${activeFilter === "community"
+          ? 'No community profiles submitted yet — be the first! <a href="https://github.com/heytchap/YOUmod/issues/new?template=submit_profile.yml" target="_blank" rel="noopener" style="color:var(--accent);">Submit a Profile &nearr;</a>'
+          : 'No profiles matched your filter.'}
+      </div>`;
+      return;
+    }
+
+    for (const p of filtered) {
+      const card = document.createElement("div");
+      card.className = "pcard";
+      const tagClass = p.source === "community" ? "cat-tag community" : "cat-tag";
+      card.innerHTML = `
+        <div class="pcard-head">
+          <h3 class="pcard-title">${p.name}</h3>
+          <span class="${tagClass}">${p.source === "community" ? "Community" : p.category}</span>
+        </div>
+        <div class="chart-box">${renderCurveSVG(p, false)}</div>
+        <div class="meta-row">
+          <span>${p.temp_c.toFixed(1)}°C</span>
+          <span>${p.pmax_bar.toFixed(1)}b max</span>
+          <span>${p.max_vol_ml}ml</span>
+          <span>${p.stages.length} stg</span>
+        </div>
+        <div class="pcard-foot">
+          <span class="pcard-author" title="${p.author || ""}">${p.author || "YOUmod"}</span>
+          <button class="dl-mini" type="button">Download .json</button>
+        </div>
+      `;
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".dl-mini")) {
+          e.stopPropagation();
+          downloadProfile(p);
+          return;
+        }
+        openModal(p);
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  document.getElementById("filterPills").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill-btn");
+    if (!btn) return;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    renderGrid();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderGrid();
+  });
+
+  fetch("profiles.json")
+    .then(r => r.json())
+    .then(data => {
+      allProfiles = data.profiles || [];
+      const bCount = data.counts?.builtin ?? allProfiles.filter(p => p.source === "builtin").length;
+      const cCount = data.counts?.community ?? allProfiles.filter(p => p.source === "community").length;
+      document.getElementById("countBadge").textContent = `${bCount} Built-in · ${cCount} Community`;
+      renderGrid();
+    })
+    .catch(err => {
+      document.getElementById("shownCount").textContent = "Failed to load profiles.json: " + err.message;
+    });
+})();
+</script>
+</body>
+</html>

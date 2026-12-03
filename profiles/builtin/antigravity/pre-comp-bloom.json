@@ -1,0 +1,84 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "antigravity/pre-comp-bloom",
+  "preset_index": 43,
+  "name": "Pre-Comp Bloom",
+  "category": "Antigravity",
+  "source": "builtin",
+  "author": "YOUmod original preset",
+  "temp_c": 93.0,
+  "pmax_bar": 8.5,
+  "max_vol_ml": 125,
+  "max_time_s": 75.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 2.0,
+      "ramp_s": 0.0,
+      "limit": 3.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.0,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "mode": "duty",
+      "target": 0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.5,
+      "ramp_s": 3.0,
+      "limit": 3.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 3.5,
+      "ramp_s": 32.0,
+      "limit": 3.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 34.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 125.0
+        }
+      ]
+    }
+  ]
+}

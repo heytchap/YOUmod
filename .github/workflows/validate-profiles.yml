@@ -1,0 +1,78 @@
+name: Validate Profile Library
+
+on:
+  pull_request:
+    paths:
+      - 'profiles/**'
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate all profile JSON files
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+
+          VALID_MODES = {"pressure", "flow", "duty"}
+          VALID_SHAPES = {"step", "linear"}
+          VALID_EXITS = {
+              "time", "volume", "total_volume",
+              "pressure_over", "pressure_under",
+              "flow_over", "flow_under",
+              "weight", "total_weight",
+          }
+
+          errors = []
+          count = 0
+          for root_sub in ("profiles/builtin", "profiles/community"):
+              if not os.path.isdir(root_sub):
+                  continue
+              for dirpath, _, filenames in os.walk(root_sub):
+                  for fn in sorted(filenames):
+                      if not fn.endswith(".json"):
+                          continue
+                      path = os.path.join(dirpath, fn)
+                      count += 1
+                      try:
+                          with open(path, "r", encoding="utf-8") as f:
+                              p = json.load(f)
+                      except Exception as e:
+                          errors.append(f"{path}: invalid JSON: {e}")
+                          continue
+
+                      if not isinstance(p.get("name"), str) or not p["name"].strip():
+                          errors.append(f"{path}: missing/empty 'name'")
+                      if not (80.0 <= float(p.get("temp_c", 0)) <= 100.0):
+                          errors.append(f"{path}: 'temp_c' must be 80.0..100.0")
+                      if not (1.0 <= float(p.get("pmax_bar", 0)) <= 12.0):
+                          errors.append(f"{path}: 'pmax_bar' must be 1.0..12.0")
+                      stages = p.get("stages")
+                      if not isinstance(stages, list) or not (1 <= len(stages) <= 12):
+                          errors.append(f"{path}: 'stages' must be a list of 1..12 stages")
+                          continue
+
+                      for i, st in enumerate(stages, 1):
+                          if st.get("mode") not in VALID_MODES:
+                              errors.append(f"{path} stage {i}: invalid mode {st.get('mode')!r}")
+                          if st.get("shape", "step") not in VALID_SHAPES:
+                              errors.append(f"{path} stage {i}: invalid shape {st.get('shape')!r}")
+                          exits = st.get("exits", [])
+                          if not isinstance(exits, list) or len(exits) > 3:
+                              errors.append(f"{path} stage {i}: exits must have 0..3 items")
+                          for ex in exits:
+                              if ex.get("kind") not in VALID_EXITS:
+                                  errors.append(f"{path} stage {i}: invalid exit kind {ex.get('kind')!r}")
+
+          if errors:
+              print("Profile validation FAILED:")
+              for e in errors:
+                  print(" -", e)
+              sys.exit(1)
+          print(f"Validated {count} profile JSON files successfully.")
+          PY

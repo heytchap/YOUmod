@@ -1,0 +1,2863 @@
+{
+  "schema": "youmod.profile_index.v1",
+  "version": "0.4.0",
+  "counts": {
+    "builtin": 45,
+    "community": 0,
+    "total": 45
+  },
+  "profiles": [
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/substance",
+      "preset_index": 0,
+      "name": "Substance",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 93.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 120,
+      "max_time_s": 65.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 6.0,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 1.8
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.2,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 2.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 18.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 90.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 2.5,
+          "ramp_s": 15.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 20.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 120.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/substance.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/low-contact",
+      "preset_index": 1,
+      "name": "Low Contact",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 93.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 115,
+      "max_time_s": 45.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 7.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 3.5
+            },
+            {
+              "kind": "time",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.3,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 1.0,
+          "limit": 6.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 18.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 115.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/low-contact.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/damians-lrv3",
+      "preset_index": 2,
+      "name": "Damian's LRv3",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 90.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 104,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 8.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 8.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 25.0
+            },
+            {
+              "kind": "pressure_over",
+              "value": 1.5
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 8.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "flow_over",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.5,
+          "ramp_s": 35.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 35.0
+            },
+            {
+              "kind": "flow_over",
+              "value": 2.8
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.5,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "flow_over",
+              "value": 2.8
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.2,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/meticulous/damians-lrv3.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/damians-lrv2",
+      "preset_index": 3,
+      "name": "Damian's LRv2",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 89.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 105,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.8
+            },
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.6,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.0,
+          "ramp_s": 20.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 105.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/damians-lrv2.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/phps",
+      "preset_index": 4,
+      "name": "PHPS",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 85.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 115,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.2
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.5,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.0,
+          "ramp_s": 18.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 25.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 115.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/phps.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/psph",
+      "preset_index": 5,
+      "name": "PSPH",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 85.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 116,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 65.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/meticulous/psph.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/exdos",
+      "preset_index": 6,
+      "name": "ExDos",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 84.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 112,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 10.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 4.5
+            },
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_under",
+              "value": 2.2
+            },
+            {
+              "kind": "time",
+              "value": 40.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 60.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/exdos.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/10-to-6",
+      "preset_index": 7,
+      "name": "10 to 6",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 95.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 122,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 67.0
+            },
+            {
+              "kind": "pressure_over",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 5.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 115.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/meticulous/10-to-6.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/decent-default",
+      "preset_index": 8,
+      "name": "Decent Default",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 112,
+      "max_time_s": 90.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 4.0
+            },
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.6,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 7.0,
+          "ramp_s": 22.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 22.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 9.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/decent/decent-default.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/decent-blooming",
+      "preset_index": 9,
+      "name": "Decent Blooming",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 130,
+      "max_time_s": 100.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 4.0
+            },
+            {
+              "kind": "time",
+              "value": 25.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.2,
+          "ramp_s": 5.0,
+          "limit": 8.6,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.2,
+          "ramp_s": 0.0,
+          "limit": 8.6,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/decent-blooming.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/rao-allonge",
+      "preset_index": 10,
+      "name": "Rao Allonge",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.0,
+      "pmax_bar": 9.5,
+      "max_vol_ml": 160,
+      "max_time_s": 55.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.0
+            },
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 1.5,
+          "limit": 9.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 35.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 160.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/rao-allonge.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/gentle-sweet",
+      "preset_index": 11,
+      "name": "Gentle & Sweet",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 91.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 110,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 1.8
+            },
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 4.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 18.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 22.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/gentle-sweet.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/best-overall",
+      "preset_index": 12,
+      "name": "Best Overall",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 110,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.8
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.5,
+          "ramp_s": 4.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.0,
+          "ramp_s": 20.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 25.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/best-overall.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/icbinf",
+      "preset_index": 13,
+      "name": "ICBINF",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 95.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 162,
+      "max_time_s": 175.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 8.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 20.0
+            },
+            {
+              "kind": "pressure_over",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 6.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 6.0,
+          "shape": "step",
+          "exits": []
+        },
+        {
+          "mode": "flow",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 6.0,
+          "shape": "step",
+          "exits": []
+        },
+        {
+          "mode": "flow",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 6.0,
+          "shape": "step",
+          "exits": []
+        },
+        {
+          "mode": "flow",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 6.0,
+          "shape": "step",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/decent/icbinf.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/80s-espresso",
+      "preset_index": 14,
+      "name": "80's Espresso",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 85.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 94,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 7.5,
+          "ramp_s": 0.0,
+          "limit": 1.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            },
+            {
+              "kind": "pressure_over",
+              "value": 3.8
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 7.8,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 5.0,
+          "ramp_s": 50.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 50.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/80s-espresso.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/londinium",
+      "preset_index": 15,
+      "name": "Londinium",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 110,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.5,
+          "ramp_s": 25.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/londinium.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/cremina-lever",
+      "preset_index": 16,
+      "name": "Cremina Lever",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 92.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 98,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 1.1,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 5.0
+            },
+            {
+              "kind": "pressure_over",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 1.1,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 10.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 50.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 50.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/cremina-lever.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/94c-trad-lever",
+      "preset_index": 17,
+      "name": "94c Trad Lever",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 94.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 112,
+      "max_time_s": 120.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 12.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 7.6,
+          "ramp_s": 3.5,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 3.5
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.3,
+          "ramp_s": 25.5,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": []
+        }
+      ],
+      "file": "profiles/builtin/lever/94c-trad-lever.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/slayer-at-home",
+      "preset_index": 18,
+      "name": "Slayer at Home",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 125,
+      "max_time_s": 100.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 1.8,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 67.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 10.8,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 108.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/slayer-at-home.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/slayer-real",
+      "preset_index": 19,
+      "name": "Slayer Real",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 125,
+      "max_time_s": 100.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 1.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "volume",
+              "value": 40.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 4.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 108.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/slayer-real.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/turbo-6-bar",
+      "preset_index": 20,
+      "name": "Turbo 6-Bar",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 92.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 115,
+      "max_time_s": 35.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 6.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.5
+            },
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 2.0,
+          "limit": 6.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 18.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 115.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/turbo-6-bar.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/turbo-bloom",
+      "preset_index": 21,
+      "name": "Turbo Bloom",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 120,
+      "max_time_s": 45.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 6.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.5
+            },
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.2,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 1.5,
+          "limit": 6.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 16.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 120.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/turbo-bloom.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/filter-2-1",
+      "preset_index": 22,
+      "name": "Filter 2.1",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 94.0,
+      "pmax_bar": 4.0,
+      "max_vol_ml": 180,
+      "max_time_s": 90.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 1.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 1.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.5,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 50.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 180.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/filter-2-1.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/italian-9-bar",
+      "preset_index": 23,
+      "name": "Italian 9-Bar",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 92.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 95,
+      "max_time_s": 45.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 95.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/italian-9-bar.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/blooming-allonge",
+      "preset_index": 24,
+      "name": "Blooming Allonge",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 93.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 165,
+      "max_time_s": 65.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.0
+            },
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 2.0,
+          "limit": 8.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 35.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 165.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/blooming-allonge.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/extractamundo",
+      "preset_index": 25,
+      "name": "Extractamundo!",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.0,
+      "pmax_bar": 9.5,
+      "max_vol_ml": 125,
+      "max_time_s": 50.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 6.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.5
+            },
+            {
+              "kind": "time",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.2,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.5,
+          "ramp_s": 2.0,
+          "limit": 3.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.0,
+          "ramp_s": 12.0,
+          "limit": 4.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 16.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 125.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/extractamundo.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/d-flow",
+      "preset_index": 26,
+      "name": "D-Flow",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 110,
+      "max_time_s": 55.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 5.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.8
+            },
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.0,
+          "ramp_s": 2.0,
+          "limit": 8.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 35.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/d-flow.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/e61-classic",
+      "preset_index": 27,
+      "name": "E61 Classic",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 100,
+      "max_time_s": 50.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 2.5,
+          "ramp_s": 4.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 4.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 26.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 100.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/e61-classic.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/londinium-r",
+      "preset_index": 28,
+      "name": "Londinium-R",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 112,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 3.5,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.8,
+          "ramp_s": 1.5,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 28.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 112.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/londinium-r.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/high-extraction",
+      "preset_index": 29,
+      "name": "High Extraction",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 94.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 130,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 1.8
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 0.0,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 2.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 130.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/high-extraction.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/weis-1-3-light",
+      "preset_index": 30,
+      "name": "Weis 1:3 Light",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 93.5,
+      "pmax_bar": 8.0,
+      "max_vol_ml": 135,
+      "max_time_s": 50.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 5.5,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.2
+            },
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 3.2,
+          "ramp_s": 2.0,
+          "limit": 6.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 25.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 135.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/weis-1-3-light.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/scott-rao-9-bar",
+      "preset_index": 31,
+      "name": "Scott Rao 9-Bar",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 92.5,
+      "pmax_bar": 10.0,
+      "max_vol_ml": 110,
+      "max_time_s": 55.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.2
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 18.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 22.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/scott-rao-9-bar.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/default-6-bar",
+      "preset_index": 32,
+      "name": "Default 6-Bar",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 92.0,
+      "pmax_bar": 7.0,
+      "max_vol_ml": 110,
+      "max_time_s": 50.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.5,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 1.8
+            },
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/default-6-bar.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/slayer-15s-pre",
+      "preset_index": 33,
+      "name": "Slayer 15s Pre",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 9.5,
+      "max_vol_ml": 110,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 1.5,
+          "ramp_s": 0.0,
+          "limit": 2.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 9.0,
+          "ramp_s": 2.5,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 16.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.5,
+          "ramp_s": 10.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 14.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 110.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/slayer-15s-pre.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "turbo/turbo-4-bar-soup",
+      "preset_index": 34,
+      "name": "Turbo 4-Bar Soup",
+      "category": "Turbo",
+      "source": "builtin",
+      "author": "Modern low-pressure & turbo community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 5.0,
+      "max_vol_ml": 125,
+      "max_time_s": 35.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 6.5,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.0
+            },
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.0,
+          "ramp_s": 1.5,
+          "limit": 6.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 15.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 125.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/turbo/turbo-4-bar-soup.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "meticulous/gentle-decline",
+      "preset_index": 35,
+      "name": "Gentle Decline",
+      "category": "Meticulous",
+      "source": "builtin",
+      "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+      "temp_c": 91.5,
+      "pmax_bar": 9.5,
+      "max_vol_ml": 105,
+      "max_time_s": 55.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 2.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.2
+            },
+            {
+              "kind": "time",
+              "value": 9.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 8.0,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 2.5,
+          "ramp_s": 22.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 24.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 105.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/meticulous/gentle-decline.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/easy-blooming",
+      "preset_index": 36,
+      "name": "Easy Blooming",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 93.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 125,
+      "max_time_s": 75.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 4.0
+            },
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "duty",
+          "target": 0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 2.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.5,
+          "ramp_s": 30.0,
+          "limit": 2.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 34.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 125.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/easy-blooming.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/adaptive-6-bar",
+      "preset_index": 37,
+      "name": "Adaptive 6-Bar",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 93.0,
+      "pmax_bar": 8.0,
+      "max_vol_ml": 125,
+      "max_time_s": 90.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 3.5,
+          "ramp_s": 0.0,
+          "limit": 4.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 4.0
+            },
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.5,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.5,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "flow_under",
+              "value": 2.4
+            },
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.4,
+          "ramp_s": 0.0,
+          "limit": 7.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 50.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 112.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/adaptive-6-bar.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/modern-6-bar-lever",
+      "preset_index": 38,
+      "name": "Modern 6-Bar Lever",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 93.0,
+      "pmax_bar": 8.0,
+      "max_vol_ml": 112,
+      "max_time_s": 60.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.5,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 35.0,
+          "limit": 3.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 38.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 112.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/modern-6-bar-lever.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "lever/medium-ristretto",
+      "preset_index": 39,
+      "name": "Medium Ristretto",
+      "category": "Lever",
+      "source": "builtin",
+      "author": "Classic lever & Slayer-style community adaptation",
+      "temp_c": 91.0,
+      "pmax_bar": 9.0,
+      "max_vol_ml": 98,
+      "max_time_s": 50.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 7.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 7.5,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.5,
+          "ramp_s": 28.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 98.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/lever/medium-ristretto.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "decent/a-flow",
+      "preset_index": 40,
+      "name": "A-Flow",
+      "category": "Decent",
+      "source": "builtin",
+      "author": "Adapted from Decent Espresso open-source community profiles",
+      "temp_c": 93.0,
+      "pmax_bar": 8.5,
+      "max_vol_ml": 112,
+      "max_time_s": 65.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 4.0,
+          "ramp_s": 0.0,
+          "limit": 4.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 3.5
+            },
+            {
+              "kind": "time",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.5,
+          "ramp_s": 2.0,
+          "limit": 7.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 1.8,
+          "ramp_s": 30.0,
+          "limit": 7.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 32.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 112.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/decent/a-flow.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "antigravity/mizen98-decent",
+      "preset_index": 41,
+      "name": "Mizen98 Decent",
+      "category": "Antigravity",
+      "source": "builtin",
+      "author": "YOUmod original preset",
+      "temp_c": 93.0,
+      "pmax_bar": 8.0,
+      "max_vol_ml": 118,
+      "max_time_s": 75.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 2.8,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 2.5
+            },
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 3.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.5,
+          "ramp_s": 22.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 22.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.0,
+          "ramp_s": 9.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 12.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 118.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/antigravity/mizen98-decent.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "antigravity/degassed-rescue",
+      "preset_index": 42,
+      "name": "Degassed Rescue",
+      "category": "Antigravity",
+      "source": "builtin",
+      "author": "YOUmod original preset",
+      "temp_c": 89.0,
+      "pmax_bar": 8.0,
+      "max_vol_ml": 100,
+      "max_time_s": 45.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 5.0,
+          "ramp_s": 0.0,
+          "limit": 3.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "pressure_over",
+              "value": 3.0
+            },
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.0,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.0,
+          "ramp_s": 25.0,
+          "limit": 2.5,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 28.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 100.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/antigravity/degassed-rescue.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "antigravity/pre-comp-bloom",
+      "preset_index": 43,
+      "name": "Pre-Comp Bloom",
+      "category": "Antigravity",
+      "source": "builtin",
+      "author": "YOUmod original preset",
+      "temp_c": 93.0,
+      "pmax_bar": 8.5,
+      "max_vol_ml": 125,
+      "max_time_s": 75.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 3.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 4.0,
+          "ramp_s": 2.0,
+          "limit": 0.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "mode": "duty",
+          "target": 0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 6.5,
+          "ramp_s": 3.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "mode": "pressure",
+          "target": 3.5,
+          "ramp_s": 32.0,
+          "limit": 3.0,
+          "shape": "linear",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 34.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 125.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/antigravity/pre-comp-bloom.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "antigravity/flow-concentrate",
+      "preset_index": 44,
+      "name": "Flow Concentrate",
+      "category": "Antigravity",
+      "source": "builtin",
+      "author": "YOUmod original preset",
+      "temp_c": 88.0,
+      "pmax_bar": 8.5,
+      "max_vol_ml": 90,
+      "max_time_s": 55.0,
+      "stages": [
+        {
+          "mode": "pressure",
+          "target": 2.5,
+          "ramp_s": 0.0,
+          "limit": 3.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 1.5,
+          "ramp_s": 0.0,
+          "limit": 7.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 40.0
+            },
+            {
+              "kind": "total_volume",
+              "value": 90.0
+            }
+          ]
+        }
+      ],
+      "file": "profiles/builtin/antigravity/flow-concentrate.json"
+    }
+  ]
+}

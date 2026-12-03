@@ -1,0 +1,66 @@
+name: Submit a Community Profile
+description: Share your custom Sanremo YOU / YOUmod espresso profile with the community library.
+title: "[Profile] "
+labels: ["community-profile"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share your custom **YOUmod** profile for the [Community Profile Library](https://heytchap.github.io/YOUmod/profiles.html)!
+        You can paste a `youmod.profile.v1` JSON file below, or describe your stages and we'll format it for you.
+  - type: input
+    id: profile_name
+    attributes:
+      label: Profile Name
+      placeholder: "e.g., Sweet Light Bloom"
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author / Handle
+      description: How you'd like to be credited in the library.
+      placeholder: "@yourhandle"
+    validations:
+      required: true
+  - type: dropdown
+    id: roast
+    attributes:
+      label: Recommended Roast Level
+      options:
+        - Light
+        - Medium-Light
+        - Medium
+        - Medium-Dark
+        - Dark
+        - Any / All Roasts
+    validations:
+      required: true
+  - type: input
+    id: recipe
+    attributes:
+      label: Typical Recipe (Dose, Yield, Temp)
+      placeholder: "e.g., 18g in -> 45g out @ 93°C (28-35s)"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Tasting Notes & Dial-in Tips
+      description: What does this profile highlight? Any grinder/puck prep tips?
+      placeholder: "High clarity, syrupy sweetness, works great on unimodal burrs..."
+    validations:
+      required: true
+  - type: textarea
+    id: profile_json
+    attributes:
+      label: Profile JSON (or Stage Breakdown)
+      description: Paste your exported `youmod.profile.v1` JSON, or list each stage's mode, target, ramp, limit, and exit triggers.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Community License
+      options:
+        - label: I agree to share this profile under the repository's MIT License for other Sanremo YOU / YOUmod users.
+          required: true

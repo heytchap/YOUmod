@@ -1,0 +1,57 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/10-to-6",
+  "preset_index": 7,
+  "name": "10 to 6",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 95.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 122,
+  "max_time_s": 120.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 2.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 10.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 67.0
+        },
+        {
+          "kind": "pressure_over",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 5.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 115.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": []
+    }
+  ]
+}

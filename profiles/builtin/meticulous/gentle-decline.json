@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/gentle-decline",
+  "preset_index": 35,
+  "name": "Gentle Decline",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 91.5,
+  "pmax_bar": 9.5,
+  "max_vol_ml": 105,
+  "max_time_s": 55.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.0,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.2
+        },
+        {
+          "kind": "time",
+          "value": 9.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 8.0,
+      "ramp_s": 3.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 2.5,
+      "ramp_s": 22.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 24.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 105.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "antigravity/flow-concentrate",
+  "preset_index": 44,
+  "name": "Flow Concentrate",
+  "category": "Antigravity",
+  "source": "builtin",
+  "author": "YOUmod original preset",
+  "temp_c": 88.0,
+  "pmax_bar": 8.5,
+  "max_vol_ml": 90,
+  "max_time_s": 55.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 2.5,
+      "ramp_s": 0.0,
+      "limit": 3.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 1.5,
+      "ramp_s": 0.0,
+      "limit": 7.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 40.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 90.0
+        }
+      ]
+    }
+  ]
+}

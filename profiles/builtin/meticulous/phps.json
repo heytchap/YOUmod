@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/phps",
+  "preset_index": 4,
+  "name": "PHPS",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 85.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 115,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 4.0,
+      "ramp_s": 0.0,
+      "limit": 2.5,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 2.2
+        },
+        {
+          "kind": "time",
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 8.5,
+      "ramp_s": 2.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 12.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.0,
+      "ramp_s": 18.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 25.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 115.0
+        }
+      ]
+    }
+  ]
+}

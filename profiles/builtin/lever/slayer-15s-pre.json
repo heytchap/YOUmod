@@ -1,0 +1,58 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/slayer-15s-pre",
+  "preset_index": 33,
+  "name": "Slayer 15s Pre",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 9.5,
+  "max_vol_ml": 110,
+  "max_time_s": 60.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 1.5,
+      "ramp_s": 0.0,
+      "limit": 2.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 9.0,
+      "ramp_s": 2.5,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 4.5,
+      "ramp_s": 10.0,
+      "limit": 0.0,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 14.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 110.0
+        }
+      ]
+    }
+  ]
+}

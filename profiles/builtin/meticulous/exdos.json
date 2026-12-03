@@ -1,0 +1,62 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "meticulous/exdos",
+  "preset_index": 6,
+  "name": "ExDos",
+  "category": "Meticulous",
+  "source": "builtin",
+  "author": "Adapted from MeticulousHome community profiles (MIT / Apache-2.0)",
+  "temp_c": 84.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 112,
+  "max_time_s": 120.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 10.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_over",
+          "value": 4.5
+        },
+        {
+          "kind": "time",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 0.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "pressure_under",
+          "value": 2.2
+        },
+        {
+          "kind": "time",
+          "value": 40.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 0.0,
+      "limit": 4.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 60.0
+        }
+      ]
+    }
+  ]
+}

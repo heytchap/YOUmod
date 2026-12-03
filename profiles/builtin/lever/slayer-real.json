@@ -1,0 +1,45 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "lever/slayer-real",
+  "preset_index": 19,
+  "name": "Slayer Real",
+  "category": "Lever",
+  "source": "builtin",
+  "author": "Classic lever & Slayer-style community adaptation",
+  "temp_c": 93.0,
+  "pmax_bar": 10.0,
+  "max_vol_ml": 125,
+  "max_time_s": 100.0,
+  "stages": [
+    {
+      "mode": "pressure",
+      "target": 1.0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 30.0
+        },
+        {
+          "kind": "volume",
+          "value": 40.0
+        }
+      ]
+    },
+    {
+      "mode": "pressure",
+      "target": 6.0,
+      "ramp_s": 3.0,
+      "limit": 4.5,
+      "shape": "linear",
+      "exits": [
+        {
+          "kind": "total_volume",
+          "value": 108.0
+        }
+      ]
+    }
+  ]
+}
