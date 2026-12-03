@@ -79,6 +79,11 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
+> [!WARNING]
+> **Important Warning & Disclaimer:** YOUmod is an independent community modification and is **not affiliated with, endorsed by, or officially supported by Sanremo Coffee Machines**. Flashing modified firmware may void your factory warranty and carries inherent risk on a pressurized, high-temperature appliance. This software is provided **"AS IS"** without warranty of any kind — **you assume all risk and liability** from its installation and use. YOUmod and its author are not responsible for any machine damage, personal injury, property damage, or other loss.
+
+---
+
 ## Firmware Downloads — Temporarily Paused
 
 > **Preview & Feedback Phase:** Direct firmware downloads and the browser firmware builder are temporarily paused while we finalize testing and gather community feedback. Check back soon or follow [Discussions](../../discussions) for release updates.
