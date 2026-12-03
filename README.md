@@ -64,6 +64,14 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation.
 
 ---
 
+## Support YOUmod
+
+YOUmod is an independent, free community project. If it's made your morning espresso better and you'd like to help fund ongoing firmware development, testing hardware, and the iOS companion app:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
+
+---
+
 ## Firmware Downloads — Temporarily Paused
 
 > **Preview & Feedback Phase:** Direct firmware downloads and the browser firmware builder are temporarily paused while we finalize testing and gather community feedback. Check back soon or follow [Discussions](../../discussions) for release updates.
@@ -76,14 +84,6 @@ We welcome testing reports, shot logs, profile ideas, and bug reports:
 - **Found a bug or UI glitch?** Open a [Bug Report](../../issues/new?template=bug_report.yml).
 - **Have an idea for a feature or UI tweak?** Open a [Feature Request](../../issues/new?template=feature_request.yml).
 - **Sharing a profile or shot feedback?** Use [Profile & Shot Feedback](../../issues/new?template=shot_feedback.yml) or start a thread in [Discussions](../../discussions).
-
----
-
-## Support YOUmod
-
-YOUmod is an independent, free community project. If it's made your morning espresso better and you'd like to help fund ongoing firmware development, testing hardware, and the iOS companion app:
-
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
 ---
 
