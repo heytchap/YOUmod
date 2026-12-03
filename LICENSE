@@ -1,6 +1,39 @@
-MIT License
+YOUmod License
+Copyright (c) 2026 Taylor Chapman (heytchap)
 
-Copyright (c) 2026 YOUmod Contributors
+================================================================================
+1. YOUmod Core, Firmware Patches, Companion App & Tools — All Rights Reserved
+================================================================================
+
+All YOUmod firmware source code, compiled modifications, binary patch files
+(*.ympatch), build and simulation tooling, ESP32/host bridges and OTA flashers,
+the YOUmodApp iOS companion app, and reverse-engineering research are CLOSED
+SOURCE and proprietary. All rights are reserved by the copyright holder.
+
+Published binary patches (*.ympatch) and release packages, when made available,
+are licensed solely for personal, non-commercial use by individual Sanremo YOU
+owners on machines they own.
+
+Without a separate written commercial license from the copyright holder, you
+may NOT:
+  - Use, copy, modify, or redistribute any closed-source YOUmod component or
+    binary patch for commercial purposes;
+  - Incorporate any YOUmod code, binary patch, control logic, UI asset, or
+    protocol implementation into OEM, vendor, or third-party commercial
+    firmware, hardware, or software products;
+  - Redistribute or mirror YOUmod binary patches or release archives.
+
+THE CLOSED-SOURCE SOFTWARE AND BINARY PATCHES ARE PROVIDED "AS IS", WITHOUT
+WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+================================================================================
+2. Preset Library & Public Documentation — MIT License
+================================================================================
+
+The YOUmod Preset Library (profile curve definitions and community presets)
+and the public documentation, showcase assets, and client-side web patcher
+UI published in this repository (README.md, USER_GUIDE.md, docs/) are licensed
+under the MIT License:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +52,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+3. Third-Party Attribution & Trademarks
+================================================================================
+
+Sanremo firmware remains the property of Sanremo Coffee Machines and is not
+included in this repository. YOUmod is an independent project and is not
+affiliated with or endorsed by Sanremo Coffee Machines.
+
+Preset curves in the Preset Library are adapted for the Sanremo YOU rotary-pump
+architecture from open-source community profiles by Decent Espresso
+(decentespresso/de1app) and MeticulousHome (ProfileDefaults — MIT;
+met-community-profiles — Apache-2.0).

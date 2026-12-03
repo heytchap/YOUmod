@@ -2,7 +2,7 @@
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
-**YOUmod** is an open-source reverse-engineering, firmware enhancement, and iOS companion app project for the **Sanremo YOU** espresso machine.
+**YOUmod** is an independent custom firmware and iOS companion app project for the **Sanremo YOU** espresso machine.
 
 Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 45-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
 
@@ -42,7 +42,7 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - Persistent **Shot History** where you can long-press any past shot to pin it as a **Ghost Curve**.
 
 ### 4. Brew-by-Weight (Zero Hardware Mod) & Smart Yield
-- Stream live Bluetooth scale weight (Acaia, Bookoo, Felicita, Decent) over local Wi-Fi via Beanconqueror, our Mac bridge (`tools/telemetry/acaia_bbw_bridge.py`), or our companion iOS app to auto-stop shots at target weight.
+- Stream live Bluetooth scale weight (Acaia, Bookoo, Felicita, Decent) over local Wi-Fi via Beanconqueror, our Mac/ESP32 bridge, or our companion iOS app to auto-stop shots at target weight.
 - **Pro Mode** tracks dose, brew ratio, and auto-learns puck water absorption for accurate scale-free volumetric yield estimates.
 
 ### 5. Redesigned Touchscreen UI & Quality-of-Life
@@ -89,6 +89,8 @@ We welcome testing reports, shot logs, profile ideas, and bug reports:
 
 ## License & Attribution
 
-Documentation and showcase assets in this repository are released under the [MIT License](LICENSE). Sanremo firmware remains the property of Sanremo Coffee Machines and is not included in this repository.
+- **YOUmod Core (Closed Source — All Rights Reserved):** Firmware source code, binary patches (`.ympatch`), build/simulation tools, hardware bridges/OTA flashers, and the iOS companion app (`YOUmodApp`) are closed source and proprietary. Published binary patches are licensed for **personal, non-commercial use only**; commercial use or OEM/vendor incorporation is prohibited without a separate written license. See [LICENSE](LICENSE).
+- **Preset Library & Public Docs (Open Source — MIT):** The Preset Library and the public documentation and showcase assets in this repository are released under the [MIT License](LICENSE).
+- **Third-Party Firmware:** Sanremo firmware remains the property of Sanremo Coffee Machines and is not included in this repository.
 
 Preset curves in the library are adapted for the Sanremo YOU rotary-pump architecture from open-source community profiles by **Decent Espresso** (`decentespresso/de1app`) and **MeticulousHome** (`ProfileDefaults` — MIT, `met-community-profiles` — Apache-2.0).
