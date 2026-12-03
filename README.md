@@ -66,7 +66,7 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation.
 
 ## Support YOUmod
 
-YOUmod is an independent, free community project. If it's made your morning espresso better and you'd like to help fund ongoing firmware development, testing hardware, and the iOS companion app:
+YOUmod is an independent, free community project. Help me fund development costs for future improvements. YOUmod was built and is maintained by a one-man team. Sponsoring on GitHub or grabbing a coffee on Ko-fi directly helps fund ongoing firmware development, testing hardware, AI compute, and the upcoming iOS companion app.
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
