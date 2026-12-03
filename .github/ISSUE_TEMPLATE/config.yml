@@ -6,3 +6,9 @@ contact_links:
   - name: YOUmod Firmware Builder (Web Patcher)
     url: https://heytchap.github.io/YOUmod/
     about: Build verified YOUmod images locally in your browser from official Sanremo D2.13 / P3.10 firmware.
+  - name: Sponsor YOUmod (GitHub Sponsors)
+    url: https://github.com/sponsors/heytchap
+    about: Support ongoing YOUmod firmware and iOS companion app development on GitHub Sponsors.
+  - name: Support YOUmod on Ko-fi
+    url: https://ko-fi.com/F3G72BQ3S9
+    about: Buy a coffee to help fund ongoing development and testing.

@@ -2,6 +2,8 @@
 
 Custom Display (`D2.13 smooth2`, `YOUmod v0.4.0`) + Power (`P3.10 v2 12.21`) firmware for the **Sanremo YOU**.
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
+
 ---
 
 ## 1. Building & Flashing
@@ -75,3 +77,11 @@ Custom Display (`D2.13 smooth2`, `YOUmod v0.4.0`) + Power (`P3.10 v2 12.21`) fir
 - **Themes:** `White`, `Light Grey`, `Grey`, `Dark`
 - **Accents:** 6 live-preview accent swatches (`Copper`, `Cobalt`, `Deep teal`, `Graphite`, `Burgundy`, `Olive`)
 - **Home layouts:** `Pro`, `Pro+`, `Standard Wide`, `Standard Compact`
+
+---
+
+## Support YOUmod
+
+Enjoying YOUmod? Support ongoing firmware development and the upcoming iOS companion app:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)

@@ -1,5 +1,7 @@
 # YOUmod — Custom Firmware & Companion App for the Sanremo YOU
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
+
 **YOUmod** is an open-source reverse-engineering, firmware enhancement, and iOS companion app project for the **Sanremo YOU** espresso machine.
 
 Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 45-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
@@ -74,6 +76,14 @@ We welcome testing reports, shot logs, profile ideas, and bug reports:
 - **Found a bug or UI glitch?** Open a [Bug Report](../../issues/new?template=bug_report.yml).
 - **Have an idea for a feature or UI tweak?** Open a [Feature Request](../../issues/new?template=feature_request.yml).
 - **Sharing a profile or shot feedback?** Use [Profile & Shot Feedback](../../issues/new?template=shot_feedback.yml) or start a thread in [Discussions](../../discussions).
+
+---
+
+## Support YOUmod
+
+YOUmod is an independent, free community project. If it's made your morning espresso better and you'd like to help fund ongoing firmware development, testing hardware, and the iOS companion app:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
 ---
 
