@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.9",
+  "latest": "v0.4.15",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.4.15",
+      "date": "2026-12-04",
+      "scope": "BOTH BOARDS from <= v0.4.12 (Display v0.4.15 + Power 12.26); DISPLAY-ONLY from v0.4.13/v0.4.14",
+      "display": {
+        "label": "Display YOUmod v0.4.15 (D2.13 smooth2)",
+        "patch": "patches/v0.4.15/display_v0.4.15.ympatch",
+        "sha256": "e79d52a3161a04c6ca0ac8af096eb6dd7b6ef49eacbe7a975e53cfa71bf70d2e",
+        "size": 1598464
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.26",
+        "patch": "patches/v0.4.15/power_12.26.ympatch",
+        "sha256": "874a6df144561571fbf6ccf97416203499268f91c780d693cf05f8241b4fccae",
+        "size": 92928
+      },
+      "highlights": [
+        "Power 12.26: 2-step coffee boiler soft-approach on cold heat-up & Low Ready wake + 20 Hz flowmeter-fused Brew-by-Weight tracking",
+        "Unified 7-row Settings hub with top-level USB update, exact Back navigation, and themed Login / Logout / Paddle Calibration overlays",
+        "Home & Pro+ upgrades: slim 64 px header, configurable Purge button (Bottom or Top bar), 100 px Pro+ tiles with 53 px charts, and 1-4 tile badges",
+        "Live Shot dual g out / ml in BBW card, Screensaver tap-anywhere-to-wake when ON, tear-free Library tab swipe, overscroll clamp, and direct-brew Try now"
+      ],
+      "readme": "YOUmod v0.4.15 \u2014 BOTH BOARDS from <= v0.4.12 (Display v0.4.15 + Power 12.26); DISPLAY-ONLY from v0.4.13/v0.4.14\n===============================================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.15)  sha256 e79d52a3161a04c6ca0ac8af096eb6dd7b6ef49eacbe7a975e53cfa71bf70d2e\n  Midi.bin   (Power P3.10 v2 12.26)   sha256 874a6df144561571fbf6ccf97416203499268f91c780d693cf05f8241b4fccae\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first (if upgrading from <= v0.4.12 or stock), then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.15, Power P3.10 v2 (12.26).\n\nSafety & Recovery:\n  - YOUmod is an independent modification not affiliated with or supported by Sanremo Coffee Machines.\n  - Built-in Boot Guard automatically falls back to stock SAFE mode after 3 consecutive failed boots.\n  - To return to stock at any time, flash the official Sanremo D2.13 / P3.10 image.bin and Midi.bin via USB.\n"
+    },
     {
       "version": "v0.4.9",
       "date": "2026-12-03",
@@ -32,7 +56,7 @@
         "3-stage Smart Standby, Time Slot idle policies, custom 0-60 min screensaver with taller 48x212 clock + boiler status card",
         "Power 12.24 rotary-pump upgrades: post-bloom & linear-ramp slew, stiff-puck damping, slip-compensated low flow, Manual/Paddle bloom, and LED stall-blanker"
       ],
-      "readme": "YOUmod v0.4.9 — BOTH BOARDS (Display v0.4.9 + Power 12.24)\n===========================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.9)  sha256 067905350c8ac93302b99ed2d9a8d9b856c2d3e0174889e6fbc52716250eade3\n  Midi.bin   (Power P3.10 v2 12.24)   sha256 3c67ed27600c9e3994dc232090cb853b493d496f2255e81136694a32b98cae45\n\nFlash order:\n  1. Copy both Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> System info: Display YOUmod v0.4.9, Power P3.10 v2 (12.24).\n\nSafety & Recovery:\n  - YOUmod is an independent modification not affiliated with or supported by Sanremo Coffee Machines.\n  - Built-in Boot Guard automatically falls back to stock SAFE mode after 3 consecutive failed boots.\n  - To return to stock at any time, flash the official Sanremo D2.13 / P3.10 image.bin and Midi.bin via USB.\n"
+      "readme": "YOUmod v0.4.9 \u2014 BOTH BOARDS (Display v0.4.9 + Power 12.24)\n===========================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.9)  sha256 067905350c8ac93302b99ed2d9a8d9b856c2d3e0174889e6fbc52716250eade3\n  Midi.bin   (Power P3.10 v2 12.24)   sha256 3c67ed27600c9e3994dc232090cb853b493d496f2255e81136694a32b98cae45\n\nFlash order:\n  1. Copy both Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> System info: Display YOUmod v0.4.9, Power P3.10 v2 (12.24).\n\nSafety & Recovery:\n  - YOUmod is an independent modification not affiliated with or supported by Sanremo Coffee Machines.\n  - Built-in Boot Guard automatically falls back to stock SAFE mode after 3 consecutive failed boots.\n  - To return to stock at any time, flash the official Sanremo D2.13 / P3.10 image.bin and Midi.bin via USB.\n"
     }
   ]
 }
