@@ -65,6 +65,17 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 
 ---
 
+## ScaleRunner & Wireless OTA Flasher *(Seeed Studio XIAO ESP32-S3)*
+
+Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU's USB-A update port into two tools in one — zero phone or laptop needed:
+1. **Instant-Stop BLE ScaleRunner (Brew-by-Weight):** Connects directly to your **Acaia Lunar / Pearl / Pyxis** at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` from the YOU (or takes a custom gram override), and fires `< 100 ms` instant stop using drip-lead prediction (`weight + flow * lead_s`).
+2. **Wireless Virtual USB Stick (`http://youmod-ota.local/`):** Upload YOUmod `image.bin` / `Midi.bin` over Wi-Fi with SHA-256 verification and trigger hands-free flashing (boots ejected so normal reboots never re-flash).
+
+- **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a **USB-A to USB-C data cable**.
+- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
+
+---
+
 ## Profile Library (Built-in & Community)
 
 - **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to preview Pressure + Flow curves and download any of the **45 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
