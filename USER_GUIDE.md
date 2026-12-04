@@ -1,6 +1,6 @@
-# YOUmod v0.4.0 — Quick-Start & User Guide
+# YOUmod v0.4.9 — Quick-Start & User Guide
 
-Custom Display (`D2.13 smooth2`, `YOUmod v0.4.0`) + Power (`P3.10 v2 12.21`) firmware for the **Sanremo YOU**.
+Custom Display (`D2.13 smooth2`, `YOUmod v0.4.9`) + Power (`P3.10 v2 12.24`) firmware for the **Sanremo YOU**.
 
 <!-- [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) -->
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
@@ -9,23 +9,15 @@ Custom Display (`D2.13 smooth2`, `YOUmod v0.4.0`) + Power (`P3.10 v2 12.21`) fir
 
 ## 1. Building & Flashing
 
-1. **Build your verified images** from the official Sanremo `D2.13 / P3.10` firmware using either:
-   - The **YOUmod Web Firmware Builder** (`docs/index.html` / GitHub Pages), or
-   - The CLI patcher: `python3 tools/patcher/youmod_patch.py apply YOU_CHANGELOG-fw-D2.13P3.10-1.zip`
-2. **Prepare a USB drive:** Format as **FAT32** (MBR, ≤ 32 GB recommended) and copy the required file(s) to the **root** of the drive:
-
-| Upgrading from | Copy to USB root | Boards flashed |
-| --- | --- | --- |
-| **Stock Sanremo** or **YOUmod ≤ v0.3.20** | `Midi.bin` **and** `image.bin` | **Both** Power + Display (Power first) |
-| **YOUmod v0.3.21** | `image.bin` only | **Display only** (Power `12.21` unchanged) |
-
+1. **Build your verified images** from the official Sanremo `D2.13 / P3.10` firmware using the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** (runs 100% locally in your browser; zero Sanremo bytes are hosted or uploaded).
+2. **Prepare a USB drive:** Format as **FAT32** (MBR, ≤ 32 GB recommended) and copy both `Midi.bin` and `image.bin` to the **root** of the drive.
 3. Turn the machine **OFF** and insert the USB drive.
-4. **Flash Power (`Midi.bin`) first** (if upgrading Power): trigger Power Update from **Settings → System → Update** (or stock update menu), wait for completion, and power-cycle the machine.
+4. **Flash Power (`Midi.bin`) first:** trigger Power Update from **Settings → System → Update** (or stock update menu), wait for completion, and power-cycle the machine.
 5. **Flash Display (`image.bin`):** power ON while holding the touch screen (or trigger Display Update from **Settings → USB update**), wait for the progress bar to finish and reboot.
 6. Verify in **Settings → System info**:
-   - `Firmware`: **YOUmod v0.4.0**
+   - `Firmware`: **YOUmod v0.4.9**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.21)**
+   - `Power`: **P3.10 v2 (12.24)**
 
 > **Safety & Stock Recovery:** If the display fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to stock at any time, flash the official Sanremo `P3.10 / D2.13` `Midi.bin` and `image.bin` via USB.
 

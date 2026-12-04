@@ -602,10 +602,64 @@
     <p>YOUmod is an independent community modification and is <strong>not affiliated with, endorsed by, or officially supported by Sanremo Coffee Machines</strong>. Flashing modified firmware may void your factory warranty and carries inherent risk on a pressurized, high-temperature appliance. This software is provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty of any kind &mdash; <strong>you assume all risk and liability</strong> from its installation and use. YOUmod and its author are not responsible for any machine damage, personal injury, property damage, or other loss.</p>
   </div>
 
-  <div class="card" id="builder">
-    <h2>Firmware Downloads Temporarily Paused</h2>
+  <h2 class="section-title" id="builder">Download &amp; Build Verified Firmware <span>100% local in your browser &middot; zero Sanremo bytes hosted</span></h2>
+
+  <div class="card">
+    <h2><span class="step-num">1</span> Select YOUmod Release</h2>
+    <p>All patching runs 100% locally in your browser using closed-source binary delta patches (<code>.ympatch</code>) licensed strictly for <strong>personal, non-commercial use</strong> by Sanremo YOU owners (<a href="https://github.com/heytchap/YOUmod/blob/main/LICENSE" target="_blank" rel="noopener">see LICENSE</a>). Zero Sanremo firmware bytes are hosted or uploaded.</p>
+    <select id="releaseSelect"></select>
+    <ul class="highlights" id="highlights"></ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-num">2</span> Download Official Stock Firmware from Sanremo</h2>
+    <p>Download the official Sanremo YOU <strong>D2.13 / P3.10</strong> archive directly from Sanremo (keep a copy as your stock rollback image):</p>
+    <div class="btn-row">
+      <a class="btn" id="stockLink" href="https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip" target="_blank" rel="noopener">
+        Download Stock D2.13 / P3.10 ZIP &nearr;
+      </a>
+    </div>
+    <div class="hash" id="stockHashes"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-num">3</span> Drop Official ZIP (or <code>image.bin</code> &amp; <code>Midi.bin</code>)</h2>
+    <div class="dropzone" id="dropzone">
+      <strong>Drop <code>YOU_CHANGELOG-fw-D2.13P3.10-1.zip</code> here</strong>
+      <span>or click to select the official ZIP or individual <code>image.bin</code> / <code>Midi.bin</code> files</span>
+      <input type="file" id="fileInput" multiple accept=".zip,.bin">
+    </div>
+
+    <div class="status-list">
+      <div class="status-item">
+        <div class="status-head">
+          <span>Display Firmware (<code>image.bin</code>)</span>
+          <span class="pill wait" id="dispPill">Waiting for stock file</span>
+        </div>
+        <div class="hash" id="dispHash"></div>
+      </div>
+      <div class="status-item">
+        <div class="status-head">
+          <span>Power Board Firmware (<code>Midi.bin</code>)</span>
+          <span class="pill wait" id="pwrPill">Waiting for stock file</span>
+        </div>
+        <div class="hash" id="pwrHash"></div>
+      </div>
+    </div>
+
+    <div class="msg" id="msgBox"></div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="dlZipBtn" disabled>Download Complete YOUmod ZIP</button>
+      <button class="btn" id="dlDispBtn" disabled>Download image.bin only</button>
+      <button class="btn" id="dlPwrBtn" disabled>Download Midi.bin only</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Flashing, Safety &amp; Stock Rollback</h2>
     <div class="notice">
-      <strong>Preview &amp; Feedback Phase:</strong> Direct firmware patching and downloads are temporarily disabled while we finalize testing and gather community feedback. Everything else &mdash; documentation, feature overview, issue forms, and community discussions &mdash; is open. Check back soon or follow the <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">GitHub Discussions</a> thread for release updates!
+      <strong>Hardware safety:</strong> All factory pressure protections, thermal cutoffs, boiler-level protections, watchdogs, and <code>AL1&ndash;AL20</code> alarms are preserved. Copy <code>Midi.bin</code> and <code>image.bin</code> to the root of a <strong>FAT32</strong> USB drive (MBR, &le; 32 GB), flash <strong>Power first</strong>, then <strong>Display</strong>. Built-in <strong>Boot Guard</strong> automatically falls back to stock SAFE mode after 3 consecutive failed display boots. To return to stock at any time, flash the official Sanremo D2.13 / P3.10 files via USB.
     </div>
   </div>
 
@@ -623,7 +677,335 @@
 </div>
 
 <script>
-  document.getElementById("verBadge").textContent = "v0.4.0 Preview";
+(() => {
+  const MAGIC = "YMPATCH1";
+  const HEADER_SIZE = 104;
+
+  let manifest = null;
+  let currentRelease = null;
+  const stockBufs = { display: null, power: null };
+  const builtBufs = { display: null, power: null };
+
+  const $ = id => document.getElementById(id);
+
+  function showMsg(text, kind) {
+    const el = $("msgBox");
+    el.textContent = text;
+    el.className = "msg show " + kind;
+  }
+  function clearMsg() {
+    $("msgBox").className = "msg";
+  }
+
+  async function sha256Hex(bytes) {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function decompressStream(bytes, format) {
+    const ds = new DecompressionStream(format);
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const out = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(out);
+  }
+
+  async function extractFromZip(zipBytes) {
+    const dv = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    let eocd = -1;
+    for (let i = zipBytes.length - 22; i >= Math.max(0, zipBytes.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Not a valid ZIP archive (EOCD not found).");
+
+    const cdCount = dv.getUint16(eocd + 10, true);
+    let cdOff = dv.getUint32(eocd + 16, true);
+    const found = {};
+
+    for (let i = 0; i < cdCount; i++) {
+      if (dv.getUint32(cdOff, true) !== 0x02014b50) break;
+      const method = dv.getUint16(cdOff + 10, true);
+      const compSize = dv.getUint32(cdOff + 20, true);
+      const nameLen = dv.getUint16(cdOff + 28, true);
+      const extraLen = dv.getUint16(cdOff + 30, true);
+      const commLen = dv.getUint16(cdOff + 32, true);
+      const localOff = dv.getUint32(cdOff + 42, true);
+      const name = new TextDecoder().decode(zipBytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+      cdOff += 46 + nameLen + extraLen + commLen;
+
+      if (name.includes("__MACOSX") || name.endsWith("/")) continue;
+      const base = name.split("/").pop().toLowerCase();
+      if (base !== "image.bin" && base !== "midi.bin") continue;
+
+      if (dv.getUint32(localOff, true) !== 0x04034b50) throw new Error("Invalid local ZIP header for " + name);
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const compData = zipBytes.subarray(dataStart, dataStart + compSize);
+
+      let raw;
+      if (method === 0) {
+        raw = new Uint8Array(compData);
+      } else if (method === 8) {
+        raw = await decompressStream(compData, "deflate-raw");
+      } else {
+        throw new Error(`Unsupported ZIP compression method ${method} for ${name}`);
+      }
+      found[base === "image.bin" ? "display" : "power"] = raw;
+    }
+    return found;
+  }
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZip(entries) {
+    const enc = new TextEncoder();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+
+    for (const { name, data } of entries) {
+      const nb = enc.encode(name);
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nb.length);
+      const ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, data.length, true);
+      ldv.setUint32(22, data.length, true);
+      ldv.setUint16(26, nb.length, true);
+      lh.set(nb, 30);
+      locals.push(lh, data);
+
+      const ch = new Uint8Array(46 + nb.length);
+      const cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, data.length, true);
+      cdv.setUint32(24, data.length, true);
+      cdv.setUint16(28, nb.length, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nb, 46);
+      centrals.push(ch);
+
+      offset += lh.length + data.length;
+    }
+
+    const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, cdSize, true);
+    edv.setUint32(16, offset, true);
+
+    return new Blob([...locals, ...centrals, eocd], { type: "application/zip" });
+  }
+
+  async function applyYmPatch(srcBytes, patchBytes) {
+    if (patchBytes.length < HEADER_SIZE) throw new Error("Patch file truncated");
+    const magic = new TextDecoder().decode(patchBytes.subarray(0, 8));
+    if (magic !== MAGIC) throw new Error("Invalid patch magic: " + magic);
+    const dv = new DataView(patchBytes.buffer, patchBytes.byteOffset, patchBytes.byteLength);
+    const srcSize = dv.getUint32(8, true);
+    const dstSize = dv.getUint32(12, true);
+    const expectedSrcSha = Array.from(patchBytes.subarray(16, 48)).map(b => b.toString(16).padStart(2, "0")).join("");
+    const expectedDstSha = Array.from(patchBytes.subarray(48, 80)).map(b => b.toString(16).padStart(2, "0")).join("");
+    const numHunks = dv.getUint32(80, true);
+    const payloadSize = dv.getUint32(84, true);
+
+    if (srcBytes.length !== srcSize) {
+      throw new Error(`Stock size mismatch: got ${srcBytes.length.toLocaleString()} B, expected ${srcSize.toLocaleString()} B`);
+    }
+    const gotSrcSha = await sha256Hex(srcBytes);
+    if (gotSrcSha !== expectedSrcSha) {
+      throw new Error(`Stock SHA-256 mismatch (got ${gotSrcSha.slice(0, 12)}…, expected ${expectedSrcSha.slice(0, 12)}…). Make sure you used official Sanremo D2.13 / P3.10.`);
+    }
+
+    const payload = await decompressStream(patchBytes.subarray(HEADER_SIZE), "deflate");
+    if (payload.length !== payloadSize) throw new Error("Decompressed patch size mismatch");
+
+    const dst = new Uint8Array(dstSize);
+    dst.set(srcBytes.subarray(0, Math.min(srcSize, dstSize)), 0);
+
+    const pdv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    let pos = 0;
+    for (let i = 0; i < numHunks; i++) {
+      const off = pdv.getUint32(pos, true);
+      const len = pdv.getUint32(pos + 4, true);
+      pos += 8;
+      dst.set(payload.subarray(pos, pos + len), off);
+      pos += len;
+    }
+
+    const gotDstSha = await sha256Hex(dst);
+    if (gotDstSha !== expectedDstSha) {
+      throw new Error(`Output SHA-256 verification failed! Got ${gotDstSha.slice(0, 12)}…`);
+    }
+    return { data: dst, sha256: gotDstSha };
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function patchOne(kind) {
+    const src = stockBufs[kind];
+    const pill = $(kind === "display" ? "dispPill" : "pwrPill");
+    const hashEl = $(kind === "display" ? "dispHash" : "pwrHash");
+    builtBufs[kind] = null;
+
+    if (!src) {
+      pill.textContent = "Waiting for stock file";
+      pill.className = "pill wait";
+      hashEl.textContent = "";
+      return;
+    }
+
+    try {
+      pill.textContent = "Patching…";
+      pill.className = "pill wait";
+      const meta = currentRelease[kind];
+      const resp = await fetch(meta.patch);
+      if (!resp.ok) throw new Error(`Failed to fetch ${meta.patch} (HTTP ${resp.status})`);
+      const patchBytes = new Uint8Array(await resp.arrayBuffer());
+      const res = await applyYmPatch(src, patchBytes);
+      builtBufs[kind] = res.data;
+      pill.textContent = "Verified ✓";
+      pill.className = "pill ok";
+      hashEl.textContent = `${meta.label} — ${res.data.length.toLocaleString()} B — SHA-256: ${res.sha256}`;
+    } catch (err) {
+      pill.textContent = "Error";
+      pill.className = "pill err";
+      hashEl.textContent = err.message;
+      showMsg(err.message, "err");
+    }
+  }
+
+  function updateButtons() {
+    $("dlDispBtn").disabled = !builtBufs.display;
+    $("dlPwrBtn").disabled = !builtBufs.power;
+    $("dlZipBtn").disabled = !(builtBufs.display && builtBufs.power);
+    if (builtBufs.display && builtBufs.power) {
+      showMsg(`YOUmod ${currentRelease.version} built and SHA-256 verified for both boards! Ready to download.`, "ok");
+    }
+  }
+
+  async function handleFiles(files) {
+    clearMsg();
+    for (const file of files) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".zip")) {
+        try {
+          const extracted = await extractFromZip(bytes);
+          if (!extracted.display && !extracted.power) {
+            showMsg("No image.bin or Midi.bin found inside " + file.name, "err");
+            continue;
+          }
+          if (extracted.display) stockBufs.display = extracted.display;
+          if (extracted.power) stockBufs.power = extracted.power;
+        } catch (err) {
+          showMsg("ZIP error: " + err.message, "err");
+        }
+      } else if (lower === "image.bin") {
+        stockBufs.display = bytes;
+      } else if (lower === "midi.bin") {
+        stockBufs.power = bytes;
+      } else {
+        showMsg("Unrecognized file: " + file.name + " (expected official ZIP, image.bin, or Midi.bin)", "err");
+      }
+    }
+    await patchOne("display");
+    await patchOne("power");
+    updateButtons();
+  }
+
+  function selectRelease(ver) {
+    currentRelease = manifest.releases.find(r => r.version === ver) || manifest.releases[0];
+    $("verBadge").textContent = currentRelease.version;
+    $("highlights").innerHTML = currentRelease.highlights.map(h => `<li>${h}</li>`).join("");
+    if (stockBufs.display || stockBufs.power) {
+      clearMsg();
+      Promise.all([patchOne("display"), patchOne("power")]).then(updateButtons);
+    }
+  }
+
+  async function init() {
+    const resp = await fetch("patches/releases.json");
+    manifest = await resp.json();
+    $("stockLink").href = manifest.stock.url;
+    $("stockHashes").innerHTML =
+      `Expected stock <code>image.bin</code>: ${manifest.stock.display_sha256}<br>` +
+      `Expected stock <code>Midi.bin</code>: ${manifest.stock.power_sha256}`;
+
+    const sel = $("releaseSelect");
+    for (const r of manifest.releases) {
+      const opt = document.createElement("option");
+      opt.value = r.version;
+      opt.textContent = `${r.version} (${r.date}) — ${r.scope}`;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener("change", () => selectRelease(sel.value));
+    selectRelease(manifest.latest);
+
+    const dz = $("dropzone");
+    const fi = $("fileInput");
+    dz.addEventListener("click", () => fi.click());
+    fi.addEventListener("change", () => { if (fi.files.length) handleFiles(fi.files); fi.value = ""; });
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+    });
+
+    $("dlZipBtn").addEventListener("click", () => {
+      const readme = new TextEncoder().encode(currentRelease.readme);
+      const zip = buildZip([
+        { name: "image.bin", data: builtBufs.display },
+        { name: "Midi.bin", data: builtBufs.power },
+        { name: "README.txt", data: readme }
+      ]);
+      triggerDownload(zip, `YOUmod-${currentRelease.version}.zip`);
+    });
+    $("dlDispBtn").addEventListener("click", () => {
+      triggerDownload(new Blob([builtBufs.display], { type: "application/octet-stream" }), "image.bin");
+    });
+    $("dlPwrBtn").addEventListener("click", () => {
+      triggerDownload(new Blob([builtBufs.power], { type: "application/octet-stream" }), "Midi.bin");
+    });
+  }
+
+  init().catch(err => showMsg("Failed to load release manifest: " + err.message, "err"));
+})();
 </script>
 </body>
 </html>
