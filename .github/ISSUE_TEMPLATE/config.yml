@@ -9,9 +9,9 @@ contact_links:
   - name: YOUmod Profile Library (Built-in & Community)
     url: https://heytchap.github.io/YOUmod/profiles.html
     about: Browse, preview curves, and download all 45 built-in presets and community profiles.
-  - name: Sponsor YOUmod (GitHub Sponsors)
-    url: https://github.com/sponsors/heytchap
-    about: Support ongoing YOUmod firmware and iOS companion app development on GitHub Sponsors.
+  # - name: Sponsor YOUmod (GitHub Sponsors)
+  #   url: https://github.com/sponsors/heytchap
+  #   about: Support ongoing YOUmod firmware and iOS companion app development on GitHub Sponsors.
   - name: Support YOUmod on Ko-fi
     url: https://ko-fi.com/F3G72BQ3S9
     about: Buy a coffee to help fund ongoing development and testing.

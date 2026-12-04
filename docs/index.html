@@ -138,33 +138,15 @@
     background: var(--accent);
     color: #0d0f13;
   }
-  .topnav-kofi {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    width: 100%;
-    min-height: 50px;
+  .topnav > a.kofi-nav {
+    background: #72a4f2;
+    border-color: #72a4f2;
+    color: #ffffff;
   }
-  .topnav-kofi .btn-container {
-    display: flex !important;
-    width: 100% !important;
-  }
-  .topnav-kofi a.kofi-button {
-    width: 100% !important;
-    min-height: 50px !important;
-    height: 50px !important;
-    line-height: 48px !important;
-    padding: 0 16px !important;
-    border-radius: 10px !important;
-    box-shadow: none !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0.98rem !important;
-  }
-  .topnav-kofi a.kofi-button img.kofiimg {
-    height: 22px !important;
-    width: 22px !important;
+  .topnav > a.kofi-nav:hover {
+    background: #5b93ee;
+    border-color: #5b93ee;
+    color: #ffffff;
   }
 
   /* Showcase GIFs */
@@ -472,7 +454,9 @@
       <p class="subtitle">Independent custom firmware (Display D2.13 + Power P3.10) &amp; iOS companion app.</p>
     </div>
     <div class="header-actions">
+      <!-- Temporarily hidden until GitHub Sponsors is live:
       <a class="sponsor-pill" href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">&#9825; Sponsor on GitHub</a>
+      -->
       <span class="badge" id="verBadge">Loading…</span>
     </div>
   </header>
@@ -487,9 +471,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
       Shot Feedback &nearr;
     </a>
-    <div class="topnav-kofi">
-      <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'F3G72BQ3S9');kofiwidget2.draw();</script>
-    </div>
+    <a class="kofi-nav" href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M10 11.5c-.9-1.2-2.7-.8-2.7.7 0 1.4 2.7 3.1 2.7 3.1s2.7-1.7 2.7-3.1c0-1.5-1.8-1.9-2.7-.7z" fill="currentColor" stroke="none"/></svg>
+      Support me on Ko-fi
+    </a>
 
     <!-- Row 2: Feature Requests, Discussions, Bug Reporting -->
     <a href="https://github.com/heytchap/YOUmod/issues/new?template=feature_request.yml" target="_blank" rel="noopener">
@@ -603,9 +588,11 @@
 
   <div class="card support-card">
     <h2>Optional: Please consider supporting YOUmod!</h2>
-    <p>YOUmod is an independent, free community project. Help me fund development costs for future improvements. YOUmod was built and is maintained by a one-man team. Sponsoring on GitHub or grabbing a coffee on Ko-fi directly helps fund ongoing firmware development, testing hardware, AI compute, and the upcoming iOS companion app.</p>
+    <p>YOUmod is an independent, free community project. Help me fund development costs for future improvements. YOUmod was built and is maintained by a one-man team. Grabbing a coffee on Ko-fi directly helps fund ongoing firmware development, testing hardware, AI compute, and the upcoming iOS companion app.</p>
     <div class="support-actions">
+      <!-- Temporarily hidden until GitHub Sponsors is live:
       <a class="btn sponsor" href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">&#9825; Sponsor on GitHub</a>
+      -->
       <a class="kofi-badge-link" href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
     </div>
   </div>
@@ -627,7 +614,7 @@
     <a href="https://github.com/heytchap/YOUmod" target="_blank" rel="noopener">GitHub Repository</a> &middot;
     <a href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a> &middot;
     <a href="https://github.com/heytchap/YOUmod/discussions" target="_blank" rel="noopener">Discussions</a> &middot;
-    <a href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">GitHub Sponsors</a> &middot;
+    <!-- <a href="https://github.com/sponsors/heytchap" target="_blank" rel="noopener">GitHub Sponsors</a> &middot; -->
     <a href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener">Ko-fi</a><br>
     YOUmod is an independent project and is not affiliated with Sanremo Coffee Machines.<br>
     YOUmod firmware, binary patches, and companion app are closed source (All Rights Reserved &mdash; personal, non-commercial use only). The Preset Library and documentation remain open under MIT.<br>
