@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.22",
+  "latest": "v0.4.23",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.4.23",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS (Display v0.4.23 + Power 12.31)",
+      "display": {
+        "label": "Display YOUmod v0.4.23 (D2.13 smooth2)",
+        "patch": "patches/v0.4.23/display_v0.4.23.ympatch",
+        "sha256": "6d15f542a5fcee1b2e7049c569a26710aa53b8daf205b69dc727868280ecebfb",
+        "size": 1608944
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.31",
+        "patch": "patches/v0.4.23/power_12.31.ympatch",
+        "sha256": "7219721b0a8744d15436db0f4de0cc1f272edadb6c078ffc42abf2c1f9e56336",
+        "size": 96048
+      },
+      "highlights": [
+        "New Settings -> Brew & maintenance -> Smart Brew menu with persistent opt-in toggles (all OFF by default) for 5 intelligent brewing features on Power 12.31.",
+        "Blind-Basket Self-Calibration (with Guided Walkthrough): visual 5-step bar diagram (2-4-6-8-10 bar), 3-step checklist, live compliance readout, and 1-tap Start (~18 s sweep, auto-aborts safely if >25 ml flows).",
+        "Auto-Dial-In Resistance-Adaptive (with Guided Walkthrough): color-coded 3-zone puck resistance diagram (Loose / Nominal / Tight) with live last-shot marker; trims peak pressure (65-95%) on loose grinds to save shots while keeping nominal/tight shots at 100%.",
+        "Puck Airbag: autonomous channeling rescue via bumpless flow-lock when puck resistance collapses.",
+        "Equilibrium-Exit Bloom & Headspace Contact Latch: automatically exits bloom once puck pressure flattens, and measures per-puck fill volume for more consistent volumetric stops across doses and roasts."
+      ],
+      "readme": "YOUmod v0.4.23 \u2014 BOTH BOARDS (Display v0.4.23 + Power 12.31)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.23)  sha256 6d15f542a5fcee1b2e7049c569a26710aa53b8daf205b69dc727868280ecebfb\n  Midi.bin   (Power P3.10 v2 12.31)   sha256 7219721b0a8744d15436db0f4de0cc1f272edadb6c078ffc42abf2c1f9e56336\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.23, Power P3.10 v2 (12.31).\n"
+    },
     {
       "version": "v0.4.22",
       "date": "2026-12-05",
