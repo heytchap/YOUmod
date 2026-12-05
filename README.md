@@ -65,13 +65,12 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 
 ---
 
-## ScaleRunner & Wireless OTA Flasher *(Seeed Studio XIAO ESP32-S3)*
+## ScaleRunner — Instant-Stop BLE Brew-by-Weight *(Seeed Studio XIAO ESP32-S3)*
 
-Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU's USB-A update port into two tools in one — zero phone or laptop needed:
-1. **Instant-Stop BLE ScaleRunner (Brew-by-Weight):** Connects directly to your **Acaia Lunar / Pearl / Pyxis** at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` from the YOU (or takes a custom gram override), and fires `< 100 ms` instant stop using drip-lead prediction (`weight + flow * lead_s`).
-2. **Wireless Virtual USB Stick (`http://youmod-ota.local/`):** Upload YOUmod `image.bin` / `Midi.bin` over Wi-Fi with SHA-256 verification and trigger hands-free flashing (boots ejected so normal reboots never re-flash).
-
-- **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a **USB-A to USB-C data cable**.
+Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU's USB-A port (or any 5V USB power adapter) into a standalone Brew-by-Weight bridge — zero phone or laptop needed:
+- **Instant-Stop BLE ScaleRunner (`v1.1.0`):** Connects directly to your **Acaia Lunar (Classic / 2021), Pearl, or Pyxis** at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` from the YOU (or takes a custom gram override), and fires `< 100 ms` instant stop using drip-lead prediction (`weight + flow * lead_s`).
+- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.4.18` / `P12.28`), and a `Force Reboot YOU` control.
+- **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*
 - **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
 
 ---
@@ -97,15 +96,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.4.15`
+## Download & Build YOUmod `v0.4.18`
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.4.15`, `1,598,464 B`): `e79d52a3161a04c6ca0ac8af096eb6dd7b6ef49eacbe7a975e53cfa71bf70d2e`
-   - **Power `Midi.bin`** (`P3.10 v2 12.26`, `92,928 B`): `874a6df144561571fbf6ccf97416203499268f91c780d693cf05f8241b4fccae`
+   - **Display `image.bin`** (`YOUmod v0.4.18`, `1,599,024 B`): `8d0cf448c1da4439ac0d06457d7c6def5c08bc59feec69b35c62d8578c437e29`
+   - **Power `Midi.bin`** (`P3.10 v2 12.28`, `93,008 B`): `ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**. See [USER_GUIDE.md](USER_GUIDE.md) for full flashing and rollback instructions.
 
 ---

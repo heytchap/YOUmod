@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.15",
+  "latest": "v0.4.18",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.4.18",
+      "date": "2026-12-04",
+      "scope": "BOTH BOARDS (Display v0.4.18 + Power 12.28)",
+      "display": {
+        "label": "Display YOUmod v0.4.18 (D2.13 smooth2)",
+        "patch": "patches/v0.4.18/display_v0.4.18.ympatch",
+        "sha256": "8d0cf448c1da4439ac0d06457d7c6def5c08bc59feec69b35c62d8578c437e29",
+        "size": 1599024
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.28",
+        "patch": "patches/v0.4.18/power_12.28.ympatch",
+        "sha256": "ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2",
+        "size": 93008
+      },
+      "highlights": [
+        "Power 12.28 + Display v0.4.18 Live Wi-Fi Version Broadcast: Display syncs version to Power so companion bridges and ScaleRunner automatically display the installed YOUmod Display + Power versions.",
+        "Power 12.27 Safe Volumetric Fallback on Scale Dropout: eliminates runaway 150-250 ml latching if a Bluetooth scale disconnects mid-shot \u2014 immediately falls back to your set volumetric target.",
+        "Restored Paddle Settings: Paddle max pressure (6.0-12.0 bar compact bottom sheet) and themed Paddle calibration overlay restored in Settings -> Machine & water.",
+        "Display Live Shot Overlap Fix: fixed 3rd Live Shot card vertical label alignment."
+      ],
+      "readme": "YOUmod v0.4.18 \u2014 BOTH BOARDS (Display v0.4.18 + Power 12.28)\n============================================================\n\nFiles:\n  image.bin  (Display YOUmod v0.4.18)  sha256 8d0cf448c1da4439ac0d06457d7c6def5c08bc59feec69b35c62d8578c437e29\n  Midi.bin   (Power P3.10 v2 12.28)   sha256 ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> System info.\n"
+    },
     {
       "version": "v0.4.15",
       "date": "2026-12-04",

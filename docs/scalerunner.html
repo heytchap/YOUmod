@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOUmod ScaleRunner &amp; Wireless OTA — Seeed XIAO ESP32-S3</title>
+<title>YOUmod ScaleRunner (Instant-Stop BLE BBW) — Seeed XIAO ESP32-S3</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
   :root {
@@ -264,10 +264,10 @@
 <div class="wrap">
   <header>
     <div>
-      <h1><span>YOUmod</span> ScaleRunner &amp; Wireless OTA</h1>
-      <p class="subtitle">Instant-stop BLE Brew-by-Weight + Wireless Virtual USB Flasher on a Seeed Studio XIAO ESP32-S3.</p>
+      <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
+      <p class="subtitle">Dedicated 10 Hz Acaia Brew-by-Weight bridge &amp; live status dashboard on a Seeed Studio XIAO ESP32-S3.</p>
     </div>
-    <span class="badge">Seeed XIAO ESP32-S3</span>
+    <span class="badge">v1.1.0 &middot; Seeed XIAO ESP32-S3</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -284,17 +284,17 @@
     <div class="card">
       <h3>1. Instant-Stop BLE ScaleRunner (BBW)</h3>
       <ul>
-        <li>Connects directly to your <strong>Acaia Lunar / Pearl / Pyxis</strong> at <strong>10 Hz</strong> over Bluetooth LE (zero phone or laptop required).</li>
+        <li>Connects directly to your <strong>Acaia Lunar (Classic / 2021), Pearl, or Pyxis</strong> at <strong>10 Hz</strong> over Bluetooth LE (zero phone or laptop required).</li>
         <li>Automatically syncs your <strong>Pro Mode &rarr; Global output</strong> target weight from the Sanremo YOU (or accepts a custom gram override).</li>
         <li>Fires the YOU's instant stop command (<code>&lt; 100 ms</code> latency) when predicted weight (<code>weight + flow &times; lead_s</code>) hits target.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>2. Wireless Virtual USB Stick OTA Stager</h3>
+      <h3>2. Live Dashboard &amp; Machine Controls (v1.1.0)</h3>
       <ul>
-        <li>Plugs straight into your Sanremo YOU's USB-A update port and hosts a local dashboard at <code>http://youmod-ota.local/</code>.</li>
-        <li>Upload YOUmod <code>image.bin</code> and/or <code>Midi.bin</code> over Wi-Fi with automatic <strong>SHA-256 verification</strong> and trigger hands-free flashing.</li>
-        <li>Boots <strong>ejected</strong> by default (and auto-ejects after 5 min) so normal machine reboots never accidentally re-flash.</li>
+        <li>Zero-reload live status dashboard at <code>http://youmod-ota.local/</code> with live scale weight, flow rate, and shot phase.</li>
+        <li><strong>Installed on YOU:</strong> Automatically reads and displays your machine's live YOUmod Display &amp; Power versions (e.g. <code>YOUmod v0.4.18</code> / <code>P12.28</code>), plus a 1-tap <strong>Force Reboot YOU</strong> control.</li>
+        <li>Gentle RF power (<code>+8.5 dBm</code> Wi-Fi / <code>0 dBm</code> BLE) and single-packet HTTP framing tuned specifically for clean 5V operation right off the YOU's USB-A port.</li>
       </ul>
     </div>
   </div>
@@ -304,17 +304,20 @@
     <ul>
       <li><strong>Seeed Studio XIAO ESP32-S3</strong> (8 MB flash, OPI PSRAM) &mdash; <em>specifically the XIAO ESP32-S3; other ESP32 boards are not supported by this binary.</em></li>
       <li><strong>External U.FL antenna</strong> (included in the XIAO box) &mdash; <strong>snap it onto the tiny U.FL connector before powering up</strong> for reliable Wi-Fi and Bluetooth scale range.</li>
-      <li><strong>USB-A to USB-C data cable</strong> (must support USB data, not a charge-only cable) to plug the board into your Sanremo YOU's USB-A update port.</li>
+      <li><strong>USB-A to USB-C cable</strong> (or any standard 5V USB-C power adapter) &mdash; plug straight into the Sanremo YOU's USB-A port for clean 5V power, or power it from a nearby USB wall adapter.</li>
     </ul>
+    <div class="notice">
+      <strong>Note on Firmware Updates (Important):</strong> Wireless Virtual-USB OTA flashing is <strong>not supported</strong> on the Sanremo YOU (the machine's USB host does not enumerate the XIAO ESP32-S3 TinyUSB mass-storage device). Continue using a standard <strong>FAT32 USB flash drive</strong> for YOUmod Display &amp; Power firmware updates; the XIAO ESP32-S3 is dedicated to running <strong>Instant-Stop BLE ScaleRunner</strong> and live Wi-Fi telemetry.
+    </div>
   </div>
 
   <div class="card" id="install">
     <h2><span class="step-num">1</span> Flash Your XIAO ESP32-S3 (1-Click in Chrome / Edge)</h2>
-    <p>Plug your <strong>Seeed Studio XIAO ESP32-S3</strong> into your computer via USB-C using <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>, then click the button below. No CLI, drivers, or PlatformIO required.</p>
+    <p>Plug your <strong>Seeed Studio XIAO ESP32-S3</strong> into your computer via USB-C (using a data-capable USB cable) in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>, then click the button below. No CLI, drivers, or PlatformIO required.</p>
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner on XIAO ESP32-S3</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.1.0</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -322,7 +325,7 @@
     </div>
 
     <div class="notice">
-      <strong>Re-flashing over USB-C later (Bootloader Mode):</strong> Once running, TinyUSB Mass Storage owns the native USB port. To re-flash over USB-C later: hold the tiny <strong><code>B</code> (BOOT)</strong> button on the XIAO ESP32-S3, tap <strong><code>R</code> (RESET)</strong> (or plug in USB-C while holding <code>B</code>), release <code>B</code>, then click <strong>Install</strong> above.
+      <strong>Re-flashing over USB-C later (Bootloader Mode):</strong> If the board does not appear as a serial port when re-flashing later, hold the tiny <strong><code>B</code> (BOOT)</strong> button on the XIAO ESP32-S3, tap <strong><code>R</code> (RESET)</strong> (or plug in USB-C while holding <code>B</code>), release <code>B</code>, then click <strong>Install</strong> above.
     </div>
 
     <details style="margin-top:12px;color:var(--muted);font-size:0.85rem;">
@@ -339,8 +342,9 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin SHA-256: f65547fba94b653257e0275de120ef2289e801e6eb3a542c41096b110d9925f9<br>
-        bootloader.bin SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343
+        firmware.bin (1,027,040 B) SHA-256: 634c6f91e5eb289c63848089124dd203bf4ef7311418bf8f8e79c4d697036b27<br>
+        bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
+        partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9
       </div>
     </details>
   </div>
@@ -348,7 +352,7 @@
   <div class="card">
     <h2><span class="step-num">2</span> Connect to Wi-Fi &amp; Your Sanremo YOU (Captive Portal)</h2>
     <ol>
-      <li>Unplug the XIAO ESP32-S3 from your computer and plug it into your <strong>Sanremo YOU's USB-A update port</strong> (make sure the U.FL antenna is snapped on).</li>
+      <li>Unplug the XIAO ESP32-S3 from your computer and plug it into your <strong>Sanremo YOU's USB-A port</strong> (or any 5V USB power adapter) with the U.FL antenna snapped on.</li>
       <li>On first boot, the board creates a temporary Wi-Fi hotspot named <strong><code>YOUmod-OTA-Setup</code></strong>.</li>
       <li>Join <code>YOUmod-OTA-Setup</code> from your phone or laptop and open <strong><code>http://192.168.4.1</code></strong>.</li>
       <li>Enter your <strong>home Wi-Fi name &amp; password</strong> and your <strong>Sanremo YOU's static LAN IP</strong> (e.g. <code>192.168.1.162</code>), then click <strong>Save &amp; Reboot</strong>.</li>
@@ -357,30 +361,19 @@
   </div>
 
   <div class="card">
-    <h2><span class="step-num">3</span> Using ScaleRunner &amp; Wireless OTA</h2>
-    <h3>Instant-Stop Brew-by-Weight (ScaleRunner)</h3>
+    <h2><span class="step-num">3</span> Using Instant-Stop Brew-by-Weight</h2>
     <ul>
-      <li>Turn on your <strong>Acaia Lunar / Pearl / Pyxis</strong> &mdash; the dashboard status switches from <code>Scanning BLE...</code> to <code>Connected</code> automatically.</li>
+      <li>Turn on your <strong>Acaia Lunar (Classic / 2021), Pearl, or Pyxis</strong> &mdash; the live dashboard status switches from <code>Scanning BLE...</code> to <code>Connected</code> automatically.</li>
       <li><strong>Target Override (<code>0.0</code> = Auto-Sync):</strong> Leave at <code>0.0</code> to automatically pull your <code>Pro Mode &rarr; Global output</code> target from the Sanremo YOU, or enter a fixed gram target (e.g. <code>36.0</code>).</li>
       <li><strong>Drip Lead Seconds (default <code>0.7 s</code>):</strong> Compensates for post-stop drip (<code>weight + flow &times; lead_s &ge; target</code>). Increase by <code>0.1 s</code> if shots finish slightly heavy, decrease if light.</li>
-      <li><strong>Important:</strong> Make sure no other app or BLE bridge (phone app / computer service) is connected to your Acaia scale at the same time &mdash; Acaia scales only accept one active BLE connection.</li>
+      <li><strong>Safe Volumetric Fallback (YOUmod v0.4.16+):</strong> If your scale ever disconnects mid-shot, YOUmod Power <code>12.27+</code> immediately falls back to your configured volumetric limit instead of over-extracting.</li>
+      <li><strong>Important:</strong> Make sure no other app or BLE bridge is connected to your Acaia scale at the same time &mdash; Acaia scales only accept one active BLE connection.</li>
     </ul>
-
-    <h3 style="margin-top:16px;">Wireless Firmware Flashing (Virtual USB Stick)</h3>
-    <ul>
-      <li>Open <code>http://youmod-ota.local/</code>, upload your built YOUmod <code>image.bin</code> (Display) and/or <code>Midi.bin</code> (Power), and click <strong>Flash Display</strong> or <strong>Flash Power+Disp</strong>.</li>
-      <li>The virtual USB stick automatically ejects after 5 minutes (or click <strong>Eject USB</strong> anytime).</li>
-      <li>Prefer CLI? You can also push builds via <code>curl</code>:</li>
-    </ul>
-    <pre>curl -F "file=@image.bin" "http://youmod-ota.local/upload?target=image"
-curl -F "file=@Midi.bin"  "http://youmod-ota.local/upload?target=midi"
-curl -X POST "http://youmod-ota.local/flash?mode=display"   # Display only
-curl -X POST "http://youmod-ota.local/flash?mode=both"      # Power + Display</pre>
   </div>
 
   <div class="card warn-card">
     <h2>Important Warning &amp; Disclaimer</h2>
-    <p>YOUmod ScaleRunner &amp; Wireless OTA is an independent community tool and is <strong>not affiliated with, endorsed by, or officially supported by Sanremo Coffee Machines or Acaia</strong>. This software is provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty of any kind &mdash; <strong>you assume all risk and liability</strong> from its installation and use.</p>
+    <p>YOUmod ScaleRunner is an independent community tool and is <strong>not affiliated with, endorsed by, or officially supported by Sanremo Coffee Machines or Acaia</strong>. This software is provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty of any kind &mdash; <strong>you assume all risk and liability</strong> from its installation and use.</p>
   </div>
 
   <div class="card support-card">
