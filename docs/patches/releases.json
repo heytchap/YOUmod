@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.0",
+  "latest": "v0.5.1",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.1",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.4 (Recommended Critical Hotfix \u2014 Display v0.5.1 + Power 12.35)",
+      "display": {
+        "label": "Display YOUmod v0.5.1 (D2.13 smooth2)",
+        "patch": "patches/v0.5.1/display_v0.5.1.ympatch",
+        "sha256": "8c8fe9afb165fd104d4856fa0e71475ac0924b5a168449a781c2adfc034da114",
+        "size": 1607712
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.35",
+        "patch": "patches/v0.5.1/power_12.35.ympatch",
+        "sha256": "24e4b64619bca6a45f23caadd753d5f75e571fd4632caece5d72b5c4d7b6fad6",
+        "size": 95168
+      },
+      "highlights": [
+        "Critical Flow Sensing Fix (Power 12.35): corrected flowmeter timing scale so live flow rates, Flow-mode profiling, and Shot Coach puck resistance read accurately (eliminates 0.5x half-flow readings and over-pumping seen in v0.5.0).",
+        "Critical Brew-by-Weight & ScaleRunner v1.3.4 Fixes: fixed scale-offline heartbeat collision and timer underflow, tightened volumetric safety cap, added automatic Pro Volumetric fallback if ScaleRunner starts offline, and added a new live green \"BBW XXg\" badge on the Live Shot screen when ScaleRunner BBW is active.",
+        "Display v0.5.1 Stability & Persistence Fixes: Smart Brew toggles now persist reliably across reboots, Boot Guard SAFE-mode recovery restored, eliminated mid-shot Manual/Paddle BLOOM boiler-drop bug, fixed negative scale weight display wrapping, and fixed profile launch queue edge cases.",
+        "ScaleRunner v1.3.4 (ESP32-S3 & Linux/macOS/Windows): fixed cross-core BLE/Wi-Fi stability, HTTP timeout units, pre-drip cup-bump guard, auto-tare drift snap, 60 s AP self-heal, and hardened web UI."
+      ],
+      "readme": "YOUmod v0.5.1 \u2014 BOTH BOARDS + ScaleRunner v1.3.4 (Recommended Hotfix)\n=====================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.1)  sha256 8c8fe9afb165fd104d4856fa0e71475ac0924b5a168449a781c2adfc034da114\n  Midi.bin   (Power P3.10 v2 12.35)   sha256 24e4b64619bca6a45f23caadd753d5f75e571fd4632caece5d72b5c4d7b6fad6\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.1, Power P3.10 v2 (12.35).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.4 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
     {
       "version": "v0.5.0",
       "date": "2026-12-05",

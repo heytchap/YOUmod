@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.3 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.4 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,7 +282,7 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.3)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.4)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
         <li><strong>Per-Profile Auto-Sync (YOUmod v0.4.20+):</strong> Automatically reads each profile's target weight from the YOU (or Global Output when override is ON), plus optional <strong>Auto-Tare on Brew Start</strong>.</li>
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.3 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.4 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -342,7 +342,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,041,200 B) SHA-256: e0605fad77becc9485b7ddeb98836cfaabcba2492249160f49e0b6e34adcca71<br>
+        firmware.bin (1,068,080 B) SHA-256: 16bc1b9d6d1b395dd5790e961d188eb84b08352d9efe2ecf53a2edfbb5954d1d<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9
       </div>
@@ -375,7 +375,7 @@
     <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
     <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
-      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.2.0)</a>
+      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.4)</a>
     </div>
     <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
@@ -445,7 +445,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py SHA-256: 45ec18eade991032225a91eecb957fa3ee01fee15828fe879fbc7bdd511e42cd<br>
+      youmod_scalerunner.py (90,554 B) SHA-256: 483240cf8bcd2b211ea1620f8c2beea527f204313af14f76475bf059842521f3<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>

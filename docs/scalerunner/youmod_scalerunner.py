@@ -4,7 +4,7 @@
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
 Eureka Precisa / CFS-9002, Skale 2, and Hiroia Jimmy.
-License: All Rights Reserved — personal, non-commercial use only (see LICENSE).
+See SCALE_PROTOCOLS.md for the canonical protocol & HTTP API specification.
 
 Runs on Meticulous (192.168.1.151) or any Linux/macOS host alongside Espresso Bar SIAM:
   - Connects directly to any supported BLE espresso scale at 10 Hz (0 ms lag).
@@ -23,8 +23,8 @@ Runs on Meticulous (192.168.1.151) or any Linux/macOS host alongside Espresso Ba
       POST /unpair  -> clear pinned scale and resume auto-connect
 
 Usage:
-  python3 -u youmod_scalerunner.py 192.168.1.162
-  python3 -u youmod_scalerunner.py --self-test
+  python3 -u acaia_bbw_bridge.py 192.168.1.162
+  python3 -u acaia_bbw_bridge.py --self-test
 """
 import argparse
 import asyncio
@@ -140,7 +140,11 @@ def parse_acaia_packets(buf: bytearray) -> Optional[float]:
     while True:
         idx = buf.find(b"\xEF\xDD")
         if idx < 0:
-            buf.clear()
+            if len(buf) > 1:
+                if buf[-1] == 0xEF:
+                    del buf[:-1]
+                else:
+                    buf.clear()
             return latest
         if idx > 0:
             del buf[:idx]
@@ -822,8 +826,7 @@ class ScaleRunner:
                 self.you_dose_g = (kt - 20000) / 2.0
             elif 24000 <= kt <= 25200:
                 tg = (kt - 24000) / 10.0
-                if tg >= 5.0:
-                    self.you_target_g = tg
+                self.you_target_g = tg if tg >= 5.0 else 0.0
             elif 26000 <= kt <= 26120:
                 ls = float(kt - 26000)
                 if 15.0 <= ls <= 120.0:
@@ -968,10 +971,15 @@ class ScaleRunner:
                             self._model_flow = 0.5 * self._model_flow + 0.5 * inst_q if self._model_flow > 0.0 else inst_q
                             self._model_prev_v = self.v_in_ml
                             self._model_prev_ts = now
-                        # Synchronous anchor update (zero timestamp skew between W_anchor and V_anchor!)
+                        # Synchronous anchor update (zero timestamp skew between W_anchor and V_anchor; reject bumped spikes!)
                         if self._scale_is_live_locked(now) and self._shot_has_w0 and not self.model_active:
                             w_rel_now = max(0.0, self.live_g - self._shot_w0)
-                            if w_rel_now >= 2.0 and self._spike_cnt == 0:
+                            if (
+                                w_rel_now >= 2.0
+                                and w_rel_now <= self.v_in_ml
+                                and (self._live_prev_rel <= 0.5 or w_rel_now <= self._live_prev_rel + 12.0)
+                                and self._spike_cnt == 0
+                            ):
                                 self._anchor_valid = True
                                 self._anchor_w_g = w_rel_now
                                 self._anchor_v_ml = self.v_in_ml
@@ -1070,8 +1078,10 @@ class ScaleRunner:
                 if dt_shot <= 3.0 and live_g < self._shot_w0:
                     self._shot_w0 = live_g
                 raw_rel = max(0.0, live_g - self._shot_w0)
-                # Bump/nudge spike guard (+12 g or -3 g jump held up to 1.5 s)
-                if self._live_prev_rel > 0.5 and (raw_rel > self._live_prev_rel + 12.0 or raw_rel < self._live_prev_rel - 3.0) and self._spike_cnt < 15:
+                # Bump/nudge spike guard: always reject >+12 g 100 ms jump even before first drip!
+                spike_up = raw_rel > self._live_prev_rel + 12.0
+                spike_dn = self._live_prev_rel > 0.5 and raw_rel < self._live_prev_rel - 3.0
+                if (spike_up or spike_dn) and self._spike_cnt < 15:
                     self._spike_cnt += 1
                     w_rel = self._live_prev_rel
                 else:
@@ -1156,9 +1166,26 @@ class ScaleRunner:
                     "f": 0.0,
                     "m": 0,
                 })
-            # Cup lifted early — abort lead tuning without corrupting lead_s
+            # Cup lifted early — abort lead tuning without corrupting lead_s, still publish trace
             if w_rel < self._stop_w_rel - 2.0:
                 self._settle_pending = False
+                self.stop_status = "cup_lifted"
+                self._last_trace = {
+                    "shot_id": self._shot_id,
+                    "scale_name": self.scale_name,
+                    "proto": self.proto,
+                    "target_g": round(self._stop_target, 1),
+                    "settled_g": round(self.rel_g, 1),
+                    "overshoot_g": self.last_overshoot_g,
+                    "suggested_lead_s": self.suggested_lead_s,
+                    "weight_mode": self.weight_mode,
+                    "shot_used_model": self.shot_used_model,
+                    "stop_verified": self.stop_verified,
+                    "stop_attempts": self.stop_attempts,
+                    "stop_path": self.stop_path,
+                    "stop_status": self.stop_status,
+                    "samples": list(self._trace_cur),
+                }
                 return None
             if (now - self._stop_ts) < 3.5:
                 return None
@@ -1199,6 +1226,10 @@ class ScaleRunner:
                 "suggested_lead_s": suggested,
                 "weight_mode": self.weight_mode,
                 "shot_used_model": self.shot_used_model,
+                "stop_verified": self.stop_verified,
+                "stop_attempts": self.stop_attempts,
+                "stop_path": self.stop_path,
+                "stop_status": self.stop_status,
                 "samples": list(self._trace_cur),
             }
             return {
@@ -1277,7 +1308,7 @@ class ScaleRunner:
                             last_sent_pg = pv
                             self.stop_evt.wait(0.65)
                     ok = self.http.send_keytea(fv)
-                    # Power 12.34+ (rev >= 154): arm external ScaleRunner v1.3.3 BBW headroom flag (keyTea 246)
+                    # Power 12.34+ (rev >= 154): arm external ScaleRunner v1.3.4 BBW headroom flag (keyTea 246)
                     if ok and pwr_ver >= 154:
                         self.stop_evt.wait(0.35)
                         self.http.send_keytea(246)
@@ -1291,13 +1322,26 @@ class ScaleRunner:
             # Active shot: 10 Hz instant-stop tracking (live BLE or Virtual-Scale predictive continuity)
             if sa:
                 fire = self.step_bbw_sample(now, sc_w if sc_live else None, scale_live=sc_live)
+                with self.lock:
+                    cur_mode = self.weight_mode
+                    cur_sp_code = self._shot_sp
+                if cur_mode == "offline" and was_scale_conn:
+                    was_scale_conn = False
+                    last_sent_pg = -1
+                    self.http.send_keytea(0)  # fail-safe: hand volumetric dosing back to Power 12.35
                 if fire is not None:
                     sp, w_rel, w_pred, target = fire
-                    # Prefer Power 12.33+ idempotent universal stop /api/doses/keyTea/245 alongside exact slot stop
-                    ok_u = self.http.send_keytea(245)
-                    ok1, _ = self.http.get(sp)
-                    if self._shot_sp == 6 and sp != "/api/action/man/stop":
-                        self.http.get("/api/action/man/stop")
+                    if pwr_ver >= 153:
+                        ok_u = self.http.send_keytea(245)
+                        ok1 = False
+                        used_path = "keyTea/245"
+                    else:
+                        ok_u = False
+                        ok1, _ = self.http.get(sp)
+                        if cur_sp_code == 6 and sp != "/api/action/man/stop":
+                            ok2, _ = self.http.get("/api/action/man/stop")
+                            ok1 = ok1 or ok2
+                        used_path = sp
                     with self.lock:
                         self._stop_verifying = True
                         self._settle_pending = False
@@ -1305,11 +1349,11 @@ class ScaleRunner:
                         self._stop_last_try = now
                         self._stop_http_ok = bool(ok_u or ok1)
                         self.stop_attempts = 1
-                        self.stop_path = f"keyTea/245+{sp}"
+                        self.stop_path = used_path
                         self.stop_status = "verifying"
                         mode_lbl = self.weight_mode
                     print(
-                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {self.stop_path} (kt245={'OK' if ok_u else 'ERR'}, sp={'OK' if ok1 else 'ERR'}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
+                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {used_path} (kt245={'OK' if ok_u else 'ERR'}, sp={'OK' if ok1 else 'ERR'}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
                         flush=True,
                     )
                 with self.lock:
@@ -1416,7 +1460,7 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                     self._send_json(200, {"ok": True, "status": st})
                 except Exception as exc:
                     self._send_json(400, {"ok": False, "error": str(exc)})
-            elif p == "/apply_tuned_lead":
+            elif p in ("/apply_tuned_lead", "/tune"):
                 st = runner.apply_tuned_lead()
                 self._send_json(200, {"ok": True, "status": st})
             elif p == "/tare":
@@ -1732,7 +1776,21 @@ def run_self_test() -> int:
     settled6 = r6.step_settle_sample(t + 4.5, 36.5)
     assert settled6 is not None and abs(r6.learned_loss_ml - 43.5) < 0.2, f"learned_loss_ml failed: {r6.learned_loss_ml}"
 
-    print(f"PASS acaia_bbw_bridge v1.3.3 self-test (all 10 scale protocols + blip-proof + Case A/B Virtual-Scale + stale-watchdog + reconnect-reject + late-cup-guard + loss learning {r6.learned_loss_ml:.1f}ml)")
+    # Test G: Pre-first-drip +40 g cup bump MUST NOT trigger false auto-stop at 0 g (v1.3.4 P0-C4)
+    r7 = ScaleRunner("127.0.0.1", cfg_v133)
+    r7.enabled = True
+    r7.override_g = 36.0
+    r7.lead_s = 0.5
+    r7.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r7.update_weight(120.0, now=100.0)
+    r7.ingest_you_runtime(100.0, True, True, 1, 1, vol_ml=2.0, p_bar=2.0)
+    assert r7.step_bbw_sample(100.1, 120.0, scale_live=True) is None
+    assert r7.step_bbw_sample(100.2, 160.0, scale_live=True) is None  # +40 g cup bump!
+    assert r7.rel_g < 2.0
+    assert r7.step_bbw_sample(100.3, 120.0, scale_live=True) is None  # bump ends
+    assert r7.rel_g < 1.0
+
+    print(f"PASS acaia_bbw_bridge v1.3.4 self-test (all 10 scale protocols + blip-proof + Case A/B Virtual-Scale + pre-drip bump guard + stale-watchdog + reconnect-reject + late-cup-guard + loss learning {r6.learned_loss_ml:.1f}ml)")
     return 0
 
 
