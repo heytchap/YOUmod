@@ -372,21 +372,60 @@
   </div>
 
   <div class="card" id="linux">
-    <h2>Option B: Linux / Raspberry Pi / macOS / Meticulous Host (<code>youmod_scalerunner.py</code>)</h2>
-    <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Raspberry Pi, Linux mini-PC, Mac, or Meticulous</strong> on your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 with <code>bleak</code>.</p>
+    <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
+    <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
       <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.2.0)</a>
     </div>
-    <pre>pip3 install bleak
-python3 -u youmod_scalerunner.py 192.168.1.162   # replace with your Sanremo YOU IP
+    <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
-# Verify offline without a scale:
+    <details open style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
+      <summary style="cursor:pointer;color:var(--text);font-weight:700;">macOS (Apple Silicon &amp; Intel)</summary>
+      <ol style="margin-top:8px;">
+        <li>Install Python 3 (<code>brew install python</code> or python.org) and <code>bleak</code>, then run:</li>
+      </ol>
+      <pre>pip3 install bleak
+python3 -u ~/Downloads/youmod_scalerunner.py 192.168.1.162   # replace with your YOU IP</pre>
+      <p style="font-size:0.84rem;margin:6px 0;"><strong>macOS Bluetooth permission:</strong> On first run, allow Bluetooth access for Terminal (or iTerm) under <em>System Settings &rarr; Privacy &amp; Security &rarr; Bluetooth</em>.</p>
+      <p style="font-size:0.84rem;margin:6px 0;"><strong>Optional auto-start on login (<code>LaunchAgent</code>):</strong> Save as <code>~/Library/LaunchAgents/com.youmod.scalerunner.plist</code> (update paths &amp; YOU IP) and load with <code>launchctl load -w ~/Library/LaunchAgents/com.youmod.scalerunner.plist</code>:</p>
+      <pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;&lt;dict&gt;
+  &lt;key&gt;Label&lt;/key&gt;&lt;string&gt;com.youmod.scalerunner&lt;/string&gt;
+  &lt;key&gt;ProgramArguments&lt;/key&gt;&lt;array&gt;
+    &lt;string&gt;/usr/bin/env&lt;/string&gt;&lt;string&gt;python3&lt;/string&gt;&lt;string&gt;-u&lt;/string&gt;
+    &lt;string&gt;/Users/YOURUSER/youmod_scalerunner.py&lt;/string&gt;&lt;string&gt;192.168.1.162&lt;/string&gt;
+  &lt;/array&gt;
+  &lt;key&gt;RunAtLoad&lt;/key&gt;&lt;true/&gt;
+  &lt;key&gt;KeepAlive&lt;/key&gt;&lt;true/&gt;
+&lt;/dict&gt;&lt;/plist&gt;</pre>
+    </details>
+
+    <details style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
+      <summary style="cursor:pointer;color:var(--text);font-weight:700;">Windows 10 / 11 (Built-in Bluetooth LE)</summary>
+      <ol style="margin-top:8px;">
+        <li>Install <strong>Python 3.10+</strong> from <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org</a> (check <em>&ldquo;Add python.exe to PATH&rdquo;</em>) and make sure Windows Bluetooth is turned ON.</li>
+        <li>Open <strong>PowerShell</strong> and run:</li>
+      </ol>
+      <pre>py -3 -m pip install bleak
+py -3 -u "$HOME\Downloads\youmod_scalerunner.py" 192.168.1.162   # replace with your YOU IP</pre>
+      <p style="font-size:0.84rem;margin:6px 0;"><strong>Optional auto-start on login:</strong> Press <code>Win+R</code>, type <code>shell:startup</code>, and drop a tiny <code>youmod_scalerunner.bat</code> file inside:</p>
+      <pre>@echo off
+py -3 -u "%USERPROFILE%\Downloads\youmod_scalerunner.py" 192.168.1.162</pre>
+    </details>
+
+    <details style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
+      <summary style="cursor:pointer;color:var(--text);font-weight:700;">Linux / Raspberry Pi / Meticulous (<code>systemd</code>)</summary>
+      <ol style="margin-top:8px;">
+        <li>Ensure BlueZ is running (<code>sudo systemctl enable --now bluetooth</code>), install <code>bleak</code>, and test:</li>
+      </ol>
+      <pre>pip3 install bleak
+python3 -u youmod_scalerunner.py 192.168.1.162   # replace with your YOU IP
+
+# Offline self-test (no scale needed):
 python3 youmod_scalerunner.py --self-test</pre>
-    <p style="font-size:0.86rem;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
-    <details style="margin-top:10px;color:var(--muted);font-size:0.85rem;">
-      <summary style="cursor:pointer;color:var(--text);font-weight:600;">Optional: Run as an always-on Linux / Raspberry Pi / Meticulous <code>systemd</code> service</summary>
-      <pre># /etc/systemd/system/youmod-scalerunner.service
-[Unit]
+      <p style="font-size:0.84rem;margin:6px 0;"><strong>Always-on <code>systemd</code> service:</strong> Save to <code>/etc/systemd/system/youmod-scalerunner.service</code>:</p>
+      <pre>[Unit]
 Description=YOUmod Instant-Stop BLE ScaleRunner
 After=network-online.target bluetooth.target
 Wants=network-online.target
@@ -404,6 +443,7 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload
 sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
+
     <div class="hash">
       youmod_scalerunner.py SHA-256: 45ec18eade991032225a91eecb957fa3ee01fee15828fe879fbc7bdd511e42cd<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
