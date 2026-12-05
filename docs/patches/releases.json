@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.1",
+  "latest": "v0.4.19",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,131 +8,9 @@
   },
   "releases": [
     {
-      "version": "v0.5.1",
-      "date": "2026-12-05",
-      "scope": "BOTH BOARDS + ScaleRunner v1.3.4 (Recommended Critical Hotfix \u2014 Display v0.5.1 + Power 12.35)",
-      "display": {
-        "label": "Display YOUmod v0.5.1 (D2.13 smooth2)",
-        "patch": "patches/v0.5.1/display_v0.5.1.ympatch",
-        "sha256": "8c8fe9afb165fd104d4856fa0e71475ac0924b5a168449a781c2adfc034da114",
-        "size": 1607712
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.35",
-        "patch": "patches/v0.5.1/power_12.35.ympatch",
-        "sha256": "24e4b64619bca6a45f23caadd753d5f75e571fd4632caece5d72b5c4d7b6fad6",
-        "size": 95168
-      },
-      "highlights": [
-        "Critical Flow Sensing Fix (Power 12.35): corrected flowmeter timing scale so live flow rates, Flow-mode profiling, and Shot Coach puck resistance read accurately (eliminates 0.5x half-flow readings and over-pumping seen in v0.5.0).",
-        "Critical Brew-by-Weight & ScaleRunner v1.3.4 Fixes: fixed scale-offline heartbeat collision and timer underflow, tightened volumetric safety cap, added automatic Pro Volumetric fallback if ScaleRunner starts offline, and added a new live green \"BBW XXg\" badge on the Live Shot screen when ScaleRunner BBW is active.",
-        "Display v0.5.1 Stability & Persistence Fixes: Smart Brew toggles now persist reliably across reboots, Boot Guard SAFE-mode recovery restored, eliminated mid-shot Manual/Paddle BLOOM boiler-drop bug, fixed negative scale weight display wrapping, and fixed profile launch queue edge cases.",
-        "ScaleRunner v1.3.4 (ESP32-S3 & Linux/macOS/Windows): fixed cross-core BLE/Wi-Fi stability, HTTP timeout units, pre-drip cup-bump guard, auto-tare drift snap, 60 s AP self-heal, and hardened web UI."
-      ],
-      "readme": "YOUmod v0.5.1 \u2014 BOTH BOARDS + ScaleRunner v1.3.4 (Recommended Hotfix)\n=====================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.1)  sha256 8c8fe9afb165fd104d4856fa0e71475ac0924b5a168449a781c2adfc034da114\n  Midi.bin   (Power P3.10 v2 12.35)   sha256 24e4b64619bca6a45f23caadd753d5f75e571fd4632caece5d72b5c4d7b6fad6\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.1, Power P3.10 v2 (12.35).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.4 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
-    },
-    {
-      "version": "v0.5.0",
-      "date": "2026-12-05",
-      "scope": "BOTH BOARDS (Display v0.5.0 + Power 12.34 + ScaleRunner v1.3.3 \u2014 Flagship Smart Brew Release)",
-      "display": {
-        "label": "Display YOUmod v0.5.0 (D2.13 smooth2)",
-        "patch": "patches/v0.5.0/display_v0.5.0.ympatch",
-        "sha256": "3d19e30168a531ab871fc6157c7e9a1476ca89d39fb81391ffbb04620a9f532c",
-        "size": 1611984
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.34",
-        "patch": "patches/v0.5.0/power_12.34.ympatch",
-        "sha256": "8ea8e1fb9fbde311293548b61c8b739bcbd46ea9e1c7b88a83fd050587c64241",
-        "size": 97232
-      },
-      "highlights": [
-        "Smart Brew 5-Feature Suite (Power 12.34, all opt-in under Settings -> Brew & maintenance -> Smart Brew): Blind-Basket Self-Calibration (6-stage dry prime + 2/4/6/8/10 bar sweep + safety abort), Auto-Dial-In Resistance-Adaptive pressure scaling, Puck Airbag channeling rescue, Equilibrium-Exit Bloom, and Headspace Contact Latch.",
-        "Brew Engine Precision Upgrade: 2-3x faster 1 ms high-resolution flow sensing, bumpless Pressure <-> Flow stage handoffs, improved plumbed-in line-pressure consistency, and tighter ramp/post-bloom anti-windup.",
-        "Display v0.5.0 UI & Chart Polish: guided on-device Pump Calibration & Auto-Dial-In walkthroughs, redesigned Brew & Maintenance hub + unified Water Offset sheet, clean maintenance Live Shot cycles (skipping Shot Summary/Coach/History), fixed Paddle Calibration Step 2, auto-scaling 12-bar Shot Summary chart, and cleaner Live Shot cards & 120 s X-axis.",
-        "ScaleRunner v1.3.3 (ESP32-S3 & Linux/macOS/Windows): 10 BLE scale protocols, universal instant BBW stop with post-stop retry verification, predictive continuity, Self-Tuning Drip Lead, Auto-Tare on Brew Start, 10 Hz shot trace, and fixed browser Web Serial flash completion."
-      ],
-      "readme": "YOUmod v0.5.0 \u2014 BOTH BOARDS (Display v0.5.0 + Power 12.34 + ScaleRunner v1.3.3)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.0)  sha256 3d19e30168a531ab871fc6157c7e9a1476ca89d39fb81391ffbb04620a9f532c\n  Midi.bin   (Power P3.10 v2 12.34)   sha256 8ea8e1fb9fbde311293548b61c8b739bcbd46ea9e1c7b88a83fd050587c64241\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.0, Power P3.10 v2 (12.34).\n"
-    },
-    {
-      "version": "v0.4.23",
-      "date": "2026-12-05",
-      "scope": "BOTH BOARDS (Display v0.4.23 + Power 12.31)",
-      "display": {
-        "label": "Display YOUmod v0.4.23 (D2.13 smooth2)",
-        "patch": "patches/v0.4.23/display_v0.4.23.ympatch",
-        "sha256": "6d15f542a5fcee1b2e7049c569a26710aa53b8daf205b69dc727868280ecebfb",
-        "size": 1608944
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.31",
-        "patch": "patches/v0.4.23/power_12.31.ympatch",
-        "sha256": "7219721b0a8744d15436db0f4de0cc1f272edadb6c078ffc42abf2c1f9e56336",
-        "size": 96048
-      },
-      "highlights": [
-        "New Settings -> Brew & maintenance -> Smart Brew menu with persistent opt-in toggles (all OFF by default) for 5 intelligent brewing features on Power 12.31.",
-        "Blind-Basket Self-Calibration (with Guided Walkthrough): visual 5-step bar diagram (2-4-6-8-10 bar), 3-step checklist, live compliance readout, and 1-tap Start (~18 s sweep, auto-aborts safely if >25 ml flows).",
-        "Auto-Dial-In Resistance-Adaptive (with Guided Walkthrough): color-coded 3-zone puck resistance diagram (Loose / Nominal / Tight) with live last-shot marker; trims peak pressure (65-95%) on loose grinds to save shots while keeping nominal/tight shots at 100%.",
-        "Puck Airbag: autonomous channeling rescue via bumpless flow-lock when puck resistance collapses.",
-        "Equilibrium-Exit Bloom & Headspace Contact Latch: automatically exits bloom once puck pressure flattens, and measures per-puck fill volume for more consistent volumetric stops across doses and roasts."
-      ],
-      "readme": "YOUmod v0.4.23 \u2014 BOTH BOARDS (Display v0.4.23 + Power 12.31)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.23)  sha256 6d15f542a5fcee1b2e7049c569a26710aa53b8daf205b69dc727868280ecebfb\n  Midi.bin   (Power P3.10 v2 12.31)   sha256 7219721b0a8744d15436db0f4de0cc1f272edadb6c078ffc42abf2c1f9e56336\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.23, Power P3.10 v2 (12.31).\n"
-    },
-    {
-      "version": "v0.4.22",
-      "date": "2026-12-05",
-      "scope": "BOTH BOARDS (Display v0.4.22 + Power 12.30)",
-      "display": {
-        "label": "Display YOUmod v0.4.22 (D2.13 smooth2)",
-        "patch": "patches/v0.4.22/display_v0.4.22.ympatch",
-        "sha256": "02cd336a6a0ba8c7503f2fd2ebbdbaa33d4a054d5caef706377a003e22101f4c",
-        "size": 1605008
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.30",
-        "patch": "patches/v0.4.22/power_12.30.ympatch",
-        "sha256": "0998091fb0e5416b01c9bd58e10f3875dbc846f3ac514afbf410b0c6b7dea951",
-        "size": 93312
-      },
-      "highlights": [
-        "Power 12.30 \u2014 Brew Engine Precision & Control Upgrade: 2\u20133x faster high-resolution flow sensing with zero added pump chatter (-28% to -49% flow estimation error in benchmarks).",
-        "Smoother Pressure <-> Flow stage handoffs and improved plumbed-in line-pressure consistency across all profiles.",
-        "Tighter ramp & post-bloom anti-windup so steep ramps land cleanly with less overshoot, plus cleaner puck-flow compliance estimation during pressure ramps.",
-        "Smarter minimum pump-power learning on slow pre-infusions (no longer creeps upward and stays elevated until reboot).",
-        "Display v0.4.22: Updated System info & Wi-Fi version broadcast, paired with ScaleRunner v1.3.1 (10 Hz gravimetric shot trace, Self-Tuning Drip Lead, Auto-Tare on Brew Start)."
-      ],
-      "readme": "YOUmod v0.4.22 \u2014 BOTH BOARDS (Display v0.4.22 + Power 12.30)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.22)  sha256 02cd336a6a0ba8c7503f2fd2ebbdbaa33d4a054d5caef706377a003e22101f4c\n  Midi.bin   (Power P3.10 v2 12.30)   sha256 0998091fb0e5416b01c9bd58e10f3875dbc846f3ac514afbf410b0c6b7dea951\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.22, Power P3.10 v2 (12.30).\n"
-    },
-    {
-      "version": "v0.4.20",
-      "date": "2026-12-05",
-      "scope": "BOTH BOARDS (Display v0.4.20 + Power 12.29)",
-      "display": {
-        "label": "Display YOUmod v0.4.20 (D2.13 smooth2)",
-        "patch": "patches/v0.4.20/display_v0.4.20.ympatch",
-        "sha256": "bf258991b749ad6bd9008c7e25183346ae256b695e372075ee19916d6a413d93",
-        "size": 1605008
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.29",
-        "patch": "patches/v0.4.20/power_12.29.ympatch",
-        "sha256": "285ecc9030546fe585199c0bfb61dcb6ee482bbd32a77790bb98b029a36574f0",
-        "size": 93040
-      },
-      "highlights": [
-        "Per-Profile BBW Target Broadcast (Power 12.29): automatically broadcasts each profile's target weight over Wi-Fi (or Global Output when override is ON) so ScaleRunner v1.3.0 stops every profile at its own target.",
-        "Themed Factory Reset & Paddle Settings Overlays (Display v0.4.20): full modern themed screens for Factory Reset and Paddle Settings (direction flip + max pressure).",
-        "Paired with ScaleRunner v1.3.0: adds Self-Tuning BBW Drip Lead (auto-calibrates post-stop drip per shot with cup-lift protection) and optional Auto-Tare Scale on Brew Start.",
-        "Includes all v0.4.19 fixes (Login -> Back stays in modern Settings, Energy Saving -> Time Slots works when OFF, live Wi-Fi version broadcast v0.4.20 / P12.29)."
-      ],
-      "readme": "YOUmod v0.4.20 \u2014 BOTH BOARDS (Display v0.4.20 + Power 12.29)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.20)  sha256 bf258991b749ad6bd9008c7e25183346ae256b695e372075ee19916d6a413d93\n  Midi.bin   (Power P3.10 v2 12.29)   sha256 285ecc9030546fe585199c0bfb61dcb6ee482bbd32a77790bb98b029a36574f0\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.20, Power P3.10 v2 (12.29).\n"
-    },
-    {
       "version": "v0.4.19",
       "date": "2026-12-04",
-      "scope": "DISPLAY-ONLY from v0.4.18; BOTH BOARDS from <= v0.4.17 (Display v0.4.19 + Power 12.28)",
+      "scope": "ACTIVE STABLE \u2014 BOTH BOARDS (Display v0.4.19 + Power 12.28); testers on v0.5.x should flash BOTH BOARDS",
       "display": {
         "label": "Display YOUmod v0.4.19 (D2.13 smooth2)",
         "patch": "patches/v0.4.19/display_v0.4.19.ympatch",
@@ -146,12 +24,12 @@
         "size": 93008
       },
       "highlights": [
-        "Settings Login -> Back Fix: pressing Back from the Login overlay now stays cleanly inside modern Settings instead of falling back to stock UI.",
-        "Energy Saving -> Time Slots Fix: tapping Time Slots when energy saving is OFF now opens the Time Slots screen directly and navigates back cleanly.",
-        "Live Wi-Fi Version Broadcast updated to YOUmod v0.4.19 (keyTea 33419) for ScaleRunner v1.2.0 and companion dashboards.",
-        "Includes all v0.4.18 Power 12.28 upgrades (Safe Volumetric Fallback on BLE scale dropout, Paddle max pressure & calibration, Live Shot label polish)."
+        "Active Stable Release: Testers currently running v0.5.0 or v0.5.1 should temporarily flash v0.4.19 (BOTH BOARDS: Midi.bin + image.bin) while v0.5.2 completes full verification.",
+        "Settings Login -> Back Fix: pressing Back from the Login overlay stays cleanly inside modern Settings instead of falling back to stock UI.",
+        "Energy Saving -> Time Slots Fix: tapping Time Slots when energy saving is OFF opens the Time Slots screen directly and navigates back cleanly.",
+        "Power 12.28 + Display v0.4.19: Live Wi-Fi version broadcast, Safe Volumetric Fallback on BLE scale dropout, restored Paddle max pressure & calibration, and paired with ScaleRunner v1.2.0 (10 BLE scale protocols)."
       ],
-      "readme": "YOUmod v0.4.19 \u2014 DISPLAY-ONLY from v0.4.18; BOTH BOARDS from <= v0.4.17\n========================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.19)  sha256 68a85fa3d6fc46ce751902e57f5990cfa351a6c092f7e5f912c6be6156185423\n  Midi.bin   (Power P3.10 v2 12.28)   sha256 ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.4.18: copy image.bin only (Power 12.28 unchanged).\n     - Upgrading from <= v0.4.17 or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.19, Power P3.10 v2 (12.28).\n"
+      "readme": "YOUmod v0.4.19 \u2014 ACTIVE STABLE RELEASE (Display v0.4.19 + Power 12.28)\n=======================================================================\n\nNOTE: Testers currently on v0.5.0 or v0.5.1 should flash BOTH BOARDS\n(Midi.bin + image.bin) to return to v0.4.19 while v0.5.2 completes verification.\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.19)  sha256 68a85fa3d6fc46ce751902e57f5990cfa351a6c092f7e5f912c6be6156185423\n  Midi.bin   (Power P3.10 v2 12.28)   sha256 ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.19, Power P3.10 v2 (12.28).\n"
     },
     {
       "version": "v0.4.18",
