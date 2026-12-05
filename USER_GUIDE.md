@@ -1,6 +1,6 @@
-# YOUmod v0.4.20 — Quick-Start & User Guide
+# YOUmod v0.4.22 — Quick-Start & User Guide
 
-Custom Display (`D2.13 smooth2`, `YOUmod v0.4.20`) + Power (`P3.10 v2 12.29`) firmware for the **Sanremo YOU**.
+Custom Display (`D2.13 smooth2`, `YOUmod v0.4.22`) + Power (`P3.10 v2 12.30`) firmware for the **Sanremo YOU**.
 
 <!-- [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) -->
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
@@ -15,9 +15,9 @@ Custom Display (`D2.13 smooth2`, `YOUmod v0.4.20`) + Power (`P3.10 v2 12.29`) fi
 4. **Flash Power (`Midi.bin`) first:** trigger Power Update from **Settings → System → Update** (or stock update menu), wait for completion, and power-cycle the machine.
 5. **Flash Display (`image.bin`):** power ON while holding the touch screen (or trigger Display Update from **Settings → USB update**), wait for the progress bar to finish and reboot.
 6. Verify in **Settings → Connectivity & system → System info** (or **Settings → System info**):
-   - `Firmware`: **YOUmod v0.4.20**
+   - `Firmware`: **YOUmod v0.4.22**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.29)**
+   - `Power`: **P3.10 v2 (12.30)**
 
 > **Safety & Stock Recovery:** If the display fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to stock at any time, flash the official Sanremo `P3.10 / D2.13` `Midi.bin` and `image.bin` via USB.
 

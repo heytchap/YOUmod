@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.20",
+  "latest": "v0.4.22",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.4.22",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS (Display v0.4.22 + Power 12.30)",
+      "display": {
+        "label": "Display YOUmod v0.4.22 (D2.13 smooth2)",
+        "patch": "patches/v0.4.22/display_v0.4.22.ympatch",
+        "sha256": "02cd336a6a0ba8c7503f2fd2ebbdbaa33d4a054d5caef706377a003e22101f4c",
+        "size": 1605008
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.30",
+        "patch": "patches/v0.4.22/power_12.30.ympatch",
+        "sha256": "0998091fb0e5416b01c9bd58e10f3875dbc846f3ac514afbf410b0c6b7dea951",
+        "size": 93312
+      },
+      "highlights": [
+        "Power 12.30 \u2014 Brew Engine Precision & Control Upgrade: 2\u20133x faster high-resolution flow sensing with zero added pump chatter (-28% to -49% flow estimation error in benchmarks).",
+        "Smoother Pressure <-> Flow stage handoffs and improved plumbed-in line-pressure consistency across all profiles.",
+        "Tighter ramp & post-bloom anti-windup so steep ramps land cleanly with less overshoot, plus cleaner puck-flow compliance estimation during pressure ramps.",
+        "Smarter minimum pump-power learning on slow pre-infusions (no longer creeps upward and stays elevated until reboot).",
+        "Display v0.4.22: Updated System info & Wi-Fi version broadcast, paired with ScaleRunner v1.3.1 (10 Hz gravimetric shot trace, Self-Tuning Drip Lead, Auto-Tare on Brew Start)."
+      ],
+      "readme": "YOUmod v0.4.22 \u2014 BOTH BOARDS (Display v0.4.22 + Power 12.30)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.22)  sha256 02cd336a6a0ba8c7503f2fd2ebbdbaa33d4a054d5caef706377a003e22101f4c\n  Midi.bin   (Power P3.10 v2 12.30)   sha256 0998091fb0e5416b01c9bd58e10f3875dbc846f3ac514afbf410b0c6b7dea951\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.22, Power P3.10 v2 (12.30).\n"
+    },
     {
       "version": "v0.4.20",
       "date": "2026-12-05",
