@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.2.0 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.0 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,11 +282,11 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.2.0)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.0)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li>Automatically syncs your <strong>Pro Mode &rarr; Global output</strong> target weight from the Sanremo YOU (or accepts a custom gram override).</li>
-        <li>Fires the YOU's instant stop command (<code>&lt; 100 ms</code> latency) when predicted weight (<code>weight + flow &times; lead_s</code>) hits target.</li>
+        <li><strong>Per-Profile Auto-Sync (YOUmod v0.4.20+):</strong> Automatically reads each profile's target weight from the YOU (or Global Output when override is ON), plus optional <strong>Auto-Tare on Brew Start</strong>.</li>
+        <li><strong>Self-Tuning Drip Lead (v1.3.0):</strong> Fires instant stop (<code>&lt; 100 ms</code>) at <code>weight + flow &times; lead_s</code>, waits <code>3.5 s</code> for post-stop drip (with cup-lift guard), and auto-tunes your drip lead after each shot!</li>
       </ul>
     </div>
     <div class="card">
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.2.0 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.0 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -342,7 +342,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,043,152 B) SHA-256: f6ce670b914794e1bd656da7caaf7404fc6dfeb31d1b3c1ea96477c0d059ef3e<br>
+        firmware.bin (1,041,200 B) SHA-256: e0605fad77becc9485b7ddeb98836cfaabcba2492249160f49e0b6e34adcca71<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9
       </div>

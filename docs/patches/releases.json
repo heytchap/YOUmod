@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.19",
+  "latest": "v0.4.20",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.4.20",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS (Display v0.4.20 + Power 12.29)",
+      "display": {
+        "label": "Display YOUmod v0.4.20 (D2.13 smooth2)",
+        "patch": "patches/v0.4.20/display_v0.4.20.ympatch",
+        "sha256": "bf258991b749ad6bd9008c7e25183346ae256b695e372075ee19916d6a413d93",
+        "size": 1605008
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.29",
+        "patch": "patches/v0.4.20/power_12.29.ympatch",
+        "sha256": "285ecc9030546fe585199c0bfb61dcb6ee482bbd32a77790bb98b029a36574f0",
+        "size": 93040
+      },
+      "highlights": [
+        "Per-Profile BBW Target Broadcast (Power 12.29): automatically broadcasts each profile's target weight over Wi-Fi (or Global Output when override is ON) so ScaleRunner v1.3.0 stops every profile at its own target.",
+        "Themed Factory Reset & Paddle Settings Overlays (Display v0.4.20): full modern themed screens for Factory Reset and Paddle Settings (direction flip + max pressure).",
+        "Paired with ScaleRunner v1.3.0: adds Self-Tuning BBW Drip Lead (auto-calibrates post-stop drip per shot with cup-lift protection) and optional Auto-Tare Scale on Brew Start.",
+        "Includes all v0.4.19 fixes (Login -> Back stays in modern Settings, Energy Saving -> Time Slots works when OFF, live Wi-Fi version broadcast v0.4.20 / P12.29)."
+      ],
+      "readme": "YOUmod v0.4.20 \u2014 BOTH BOARDS (Display v0.4.20 + Power 12.29)\n============================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.4.20)  sha256 bf258991b749ad6bd9008c7e25183346ae256b695e372075ee19916d6a413d93\n  Midi.bin   (Power P3.10 v2 12.29)   sha256 285ecc9030546fe585199c0bfb61dcb6ee482bbd32a77790bb98b029a36574f0\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.4.20, Power P3.10 v2 (12.29).\n"
+    },
     {
       "version": "v0.4.19",
       "date": "2026-12-04",
