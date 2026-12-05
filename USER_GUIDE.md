@@ -1,6 +1,6 @@
-# YOUmod v0.4.18 — Quick-Start & User Guide
+# YOUmod v0.4.19 — Quick-Start & User Guide
 
-Custom Display (`D2.13 smooth2`, `YOUmod v0.4.18`) + Power (`P3.10 v2 12.28`) firmware for the **Sanremo YOU**.
+Custom Display (`D2.13 smooth2`, `YOUmod v0.4.19`) + Power (`P3.10 v2 12.28`) firmware for the **Sanremo YOU**.
 
 <!-- [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/heytchap) -->
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
@@ -15,7 +15,7 @@ Custom Display (`D2.13 smooth2`, `YOUmod v0.4.18`) + Power (`P3.10 v2 12.28`) fi
 4. **Flash Power (`Midi.bin`) first:** trigger Power Update from **Settings → System → Update** (or stock update menu), wait for completion, and power-cycle the machine.
 5. **Flash Display (`image.bin`):** power ON while holding the touch screen (or trigger Display Update from **Settings → USB update**), wait for the progress bar to finish and reboot.
 6. Verify in **Settings → Connectivity & system → System info** (or **Settings → System info**):
-   - `Firmware`: **YOUmod v0.4.18**
+   - `Firmware`: **YOUmod v0.4.19**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.28)**
 
