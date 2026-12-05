@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.0",
+  "latest": "v0.5.1",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.1",
+      "date": "2026-12-05",
+      "scope": "DISPLAY-ONLY from v0.5.0; BOTH BOARDS from <= v0.4.23 (Display v0.5.1 + Power 12.32)",
+      "display": {
+        "label": "Display YOUmod v0.5.1 (D2.13 smooth2)",
+        "patch": "patches/v0.5.1/display_v0.5.1.ympatch",
+        "sha256": "e25cf2de7ca2af21713bba9358845df3d0bdc6e253e0bdccc329ef7df33c299c",
+        "size": 1610576
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.32",
+        "patch": "patches/v0.5.0/power_12.32.ympatch",
+        "sha256": "bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d",
+        "size": 95952
+      },
+      "highlights": [
+        "Fixed old stock UI flashing during Blind-Basket Pump Calibration (clean handoff from Settings to Live Shot before starting the sweep).",
+        "Automatically returns to the Pump calibration setup screen when the sweep completes, displaying a green \"CALIBRATION COMPLETE!\" banner, 5 lit-up sweep bars, live learned compliance C readout, and Use calibration ON.",
+        "Includes all v0.5.0 Smart Brew 5-Feature Suite features on Power 12.32 (Blind-Basket Self-Calibration, Auto-Dial-In Resistance-Adaptive scaling, Puck Airbag, Equilibrium-Exit Bloom, Headspace Contact Latch)."
+      ],
+      "readme": "YOUmod v0.5.1 \u2014 DISPLAY-ONLY from v0.5.0; BOTH BOARDS from <= v0.4.23\n======================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.1)  sha256 e25cf2de7ca2af21713bba9358845df3d0bdc6e253e0bdccc329ef7df33c299c\n  Midi.bin   (Power P3.10 v2 12.32)   sha256 bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.0: copy image.bin only (Power 12.32 unchanged).\n     - Upgrading from <= v0.4.23 or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.1, Power P3.10 v2 (12.32).\n"
+    },
     {
       "version": "v0.5.0",
       "date": "2026-12-05",
