@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.0 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.1 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,11 +282,11 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.0)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.1)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
         <li><strong>Per-Profile Auto-Sync (YOUmod v0.4.20+):</strong> Automatically reads each profile's target weight from the YOU (or Global Output when override is ON), plus optional <strong>Auto-Tare on Brew Start</strong>.</li>
-        <li><strong>Self-Tuning Drip Lead (v1.3.0):</strong> Fires instant stop (<code>&lt; 100 ms</code>) at <code>weight + flow &times; lead_s</code>, waits <code>3.5 s</code> for post-stop drip (with cup-lift guard), and auto-tunes your drip lead after each shot!</li>
+        <li><strong>Self-Tuning Drip Lead &amp; 10 Hz Shot Trace (v1.3.1):</strong> Fires instant stop (<code>&lt; 100 ms</code>) at <code>weight + flow &times; lead_s</code>, buffers 10 Hz gravimetric weight &amp; flow (plus the <code>3.5 s</code> drip tail with cup-lift guard) at <code>GET /last_shot_trace</code>, and auto-tunes your drip lead after each shot!</li>
       </ul>
     </div>
     <div class="card">
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.0 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.1 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -377,7 +377,7 @@
     <div class="btn-row">
       <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.2.0)</a>
     </div>
-    <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
+    <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
     <details open style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
       <summary style="cursor:pointer;color:var(--text);font-weight:700;">macOS (Apple Silicon &amp; Intel)</summary>
