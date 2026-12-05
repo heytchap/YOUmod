@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.1",
+  "latest": "v0.5.0",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,52 +8,28 @@
   },
   "releases": [
     {
-      "version": "v0.5.1",
-      "date": "2026-12-05",
-      "scope": "DISPLAY-ONLY from v0.5.0; BOTH BOARDS from <= v0.4.23 (Display v0.5.1 + Power 12.32)",
-      "display": {
-        "label": "Display YOUmod v0.5.1 (D2.13 smooth2)",
-        "patch": "patches/v0.5.1/display_v0.5.1.ympatch",
-        "sha256": "e25cf2de7ca2af21713bba9358845df3d0bdc6e253e0bdccc329ef7df33c299c",
-        "size": 1610576
-      },
-      "power": {
-        "label": "Power P3.10 v2 12.32",
-        "patch": "patches/v0.5.0/power_12.32.ympatch",
-        "sha256": "bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d",
-        "size": 95952
-      },
-      "highlights": [
-        "Fixed old stock UI flashing during Blind-Basket Pump Calibration (clean handoff from Settings to Live Shot before starting the sweep).",
-        "Automatically returns to the Pump calibration setup screen when the sweep completes, displaying a green \"CALIBRATION COMPLETE!\" banner, 5 lit-up sweep bars, live learned compliance C readout, and Use calibration ON.",
-        "Includes all v0.5.0 Smart Brew 5-Feature Suite features on Power 12.32 (Blind-Basket Self-Calibration, Auto-Dial-In Resistance-Adaptive scaling, Puck Airbag, Equilibrium-Exit Bloom, Headspace Contact Latch)."
-      ],
-      "readme": "YOUmod v0.5.1 \u2014 DISPLAY-ONLY from v0.5.0; BOTH BOARDS from <= v0.4.23\n======================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.1)  sha256 e25cf2de7ca2af21713bba9358845df3d0bdc6e253e0bdccc329ef7df33c299c\n  Midi.bin   (Power P3.10 v2 12.32)   sha256 bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.0: copy image.bin only (Power 12.32 unchanged).\n     - Upgrading from <= v0.4.23 or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.1, Power P3.10 v2 (12.32).\n"
-    },
-    {
       "version": "v0.5.0",
       "date": "2026-12-05",
-      "scope": "BOTH BOARDS (Display v0.5.0 + Power 12.32 \u2014 Smart Brew Milestone Release)",
+      "scope": "BOTH BOARDS (Display v0.5.0 + Power 12.34 + ScaleRunner v1.3.3 \u2014 Flagship Smart Brew Release)",
       "display": {
         "label": "Display YOUmod v0.5.0 (D2.13 smooth2)",
         "patch": "patches/v0.5.0/display_v0.5.0.ympatch",
-        "sha256": "6a3604e58b7172d7177640957cfab018344ecad0536fc5a662eb0eac425385d7",
-        "size": 1610064
+        "sha256": "3d19e30168a531ab871fc6157c7e9a1476ca89d39fb81391ffbb04620a9f532c",
+        "size": 1611984
       },
       "power": {
-        "label": "Power P3.10 v2 12.32",
-        "patch": "patches/v0.5.0/power_12.32.ympatch",
-        "sha256": "bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d",
-        "size": 95952
+        "label": "Power P3.10 v2 12.34",
+        "patch": "patches/v0.5.0/power_12.34.ympatch",
+        "sha256": "8ea8e1fb9fbde311293548b61c8b739bcbd46ea9e1c7b88a83fd050587c64241",
+        "size": 97232
       },
       "highlights": [
-        "Smart Brew 5-Feature Suite (Power 12.32, all opt-in under Settings -> Brew & maintenance -> Smart Brew): Blind-Basket Self-Calibration, Auto-Dial-In Resistance-Adaptive scaling, Puck Airbag channeling rescue, Equilibrium-Exit Bloom, and Headspace Contact Latch.",
-        "Dry-Basket 6-Stage Pump Calibration: primes empty 58 mm blind baskets cleanly at 2.0 bar before running the 2/4/6/8/10 bar sweep, with automatic missing-basket safety abort and re-armed no-flow stall protection.",
-        "Clean Maintenance Cycles (Display v0.5.0): Pump Calibration displays dedicated Prime / 2 / 4 / 6 / 8 / 10 bar stages, Auto-Backflush displays Auto-backflush, and both cleanly skip Shot Summary, Shot Coach, and Shot History.",
-        "Redesigned Brew & Maintenance Hub: flush PRO MODE hero card at top, Smart Brew directly underneath, grouped Toggles / Steppers / Drill-Downs, plus unified Water Offset sheet with Multiplier (1.5x-3.5x) OR Manual ml tabs.",
-        "Guided On-Device Walkthroughs for Blind-Basket Pump Calibration and Auto-Dial-In, paired with XIAO ESP32-S3 ScaleRunner v1.3.1 (10 BLE scale protocols, Self-Tuning Drip Lead, Auto-Tare, 10 Hz shot trace)."
+        "Smart Brew 5-Feature Suite (Power 12.34, all opt-in under Settings -> Brew & maintenance -> Smart Brew): Blind-Basket Self-Calibration (6-stage dry prime + 2/4/6/8/10 bar sweep + safety abort), Auto-Dial-In Resistance-Adaptive pressure scaling, Puck Airbag channeling rescue, Equilibrium-Exit Bloom, and Headspace Contact Latch.",
+        "Brew Engine Precision Upgrade: 2-3x faster 1 ms high-resolution flow sensing, bumpless Pressure <-> Flow stage handoffs, improved plumbed-in line-pressure consistency, and tighter ramp/post-bloom anti-windup.",
+        "Display v0.5.0 UI & Chart Polish: guided on-device Pump Calibration & Auto-Dial-In walkthroughs, redesigned Brew & Maintenance hub + unified Water Offset sheet, clean maintenance Live Shot cycles (skipping Shot Summary/Coach/History), fixed Paddle Calibration Step 2, auto-scaling 12-bar Shot Summary chart, and cleaner Live Shot cards & 120 s X-axis.",
+        "ScaleRunner v1.3.3 (ESP32-S3 & Linux/macOS/Windows): 10 BLE scale protocols, universal instant BBW stop with post-stop retry verification, predictive continuity, Self-Tuning Drip Lead, Auto-Tare on Brew Start, 10 Hz shot trace, and fixed browser Web Serial flash completion."
       ],
-      "readme": "YOUmod v0.5.0 \u2014 BOTH BOARDS (Display v0.5.0 + Power 12.32 \u2014 Smart Brew Milestone Release)\n=========================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.0)  sha256 6a3604e58b7172d7177640957cfab018344ecad0536fc5a662eb0eac425385d7\n  Midi.bin   (Power P3.10 v2 12.32)   sha256 bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.0, Power P3.10 v2 (12.32).\n"
+      "readme": "YOUmod v0.5.0 \u2014 BOTH BOARDS (Display v0.5.0 + Power 12.34 + ScaleRunner v1.3.3)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.0)  sha256 3d19e30168a531ab871fc6157c7e9a1476ca89d39fb81391ffbb04620a9f532c\n  Midi.bin   (Power P3.10 v2 12.34)   sha256 8ea8e1fb9fbde311293548b61c8b739bcbd46ea9e1c7b88a83fd050587c64241\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.0, Power P3.10 v2 (12.34).\n"
     },
     {
       "version": "v0.4.23",

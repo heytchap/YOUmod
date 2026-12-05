@@ -4,10 +4,9 @@
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
 Eureka Precisa / CFS-9002, Skale 2, and Hiroia Jimmy.
-
 License: All Rights Reserved — personal, non-commercial use only (see LICENSE).
 
-Runs on any Linux, Raspberry Pi, macOS, or Meticulous host (standalone or alongside SIAM):
+Runs on Meticulous (192.168.1.151) or any Linux/macOS host alongside Espresso Bar SIAM:
   - Connects directly to any supported BLE espresso scale at 10 Hz (0 ms lag).
   - Reads Sanremo YOU state from SIAM's local http://127.0.0.1:8765/api/state (zero extra
     HTTP load on the YOU's Wi-Fi ESP32; falls back to direct /api/runtime if SIAM is down).
@@ -470,8 +469,10 @@ class ScaleRunner:
         self.enabled = True
         self.override_g = 0.0
         self.lead_s = 0.7
+        self.auto_tune_lead = False
         self.paired_mac = ""
         self.paired_name = ""
+        self.learned_loss_ml = 0.0
         self._load_cfg()
 
         # Live scale & YOU state
@@ -487,21 +488,73 @@ class ScaleRunner:
         self.flow_gps = 0.0
         self.you_online = False
         self.you_target_g = 0.0
+        self.you_dose_g = 0.0
+        self.you_loss_ml = 0.0
+        self.you_c_ml_per_bar = 0.8
+        self.you_pwr_ver = 0
+        self.you_disp_ver = 0
         self.group_status = 0
         self.status_phase = 0
         self.shot_active = False
         self.shot_stopped = False
+        self.stop_verified = False
+        self.stop_attempts = 0
+        self.stop_path = ""
+        self.stop_status = ""
         self.stops = 0
         self.last_stop = "--"
+        self.last_settled_g: Optional[float] = None
+        self.last_overshoot_g: Optional[float] = None
+        self.suggested_lead_s: Optional[float] = None
         self.last_weight_ts = 0.0
+        self.last_connected_ts = 0.0
+        self.weight_mode = "offline"  # "live" | "predicted_anchor" | "predicted_prior" | "offline"
+        self.model_active = False
+        self.shot_used_model = False
+        self.v_in_ml = 0.0
+        self.p_bar = 0.0
 
-        # Internal shot tracking
+        # Internal shot tracking + Virtual-Scale predictive continuity + 10 Hz trace + 3.5 s post-stop drip settle
+        self._shot_id = 0
         self._shot_t0 = 0.0
         self._shot_w0 = 0.0
+        self._shot_has_w0 = False
+        self._shot_had_scale = False
         self._shot_gs = 0
         self._shot_sp = 0
         self._hit_cnt = 0
         self._hist: Deque[Tuple[float, float]] = collections.deque(maxlen=12)
+        self._trace_cur: List[dict] = []
+        self._last_trace: dict = {"shot_id": 0, "samples": []}
+        self._settle_pending = False
+        self._stop_verifying = False
+        self._stop_knock_sent = False
+        self._stop_last_try = 0.0
+        self._stop_http_ok = False
+        self._stop_ts = 0.0
+        self._stop_w_rel = 0.0
+        self._stop_flow = 0.0
+        self._stop_target = 0.0
+        # Hardening & Virtual-Scale dead-reckoning state
+        self._idle_confirm_cnt = 0
+        self._last_online_ts = 0.0
+        self._idle_last_vol_ml = 0.0
+        self._rt_v_valid = False
+        self._rt_has_p = False
+        self._rt_ts = 0.0
+        self._anchor_valid = False
+        self._anchor_w_g = 0.0
+        self._anchor_v_ml = 0.0
+        self._anchor_p_bar = 0.0
+        self._model_w_base = 0.0
+        self._model_flow = 0.0
+        self._model_prev_v = 0.0
+        self._model_prev_ts = 0.0
+        self._model_last_w = 0.0
+        self._live_prev_rel = 0.0
+        self._spike_cnt = 0
+        self._reconnect_rejected = False
+        self._shot_end_v_ml = 0.0
 
         self.thread = threading.Thread(target=self._run, daemon=True)
 
@@ -515,8 +568,11 @@ class ScaleRunner:
             self.enabled = bool(c.get("enabled", True))
             self.override_g = max(0.0, min(200.0, float(c.get("override_g", 0.0))))
             self.lead_s = max(0.0, min(3.0, float(c.get("lead_s", 0.7))))
+            self.auto_tune_lead = bool(c.get("auto_tune_lead", False))
             self.paired_mac = str(c.get("paired_mac", "") or "").strip()
             self.paired_name = str(c.get("paired_name", "") or "").strip()
+            ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
+            self.learned_loss_ml = ll if 15.0 <= ll <= 120.0 else 0.0
         except Exception:
             pass
 
@@ -532,8 +588,10 @@ class ScaleRunner:
                         "enabled": self.enabled,
                         "override_g": round(self.override_g, 1),
                         "lead_s": round(self.lead_s, 2),
+                        "auto_tune_lead": self.auto_tune_lead,
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
+                        "learned_loss_ml": round(self.learned_loss_ml, 1),
                     },
                     f,
                     indent=2,
@@ -542,7 +600,13 @@ class ScaleRunner:
         except Exception as exc:
             print(f"[ScaleRunner] Failed saving config: {exc}", flush=True)
 
-    def update_config(self, enabled: Optional[bool] = None, override_g: Optional[float] = None, lead_s: Optional[float] = None) -> dict:
+    def update_config(
+        self,
+        enabled: Optional[bool] = None,
+        override_g: Optional[float] = None,
+        lead_s: Optional[float] = None,
+        auto_tune_lead: Optional[bool] = None,
+    ) -> dict:
         with self.lock:
             if enabled is not None:
                 self.enabled = bool(enabled)
@@ -550,12 +614,26 @@ class ScaleRunner:
                 self.override_g = max(0.0, min(200.0, float(override_g)))
             if lead_s is not None:
                 self.lead_s = max(0.0, min(3.0, float(lead_s)))
+            if auto_tune_lead is not None:
+                self.auto_tune_lead = bool(auto_tune_lead)
             self._save_cfg()
         print(
-            f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s",
+            f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s auto_tune={self.auto_tune_lead}",
             flush=True,
         )
         return self.snapshot()
+
+    def apply_tuned_lead(self) -> dict:
+        with self.lock:
+            if self.suggested_lead_s is not None:
+                self.lead_s = max(0.10, min(2.50, round(float(self.suggested_lead_s), 2)))
+                self._save_cfg()
+                print(f"[{time.strftime('%H:%M:%S')}] Applied suggested drip lead -> {self.lead_s:.2f}s", flush=True)
+        return self.snapshot()
+
+    def last_shot_trace(self) -> dict:
+        with self.lock:
+            return dict(self._last_trace)
 
     def request_tare(self):
         self.tare_evt.set()
@@ -596,25 +674,44 @@ class ScaleRunner:
             return self.paired_mac, self.paired_name
 
     def set_scale_connected(self, on: bool, name: str = "", proto: str = "", mac: str = ""):
+        now = time.monotonic()
         with self.lock:
             self.connected = on
             if on:
                 self.scale_name = name
                 self.scale_mac = mac
                 self.proto = proto
+                self.last_connected_ts = now
             else:
                 self.has_weight = False
                 self.scale_name = ""
                 self.scale_mac = ""
                 self.proto = ""
-                self.flow_gps = 0.0
+                if not self.model_active:
+                    self.flow_gps = 0.0
 
-    def update_weight(self, w: float):
-        now = time.monotonic()
+    def update_weight(self, w: float, now: Optional[float] = None):
+        ts = time.monotonic() if now is None else now
         with self.lock:
             self.live_g = w
             self.has_weight = True
-            self.last_weight_ts = now
+            self.last_weight_ts = ts
+            self.last_connected_ts = ts
+
+    def _effective_loss_prior_locked(self) -> float:
+        if 15.0 <= self.learned_loss_ml <= 120.0:
+            return self.learned_loss_ml
+        if 15.0 <= self.you_loss_ml <= 120.0:
+            return self.you_loss_ml
+        if self.you_dose_g >= 7.0:
+            return max(15.0, min(120.0, self.you_dose_g * 2.0 + 8.0))
+        return 44.0
+
+    def _effective_c_locked(self) -> float:
+        return self.you_c_ml_per_bar if 0.1 <= self.you_c_ml_per_bar <= 3.0 else 0.8
+
+    def _scale_is_live_locked(self, now: float) -> bool:
+        return bool(self.connected and self.has_weight and (now - self.last_weight_ts) <= 1.5)
 
     def snapshot(self) -> dict:
         with self.lock:
@@ -635,21 +732,41 @@ class ScaleRunner:
                 "rel_g": round(self.rel_g, 1),
                 "flow_gps": round(self.flow_gps, 1),
                 "you_target_g": round(self.you_target_g, 1),
+                "you_dose_g": round(self.you_dose_g, 1),
+                "you_loss_ml": round(self.you_loss_ml, 1),
+                "you_c_ml_per_bar": round(self.you_c_ml_per_bar, 2),
+                "learned_loss_ml": round(self.learned_loss_ml, 1),
+                "you_pwr_ver": self.you_pwr_ver,
+                "you_disp_ver": self.you_disp_ver,
+                "weight_mode": self.weight_mode,
+                "model_active": self.model_active,
+                "shot_used_model": self.shot_used_model,
+                "v_in_ml": round(self.v_in_ml, 1),
+                "p_bar": round(self.p_bar, 1),
                 "override_g": round(self.override_g, 1),
                 "active_target_g": round(eff_target, 1),
                 "target_source": "Override" if self.override_g >= 5.0 else "Synced from YOU",
                 "lead_s": round(self.lead_s, 2),
+                "auto_tune_lead": self.auto_tune_lead,
+                "last_settled_g": self.last_settled_g,
+                "last_overshoot_g": self.last_overshoot_g,
+                "suggested_lead_s": self.suggested_lead_s,
                 "enabled": self.enabled,
                 "shot_active": self.shot_active,
                 "shot_stopped": self.shot_stopped,
+                "stop_verified": self.stop_verified,
+                "stop_attempts": self.stop_attempts,
+                "stop_path": self.stop_path,
+                "stop_status": self.stop_status,
                 "group_status": self.group_status,
                 "status_phase": self.status_phase,
                 "stops": self.stops,
                 "last_stop": self.last_stop,
             }
 
-    def _poll_you_state(self) -> Tuple[bool, bool, int, int, Optional[float]]:
-        """Read YOU state from local SIAM first (zero extra load on YOU), fallback to direct YOU HTTP."""
+    def _poll_you_state(self, want_hydraulics: bool = False) -> Tuple[bool, bool, int, int, Optional[float], Optional[float], Optional[float], Optional[float], Optional[float], Optional[float]]:
+        """Read YOU state from local SIAM first (zero extra load on YOU), fallback to direct YOU HTTP.
+        Returns (online, brewing, gs, ph, you_tg, you_dose_g, you_loss_ml, you_c, vol_ml, p_bar)."""
         try:
             with urllib.request.urlopen(f"{self.siam_url}/api/state", timeout=0.6) as r:
                 d = json.loads(r.read().decode("utf-8"))
@@ -661,30 +778,323 @@ class ScaleRunner:
             pro = y.get("pro") or {}
             tg = pro.get("targetG")
             you_tg = float(tg) if (tg is not None and float(tg) >= 5.0) else None
-            return online, brewing, gs, ph, you_tg
+            dg = pro.get("doseG")
+            you_dose = float(dg) if (dg is not None and float(dg) >= 5.0) else None
+            lm = pro.get("lossMl")
+            you_loss = float(lm) if (lm is not None and 15.0 <= float(lm) <= 120.0) else None
+            cv = y.get("counterVol")
+            vol_ml = (float(cv) / 10.0) if cv is not None else (float(y["volumeMl"]) if y.get("volumeMl") is not None else None)
+            pp = y.get("pumpPress")
+            p_bar = (float(pp) / 10.0) if pp is not None else (float(y["pressureBar"]) if y.get("pressureBar") is not None else None)
+            c_val = y.get("cMlPerBar")
+            you_c = float(c_val) if (c_val is not None and 0.1 <= float(c_val) <= 3.0) else None
+            if online and (not want_hydraulics or vol_ml is not None):
+                return online, brewing, gs, ph, you_tg, you_dose, you_loss, you_c, vol_ml, p_bar
         except Exception:
             pass
 
         ok, body = self.http.get("/api/runtime")
         if not ok:
-            return False, False, 0, 0, None
+            return False, False, 0, 0, None, None, None, None, None, None
         try:
             d = json.loads(body.decode("utf-8"))
             gs = int(d.get("groupStatus") or 0)
             ph = int(d.get("statusPhase") or 0)
             brewing = (ph in (1, 2, 3, 4, 6)) or (gs in (1, 2, 3, 4, 6))
-            return True, brewing, gs, ph, None
+            vol_ml = (float(d["counterVol"]) / 10.0) if d.get("counterVol") is not None else None
+            p_bar = (float(d["pumpPress"]) / 10.0) if d.get("pumpPress") is not None else None
+            return True, brewing, gs, ph, None, None, None, None, vol_ml, p_bar
         except Exception:
-            return False, False, 0, 0, None
+            return False, False, 0, 0, None, None, None, None, None, None
 
-    def step_bbw_sample(self, now: float, live_g: float) -> Optional[Tuple[str, float, float, float]]:
-        """Pure shot-tracking step (callable from unit tests). Returns (stop_path, w_rel, w_pred, target) when firing."""
+    def _poll_you_doses_meta(self):
+        """Sync target, dose, loss, compliance C, and firmware versions from idle /api/doses keyTea."""
+        ok, body = self.http.get("/api/doses")
+        if not ok:
+            return
+        try:
+            d = json.loads(body.decode("utf-8"))
+            kt = int(d.get("keyTea") or 0)
+        except Exception:
+            return
+        with self.lock:
+            if 20000 <= kt <= 20120:
+                self.you_dose_g = (kt - 20000) / 2.0
+            elif 24000 <= kt <= 25200:
+                tg = (kt - 24000) / 10.0
+                if tg >= 5.0:
+                    self.you_target_g = tg
+            elif 26000 <= kt <= 26120:
+                ls = float(kt - 26000)
+                if 15.0 <= ls <= 120.0:
+                    self.you_loss_ml = ls
+            elif 29000 <= kt <= 29050:
+                c = (kt - 29000) / 10.0
+                if 0.1 <= c <= 3.0:
+                    self.you_c_ml_per_bar = c
+            elif 32000 <= kt <= 32999:
+                self.you_pwr_ver = kt - 32000
+            elif 33000 <= kt <= 39999:
+                self.you_disp_ver = kt - 33000
+
+    def ingest_you_runtime(
+        self,
+        now: float,
+        online: bool,
+        brewing: bool,
+        gs: int,
+        ph: int,
+        vol_ml: Optional[float] = None,
+        p_bar: Optional[float] = None,
+        you_tg: Optional[float] = None,
+        you_dose: Optional[float] = None,
+        you_loss: Optional[float] = None,
+        you_c: Optional[float] = None,
+    ) -> Optional[str]:
+        """Pure state-machine step for YOU runtime telemetry (unit-testable).
+        Returns 'started', 'ended', or None."""
+        event: Optional[str] = None
+        with self.lock:
+            self.you_online = online
+            if online:
+                self._last_online_ts = now
+                self.group_status = gs
+                self.status_phase = ph
+            if you_tg is not None:
+                self.you_target_g = you_tg
+            if you_dose is not None:
+                self.you_dose_g = you_dose
+            if you_loss is not None:
+                self.you_loss_ml = you_loss
+            if you_c is not None:
+                self.you_c_ml_per_bar = you_c
+
+            if online and not brewing and not self.shot_active and vol_ml is not None:
+                self._idle_last_vol_ml = vol_ml
+
+            if online and brewing and not self.shot_active:
+                self.shot_active = True
+                self.shot_stopped = False
+                self.stop_verified = False
+                self.stop_attempts = 0
+                self.stop_path = ""
+                self.stop_status = ""
+                self._settle_pending = False
+                self._stop_verifying = False
+                self._stop_knock_sent = False
+                self._stop_http_ok = False
+                self._idle_confirm_cnt = 0
+                self._shot_id += 1
+                self._shot_t0 = now
+                scale_live = self._scale_is_live_locked(now)
+                scale_recent = scale_live or (self.last_connected_ts > 0.0 and (now - self.last_connected_ts) <= 60.0)
+                self._shot_has_w0 = scale_live
+                self._shot_had_scale = scale_recent
+                self._shot_w0 = self.live_g if scale_live else 0.0
+                self._shot_gs = gs
+                self._shot_sp = ph
+                self._hit_cnt = 0
+                self._hist.clear()
+                self._trace_cur = []
+                self.rel_g = 0.0
+                self.flow_gps = 0.0
+                self.model_active = False
+                self.shot_used_model = False
+                self.weight_mode = "live" if scale_live else ("predicted_prior" if scale_recent else "offline")
+                self.v_in_ml = 0.0
+                self.p_bar = p_bar if p_bar is not None else 0.0
+                self._rt_v_valid = False
+                self._rt_has_p = p_bar is not None
+                self._rt_ts = now
+                self._anchor_valid = False
+                self._anchor_w_g = 0.0
+                self._anchor_v_ml = 0.0
+                self._anchor_p_bar = 0.0
+                self._model_w_base = 0.0
+                self._model_flow = 0.0
+                self._model_prev_v = 0.0
+                self._model_prev_ts = 0.0
+                self._model_last_w = 0.0
+                self._live_prev_rel = 0.0
+                self._spike_cnt = 0
+                self._reconnect_rejected = False
+                self._shot_end_v_ml = 0.0
+                event = "started"
+            elif self.shot_active:
+                if online and brewing:
+                    self._idle_confirm_cnt = 0
+                elif online and not brewing:
+                    self._idle_confirm_cnt += 1
+                    need_idle = 2 if self._stop_verifying else 3
+                    if self._idle_confirm_cnt >= need_idle:
+                        self._finish_shot_locked(now)
+                        event = "ended"
+                elif not online:
+                    # NEVER kill shot_active on a single HTTP poll blip! Only abort after 15 s offline.
+                    if self._last_online_ts > 0.0 and (now - self._last_online_ts) >= 15.0:
+                        self._finish_shot_locked(now)
+                        event = "ended"
+
+            # Update hydraulics (counterVol + pumpPress) & time-aligned saturated anchor while brewing
+            if self.shot_active and online and brewing:
+                if p_bar is not None:
+                    self.p_bar = p_bar
+                    self._rt_has_p = True
+                if vol_ml is not None:
+                    stale_prev = (
+                        not self._rt_v_valid
+                        and self._idle_last_vol_ml > 15.0
+                        and abs(vol_ml - self._idle_last_vol_ml) < 1.0
+                        and (now - self._shot_t0) <= 3.0
+                    )
+                    if not stale_prev:
+                        if not self._rt_v_valid:
+                            self._rt_v_valid = True
+                            self.v_in_ml = vol_ml
+                            self._model_prev_v = vol_ml
+                            self._model_prev_ts = now
+                        else:
+                            # Catch a late counterVol reset to 0 in first 3 s, otherwise monotonic non-decreasing
+                            if (now - self._shot_t0) <= 3.0 and vol_ml + 5.0 < self.v_in_ml:
+                                self.v_in_ml = vol_ml
+                                self._model_prev_v = vol_ml
+                                self._model_prev_ts = now
+                            elif vol_ml >= self.v_in_ml:
+                                self.v_in_ml = vol_ml
+                        self._rt_ts = now
+                        if self._model_prev_ts > 0.0 and (now - self._model_prev_ts) >= 0.25:
+                            dt_v = now - self._model_prev_ts
+                            inst_q = max(0.0, min(15.0, (self.v_in_ml - self._model_prev_v) / dt_v))
+                            self._model_flow = 0.5 * self._model_flow + 0.5 * inst_q if self._model_flow > 0.0 else inst_q
+                            self._model_prev_v = self.v_in_ml
+                            self._model_prev_ts = now
+                        # Synchronous anchor update (zero timestamp skew between W_anchor and V_anchor!)
+                        if self._scale_is_live_locked(now) and self._shot_has_w0 and not self.model_active:
+                            w_rel_now = max(0.0, self.live_g - self._shot_w0)
+                            if w_rel_now >= 2.0 and self._spike_cnt == 0:
+                                self._anchor_valid = True
+                                self._anchor_w_g = w_rel_now
+                                self._anchor_v_ml = self.v_in_ml
+                                self._anchor_p_bar = self.p_bar if self._rt_has_p else 0.0
+        return event
+
+    def _finish_shot_locked(self, now: float):
+        self.shot_active = False
+        self.flow_gps = 0.0
+        self._shot_end_v_ml = self.v_in_ml if self._rt_v_valid else 0.0
+        if self._stop_verifying:
+            self._stop_verifying = False
+            self.stop_verified = True
+            self.stop_status = "ok"
+            self._stop_ts = now
+            # Never auto-tune lead_s from a modeled/disconnected shot
+            self._settle_pending = not self.shot_used_model
+        if self._trace_cur and not self._settle_pending:
+            eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
+            self._last_trace = {
+                "shot_id": self._shot_id,
+                "scale_name": self.scale_name,
+                "proto": self.proto,
+                "target_g": round(eff_t, 1),
+                "settled_g": round(self.rel_g, 1),
+                "overshoot_g": self.last_overshoot_g,
+                "suggested_lead_s": self.suggested_lead_s,
+                "weight_mode": self.weight_mode,
+                "shot_used_model": self.shot_used_model,
+                "stop_verified": self.stop_verified,
+                "stop_attempts": self.stop_attempts,
+                "stop_path": self.stop_path,
+                "stop_status": self.stop_status,
+                "samples": list(self._trace_cur),
+            }
+
+    def step_bbw_sample(
+        self,
+        now: float,
+        live_g: Optional[float],
+        scale_live: bool = True,
+    ) -> Optional[Tuple[str, float, float, float]]:
+        """Pure shot-tracking step with Virtual-Scale predictive continuity on BLE dropout/staleness.
+        Returns (stop_path, w_rel, w_pred, target) when firing."""
         with self.lock:
             if not self.shot_active:
                 return None
-            if (now - self._shot_t0) <= 3.0 and live_g < self._shot_w0:
-                self._shot_w0 = live_g
-            w_rel = max(0.0, live_g - self._shot_w0)
+
+            dt_shot = now - self._shot_t0
+            c_eff = self._effective_c_locked()
+            loss_prior = self._effective_loss_prior_locked()
+
+            # Compute virtual-scale mass-conservation prediction whenever hydraulics are valid
+            has_model = False
+            w_model = self._model_last_w
+            model_kind = "offline"
+            if self._rt_v_valid and (now - self._rt_ts) <= 3.0:
+                if self._anchor_valid:
+                    dv = max(0.0, self.v_in_ml - self._anchor_v_ml)
+                    dp = (self.p_bar - self._anchor_p_bar) if self._rt_has_p else 0.0
+                    raw_m = self._anchor_w_g + dv - c_eff * dp
+                    w_model = max(self._anchor_w_g, self._model_last_w, raw_m)
+                    has_model = True
+                    model_kind = "predicted_anchor"
+                elif self._shot_had_scale:
+                    raw_m = self.v_in_ml - loss_prior - c_eff * (self.p_bar if self._rt_has_p else 0.0)
+                    w_model = max(0.0, self._model_last_w, raw_m)
+                    has_model = True
+                    model_kind = "predicted_prior"
+
+            # Decide whether to use live BLE scale or seamless Virtual-Scale model
+            use_live = False
+            w_rel = self.rel_g
+            if scale_live and live_g is not None and not self._reconnect_rejected:
+                if not self._shot_has_w0:
+                    # Late-connect guard: only accept tare in first 3 s before coffee can enter the cup
+                    if dt_shot <= 3.0 and (not self._rt_v_valid or self.v_in_ml < 15.0):
+                        self._shot_w0 = live_g
+                        self._shot_has_w0 = True
+                        self._shot_had_scale = True
+                        use_live = True
+                elif self.model_active:
+                    # Reconnect sanity band: reject auto-tared / jumped scale vs virtual model
+                    cand_rel = max(0.0, live_g - self._shot_w0)
+                    if not has_model or abs(cand_rel - w_model) <= 5.0:
+                        self.model_active = False
+                        self._live_prev_rel = cand_rel
+                        self._spike_cnt = 0
+                        use_live = True
+                    else:
+                        self._reconnect_rejected = True
+                else:
+                    use_live = True
+
+            if use_live and live_g is not None:
+                if dt_shot <= 3.0 and live_g < self._shot_w0:
+                    self._shot_w0 = live_g
+                raw_rel = max(0.0, live_g - self._shot_w0)
+                # Bump/nudge spike guard (+12 g or -3 g jump held up to 1.5 s)
+                if self._live_prev_rel > 0.5 and (raw_rel > self._live_prev_rel + 12.0 or raw_rel < self._live_prev_rel - 3.0) and self._spike_cnt < 15:
+                    self._spike_cnt += 1
+                    w_rel = self._live_prev_rel
+                else:
+                    self._spike_cnt = 0
+                    self._live_prev_rel = raw_rel
+                    w_rel = raw_rel
+                self._model_last_w = max(self._model_last_w, w_rel)
+                self.weight_mode = "live"
+                self.model_active = False
+            elif has_model:
+                # Smooth intra-poll extrapolation (capped +1.0 g, <= 0.5 s) between /api/runtime frames
+                dt_rt = min(0.5, max(0.0, now - self._rt_ts))
+                w_est = w_model + min(1.0, self._model_flow * dt_rt)
+                w_rel = max(self._model_last_w, w_est)
+                self._model_last_w = w_model
+                self.weight_mode = model_kind
+                self.model_active = True
+                self.shot_used_model = True
+            else:
+                self.weight_mode = "offline"
+                self.model_active = False
+                return None
+
             self._hist.append((now, w_rel))
             flow = 0.0
             if len(self._hist) >= 2:
@@ -692,8 +1102,18 @@ class ScaleRunner:
                 dt = now - t_old
                 if dt >= 0.30:
                     flow = max(0.0, min(15.0, (w_rel - w_old) / dt))
+            if self.model_active and flow <= 0.01 and self._model_flow > 0.05:
+                flow = self._model_flow
+
             self.rel_g = w_rel
             self.flow_gps = flow
+            if len(self._trace_cur) < 1200:
+                self._trace_cur.append({
+                    "t": round(max(0.0, dt_shot), 2),
+                    "w": round(w_rel, 2),
+                    "f": round(flow, 2),
+                    "m": 1 if self.model_active else 0,
+                })
             target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             w_pred = w_rel + flow * self.lead_s
 
@@ -702,15 +1122,96 @@ class ScaleRunner:
                 if self._hit_cnt >= 2:
                     self.shot_stopped = True
                     self.stops += 1
+                    self._settle_pending = not self.shot_used_model
+                    self._stop_ts = now
+                    self._stop_w_rel = w_rel
+                    self._stop_flow = flow
+                    self._stop_target = target
                     sp = stop_path_for_group(self._shot_gs, self._shot_sp)
-                    self.last_stop = f"{w_rel:.1f} g (pred {w_pred:.1f} / {target:.1f} g)"
+                    if self.model_active:
+                        tag = f"anchor {self._anchor_w_g:.1f}g" if self._anchor_valid else f"prior {loss_prior:.0f}ml"
+                        self.last_stop = f"~{w_rel:.1f} g [MODEL] ({tag} / {target:.1f} g)"
+                    else:
+                        self.last_stop = f"{w_rel:.1f} g (pred {w_pred:.1f} / {target:.1f} g)"
                     return sp, w_rel, w_pred, target
             else:
                 self._hit_cnt = 0
             return None
 
+    def step_settle_sample(self, now: float, live_g: float) -> Optional[dict]:
+        """Track 3.5 s post-stop drip settling to compute overshoot, damped lead_s, and learned_loss_ml."""
+        with self.lock:
+            if not self._settle_pending:
+                return None
+            # Never run drip-settle / auto-tune while machine is still actively brewing or after a modeled shot!
+            if self.shot_active or self.shot_used_model:
+                if self.shot_used_model:
+                    self._settle_pending = False
+                return None
+            w_rel = max(0.0, live_g - self._shot_w0)
+            if not self.shot_active and len(self._trace_cur) < 1200:
+                self._trace_cur.append({
+                    "t": round(max(0.0, now - self._shot_t0), 2),
+                    "w": round(w_rel, 2),
+                    "f": 0.0,
+                    "m": 0,
+                })
+            # Cup lifted early — abort lead tuning without corrupting lead_s
+            if w_rel < self._stop_w_rel - 2.0:
+                self._settle_pending = False
+                return None
+            if (now - self._stop_ts) < 3.5:
+                return None
+            self._settle_pending = False
+            settled_g = round(w_rel, 1)
+            overshoot_g = round(settled_g - self._stop_target, 2)
+            raw_delta = overshoot_g / max(0.8, self._stop_flow)
+            clamped_delta = max(-0.35, min(0.35, raw_delta))
+            suggested = round(max(0.10, min(2.50, self.lead_s + 0.5 * clamped_delta)), 2)
+            self.last_settled_g = settled_g
+            self.last_overshoot_g = overshoot_g
+            self.suggested_lead_s = suggested
+            self.last_stop = f"{settled_g:.1f} g ({overshoot_g:+.1f} g vs {self._stop_target:.1f} g)"
+            cfg_dirty = False
+            auto_applied = False
+            if self.auto_tune_lead and abs(suggested - self.lead_s) >= 0.02:
+                self.lead_s = suggested
+                cfg_dirty = True
+                auto_applied = True
+            # Auto-learn puck+headspace water retention from healthy settled shots (P=0 post-stop)
+            if self._shot_end_v_ml > 0.0 and settled_g >= 15.0:
+                obs_loss = self._shot_end_v_ml - settled_g
+                if 15.0 <= obs_loss <= 100.0:
+                    if self.learned_loss_ml < 15.0:
+                        self.learned_loss_ml = round(obs_loss, 1)
+                    else:
+                        self.learned_loss_ml = round(0.7 * self.learned_loss_ml + 0.3 * obs_loss, 1)
+                    cfg_dirty = True
+            if cfg_dirty:
+                self._save_cfg()
+            self._last_trace = {
+                "shot_id": self._shot_id,
+                "scale_name": self.scale_name,
+                "proto": self.proto,
+                "target_g": round(self._stop_target, 1),
+                "settled_g": settled_g,
+                "overshoot_g": overshoot_g,
+                "suggested_lead_s": suggested,
+                "weight_mode": self.weight_mode,
+                "shot_used_model": self.shot_used_model,
+                "samples": list(self._trace_cur),
+            }
+            return {
+                "settled_g": settled_g,
+                "overshoot_g": overshoot_g,
+                "suggested_lead_s": suggested,
+                "auto_applied": auto_applied,
+                "learned_loss_ml": self.learned_loss_ml,
+            }
+
     def _run(self):
         last_state_poll = 0.0
+        last_doses_poll = 0.0
         last_hb = 0.0
         last_sent_pg = -1
         was_scale_conn = False
@@ -720,36 +1221,30 @@ class ScaleRunner:
             now = time.monotonic()
             with self.lock:
                 sa = self.shot_active
-            poll_dt = 0.25 if sa else 0.75
+                mod_act = self.model_active
+                verifying = self._stop_verifying
+            poll_dt = 0.25 if (sa or verifying) else 0.75
             if now - last_state_poll >= poll_dt:
                 last_state_poll = now
-                online, brewing, gs, ph, you_tg = self._poll_you_state()
-                with self.lock:
-                    self.you_online = online
-                    self.group_status = gs
-                    self.status_phase = ph
-                    if you_tg is not None:
-                        self.you_target_g = you_tg
-                    if online and brewing and not self.shot_active:
-                        self.shot_active = True
-                        self.shot_stopped = False
-                        self._shot_t0 = now
-                        self._shot_w0 = self.live_g
-                        self._shot_gs = gs
-                        self._shot_sp = ph
-                        self._hit_cnt = 0
-                        self._hist.clear()
-                        self.rel_g = 0.0
-                        self.flow_gps = 0.0
+                online, brewing, gs, ph, you_tg, you_dose, you_loss, you_c, vol_ml, p_bar = self._poll_you_state(
+                    want_hydraulics=(sa or mod_act)
+                )
+                ev = self.ingest_you_runtime(
+                    now, online, brewing, gs, ph,
+                    vol_ml=vol_ml, p_bar=p_bar,
+                    you_tg=you_tg, you_dose=you_dose, you_loss=you_loss, you_c=you_c,
+                )
+                if ev == "started":
+                    with self.lock:
+                        eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
                         print(
-                            f"[{time.strftime('%H:%M:%S')}] Shot started (gs={gs} ph={ph}, w0={self._shot_w0:.1f}g, target={(self.override_g if self.override_g >= 5 else self.you_target_g):.1f}g)",
+                            f"[{time.strftime('%H:%M:%S')}] Shot started (gs={gs} ph={ph}, w0={self._shot_w0:.1f}g, live={self._shot_has_w0}, target={eff_t:.1f}g)",
                             flush=True,
                         )
-                    elif (not online or not brewing) and self.shot_active:
-                        self.shot_active = False
-                        self.flow_gps = 0.0
+                elif ev == "ended":
+                    with self.lock:
                         print(
-                            f"[{time.strftime('%H:%M:%S')}] Shot ended (rel={self.rel_g:.1f}g, stopped={self.shot_stopped})",
+                            f"[{time.strftime('%H:%M:%S')}] Shot ended (rel={self.rel_g:.1f}g, mode={self.weight_mode}, stopped={self.shot_stopped}, verified={self.stop_verified}, trace={len(self._trace_cur)} pts)",
                             flush=True,
                         )
 
@@ -757,11 +1252,18 @@ class ScaleRunner:
                 sc_conn = self.connected
                 sc_has_w = self.has_weight
                 sc_w = self.live_g
+                sc_live = self._scale_is_live_locked(now)
                 you_up = self.you_online
                 sa = self.shot_active
+                pwr_ver = self.you_pwr_ver
+                need_meta = (pwr_ver == 0 or self.you_loss_ml < 15.0 or (self.override_g < 5.0 and self.you_target_g < 5.0))
 
-            # Gentle idle keyTea heartbeat (every 8 s) so YOU lights its green Scale icon
+            # Idle metadata sync (/api/doses) & gentle 8 s keyTea heartbeat so YOU lights its green Scale icon
             if not sa and you_up:
+                doses_dt = 0.95 if need_meta else 3.2
+                if now - last_doses_poll >= doses_dt:
+                    last_doses_poll = now
+                    self._poll_you_doses_meta()
                 if not sc_conn and was_scale_conn:
                     was_scale_conn = False
                     last_sent_pg = -1
@@ -775,23 +1277,88 @@ class ScaleRunner:
                             last_sent_pg = pv
                             self.stop_evt.wait(0.65)
                     ok = self.http.send_keytea(fv)
+                    # Power 12.34+ (rev >= 154): arm external ScaleRunner v1.3.3 BBW headroom flag (keyTea 246)
+                    if ok and pwr_ver >= 154:
+                        self.stop_evt.wait(0.35)
+                        self.http.send_keytea(246)
                     if now - last_log >= 30.0 or not ok:
                         last_log = now
                         print(
-                            f"[{time.strftime('%H:%M:%S')}] Idle heartbeat: {sc_w:.1f} g -> YOU keyTea [{pv},{fv}] {'OK' if ok else 'ERR'}",
+                            f"[{time.strftime('%H:%M:%S')}] Idle heartbeat: {sc_w:.1f} g -> YOU keyTea [{pv},{fv}{',246' if pwr_ver >= 154 else ''}] {'OK' if ok else 'ERR'}",
                             flush=True,
                         )
 
-            # Active shot: 10 Hz instant-stop tracking
-            if sa and sc_conn and sc_has_w:
-                fire = self.step_bbw_sample(now, sc_w)
+            # Active shot: 10 Hz instant-stop tracking (live BLE or Virtual-Scale predictive continuity)
+            if sa:
+                fire = self.step_bbw_sample(now, sc_w if sc_live else None, scale_live=sc_live)
                 if fire is not None:
                     sp, w_rel, w_pred, target = fire
+                    # Prefer Power 12.33+ idempotent universal stop /api/doses/keyTea/245 alongside exact slot stop
+                    ok_u = self.http.send_keytea(245)
                     ok1, _ = self.http.get(sp)
                     if self._shot_sp == 6 and sp != "/api/action/man/stop":
                         self.http.get("/api/action/man/stop")
+                    with self.lock:
+                        self._stop_verifying = True
+                        self._settle_pending = False
+                        self._stop_knock_sent = False
+                        self._stop_last_try = now
+                        self._stop_http_ok = bool(ok_u or ok1)
+                        self.stop_attempts = 1
+                        self.stop_path = f"keyTea/245+{sp}"
+                        self.stop_status = "verifying"
+                        mode_lbl = self.weight_mode
                     print(
-                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED -> {sp} ({'OK' if ok1 else 'ERR'}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
+                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {self.stop_path} (kt245={'OK' if ok_u else 'ERR'}, sp={'OK' if ok1 else 'ERR'}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
+                        flush=True,
+                    )
+                with self.lock:
+                    verifying = self._stop_verifying
+                    since_stop = now - self._stop_ts
+                    since_try = now - self._stop_last_try
+                    knock_sent = self._stop_knock_sent
+                    attempts = self.stop_attempts
+                    http_ok = self._stop_http_ok
+                if verifying:
+                    if since_stop >= 3.2:
+                        with self.lock:
+                            self._stop_verifying = False
+                            self._settle_pending = False
+                            self.stop_verified = False
+                            self.stop_status = "unverified" if http_ok else "http_fail"
+                            self.last_stop = f"STOP FAILED ({self.stop_status}, {attempts} tries)"
+                        print(f"[{time.strftime('%H:%M:%S')}] {self.last_stop} — auto-tune inhibited", flush=True)
+                    elif since_try >= 0.35 and attempts < 5:
+                        if not knock_sent:
+                            # Universal Power 12.13+ fallback: keyTea 244 -> 3 -> 1 (0x4203)
+                            ok_k = self.http.send_keytea(244)
+                            if ok_k:
+                                self.stop_evt.wait(0.55)
+                                ok_k = self.http.send_keytea(3)
+                            if ok_k:
+                                self.stop_evt.wait(0.55)
+                                ok_k = self.http.send_keytea(1)
+                            with self.lock:
+                                self._stop_knock_sent = True
+                                self._stop_last_try = time.monotonic()
+                                self.stop_attempts += 1
+                                self._stop_http_ok = self._stop_http_ok or ok_k
+                                self.stop_path = "/api/doses/keyTea/244>3>1"
+                        else:
+                            ok_r = self.http.send_keytea(245)
+                            with self.lock:
+                                self._stop_last_try = time.monotonic()
+                                self.stop_attempts += 1
+                                self._stop_http_ok = self._stop_http_ok or ok_r
+                                self.stop_path = "/api/doses/keyTea/245"
+
+            # Post-stop 3.5 s drip settling & damped lead_s + loss_ml auto-learning
+            if sc_live:
+                settled = self.step_settle_sample(now, sc_w)
+                if settled is not None:
+                    tag = "AUTO-APPLIED" if settled["auto_applied"] else "SUGGESTED"
+                    print(
+                        f"[{time.strftime('%H:%M:%S')}] Drip settled: {settled['settled_g']:.1f}g ({settled['overshoot_g']:+.2f}g) -> {tag} lead={settled['suggested_lead_s']:.2f}s (loss={settled['learned_loss_ml']:.1f}ml)",
                         flush=True,
                     )
 
@@ -825,8 +1392,11 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
             self.wfile.write(raw)
 
         def do_GET(self):
-            if self.path.split("?", 1)[0] == "/status":
+            p = self.path.split("?", 1)[0]
+            if p == "/status":
                 self._send_json(200, runner.snapshot())
+            elif p == "/last_shot_trace":
+                self._send_json(200, runner.last_shot_trace())
             else:
                 self._send_json(404, {"error": "not found"})
 
@@ -841,10 +1411,14 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                         enabled=req.get("enabled"),
                         override_g=req.get("override_g"),
                         lead_s=req.get("lead_s"),
+                        auto_tune_lead=req.get("auto_tune_lead"),
                     )
                     self._send_json(200, {"ok": True, "status": st})
                 except Exception as exc:
                     self._send_json(400, {"ok": False, "error": str(exc)})
+            elif p == "/apply_tuned_lead":
+                st = runner.apply_tuned_lead()
+                self._send_json(200, {"ok": True, "status": st})
             elif p == "/tare":
                 runner.request_tare()
                 self._send_json(200, {"ok": True})
@@ -959,7 +1533,206 @@ def run_self_test() -> int:
     assert fired is not None, "Instant-Stop failed to trigger"
     sp, w_rel, w_pred, tg = fired
     assert sp == "/api/action/p2/stop" and 34.0 <= w_rel <= 35.5 and w_pred >= 36.0, f"unexpected {fired}"
-    print(f"PASS acaia_bbw_bridge self-test (all 10 scale protocols + paged keyTea + Instant-Stop fired {sp} at {w_rel:.1f}g pred {w_pred:.1f}/{tg:.1f}g)")
+    assert len(r._trace_cur) >= 100, f"expected 10Hz trace samples, got {len(r._trace_cur)}"
+
+    # Post-stop 3.5 s drip settling & damped lead auto-tuning test (overshoots by +1.0 g at 2.0 g/s -> +0.25 s)
+    r.shot_active = False
+    r.auto_tune_lead = True
+    settled = None
+    t_stop = r._stop_ts
+    for k in range(1, 40):
+        tk = t_stop + k * 0.1
+        settled = r.step_settle_sample(tk, 100.0 + 37.0)
+        if settled is not None:
+            break
+    assert settled is not None, "Post-stop settle did not fire"
+    assert abs(settled["settled_g"] - 37.0) < 1e-6 and abs(settled["overshoot_g"] - 1.0) < 1e-6
+    assert 0.85 <= settled["suggested_lead_s"] <= 1.00 and settled["auto_applied"] is True
+    assert abs(r.lead_s - settled["suggested_lead_s"]) < 1e-6
+    assert len(r.last_shot_trace()["samples"]) > len(r._trace_cur) - 5
+
+    # Cup-lift guard: lifting cup during settle must abort without changing lead_s
+    prev_lead = r.lead_s
+    r._settle_pending = True
+    r._stop_ts = 50.0
+    r._stop_w_rel = 35.0
+    assert r.step_settle_sample(51.0, 100.0 + 0.0) is None
+    assert r._settle_pending is False and r.lead_s == prev_lead
+
+    # Unverified-stop guard: if machine is still brewing (shot_active=True), settle/auto-tune MUST NOT run
+    r.shot_active = True
+    r._settle_pending = True
+    r._stop_ts = 60.0
+    r._stop_w_rel = 35.0
+    assert r.step_settle_sample(65.0, 100.0 + 50.0) is None
+    assert r.lead_s == prev_lead
+
+    # --- v1.3.3 Hardening & Virtual-Scale Predictive Continuity Tests ---
+    cfg_v133 = "/tmp/sr_selftest_v133_cfg.json"
+    if os.path.exists(cfg_v133):
+        os.remove(cfg_v133)
+
+    # Test A: HTTP poll blip mid-shot MUST NOT end shot or re-tare _shot_w0
+    r2 = ScaleRunner("127.0.0.1", cfg_v133)
+    r2.enabled = True
+    r2.override_g = 36.0
+    r2.lead_s = 0.5
+    r2.you_c_ml_per_bar = 0.7
+    r2.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r2.update_weight(120.0, now=10.0)
+    # Idle frame carrying previous shot's stale 92.0 ml counterVol
+    r2.ingest_you_runtime(10.0, True, False, 0, 0, vol_ml=92.0, p_bar=0.0)
+    assert r2.ingest_you_runtime(11.0, True, True, 1, 1, vol_ml=92.0, p_bar=1.0) == "started"
+    assert r2._shot_w0 == 120.0 and r2._rt_v_valid is False, "stale previous-shot counterVol must be ignored"
+    # Counter resets to 2.0 ml at t=11.5 s
+    r2.ingest_you_runtime(11.5, True, True, 1, 1, vol_ml=2.0, p_bar=2.0)
+    assert r2._rt_v_valid is True and abs(r2.v_in_ml - 2.0) < 1e-6
+    # Espresso already at 15.0 g in cup (live_g = 135.0)
+    r2.update_weight(135.0, now=20.0)
+    r2.ingest_you_runtime(20.0, True, True, 1, 3, vol_ml=60.0, p_bar=9.0)
+    # Single HTTP timeout blip (online=False) must NOT kill shot_active or re-tare!
+    assert r2.ingest_you_runtime(20.5, False, False, 0, 0) is None
+    assert r2.shot_active is True and r2._shot_w0 == 120.0
+    # Next healthy poll must keep _shot_w0 == 120.0 (NOT 135.0!)
+    assert r2.ingest_you_runtime(21.0, True, True, 1, 3, vol_ml=61.0, p_bar=9.0) is None
+    assert r2.shot_active is True and r2._shot_w0 == 120.0
+
+    # Test B: Case A (BLE disconnect AFTER first drip + pressure decline 9 -> 4 bar with C = 0.7 ml/bar)
+    # Anchor at t=21.0 s: w_rel=16.0 g, V_in=61.0 ml, P=9.0 bar.
+    r2.update_weight(136.0, now=21.0)
+    r2.ingest_you_runtime(21.0, True, True, 1, 3, vol_ml=61.0, p_bar=9.0)
+    assert r2._anchor_valid is True and abs(r2._anchor_w_g - 16.0) < 1e-6
+    # Scale drops BLE at t=21.2 s!
+    r2.set_scale_connected(False)
+    fired_m = None
+    # Simulate pressure declining 9.0 -> 4.0 bar (-5.0 bar -> +3.5 ml expansion) + 1.5 ml/s inlet water
+    for step in range(1, 150):
+        t = 21.0 + step * 0.1
+        p_now = max(4.0, 9.0 - (t - 21.0) * 0.5)
+        v_now = 61.0 + (t - 21.0) * 1.5
+        if step % 2 == 0:
+            r2.ingest_you_runtime(t, True, True, 1, 3, vol_ml=v_now, p_bar=p_now)
+        fired_m = r2.step_bbw_sample(t, None, scale_live=False)
+        if fired_m is not None:
+            break
+    assert fired_m is not None, "Case A Virtual-Scale model failed to fire stop!"
+    assert r2.weight_mode == "predicted_anchor" and r2.shot_used_model is True
+    # True cup weight at t: 16.0 + (v_now - 61.0) - 0.7*(p_now - 9.0); should trigger cleanly around 34..36.5 g
+    true_cup = 16.0 + (v_now - 61.0) - 0.7 * (p_now - 9.0)
+    assert 34.0 <= true_cup <= 37.0, f"Case A model stopped off-target: true_cup={true_cup:.2f}g, fired={fired_m}"
+    # Auto-tune & loss learning MUST be inhibited after modeled shot!
+    r2.auto_tune_lead = True
+    lead_before = r2.lead_s
+    r2._stop_verifying = True
+    # Confirm 2 idle polls end shot
+    assert r2.ingest_you_runtime(t + 0.3, True, False, 0, 0) is None
+    assert r2.ingest_you_runtime(t + 0.6, True, False, 0, 0) == "ended"
+    assert r2._settle_pending is False and r2.lead_s == lead_before and r2.learned_loss_ml == 0.0
+
+    # Test C: Mid-shot auto-tared reconnect rejection (scale drops at 15g, wakes at 0.0g -> MUST reject!)
+    r3 = ScaleRunner("127.0.0.1", cfg_v133)
+    r3.enabled = True
+    r3.override_g = 36.0
+    r3.lead_s = 0.0
+    r3.you_c_ml_per_bar = 0.7
+    r3.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r3.update_weight(0.0, now=100.0)
+    r3.ingest_you_runtime(100.0, True, True, 1, 3, vol_ml=0.0, p_bar=9.0)
+    r3.update_weight(15.0, now=110.0)
+    r3.ingest_you_runtime(110.0, True, True, 1, 3, vol_ml=58.0, p_bar=9.0)
+    r3.step_bbw_sample(110.0, 15.0, scale_live=True)
+    # Stale-weight watchdog (> 1.5 s since last_weight_ts while connected=True!)
+    r3.ingest_you_runtime(113.0, True, True, 1, 3, vol_ml=64.0, p_bar=9.0)
+    assert r3._scale_is_live_locked(113.0) is False, "stale-weight watchdog failed"
+    r3.step_bbw_sample(113.0, None, scale_live=False)
+    assert r3.model_active is True and abs(r3.rel_g - 21.0) <= 1.2
+    # Scale reconnects having auto-tared to 0.0 g (vs 21.0 g model) -> MUST be rejected!
+    r3.update_weight(0.0, now=113.5)
+    r3.step_bbw_sample(113.5, 0.0, scale_live=True)
+    assert r3._reconnect_rejected is True and r3.model_active is True and r3.rel_g >= 20.0
+
+    # Test C2: Clean reconnect after +14 g of modeled progress MUST resume live immediately (no false spike hold!)
+    r3b = ScaleRunner("127.0.0.1", cfg_v133)
+    r3b.enabled = True
+    r3b.override_g = 40.0
+    r3b.lead_s = 0.0
+    r3b.you_c_ml_per_bar = 0.7
+    r3b.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r3b.update_weight(0.0, now=100.0)
+    r3b.ingest_you_runtime(100.0, True, True, 1, 3, vol_ml=0.0, p_bar=9.0)
+    r3b.update_weight(15.0, now=110.0)
+    r3b.ingest_you_runtime(110.0, True, True, 1, 3, vol_ml=58.0, p_bar=9.0)
+    r3b.step_bbw_sample(110.0, 15.0, scale_live=True)
+    r3b.set_scale_connected(False)
+    r3b.ingest_you_runtime(118.0, True, True, 1, 3, vol_ml=72.0, p_bar=9.0)  # +14 ml -> model = 29.0 g
+    r3b.step_bbw_sample(118.0, None, scale_live=False)
+    assert r3b.model_active is True and abs(r3b.rel_g - 29.0) <= 1.2
+    r3b.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r3b.update_weight(29.2, now=118.2)
+    r3b.step_bbw_sample(118.2, 29.2, scale_live=True)
+    assert r3b.model_active is False and r3b.weight_mode == "live" and abs(r3b.rel_g - 29.2) < 1e-6
+
+    # Test D: Case B (BLE drops BEFORE first drip, using learned_loss_ml=44.0 & C=0.7)
+    r4 = ScaleRunner("127.0.0.1", cfg_v133)
+    r4.enabled = True
+    r4.override_g = 36.0
+    r4.lead_s = 0.5
+    r4.learned_loss_ml = 44.0
+    r4.you_c_ml_per_bar = 0.7
+    r4.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r4.update_weight(10.0, now=200.0)
+    r4.ingest_you_runtime(200.0, True, True, 1, 1, vol_ml=0.0, p_bar=2.0)
+    r4.set_scale_connected(False)  # Drops immediately during pre-infusion!
+    fired_b = None
+    for step in range(1, 200):
+        t = 200.0 + step * 0.25
+        v_now = step * 0.6  # reaches 84 ml at step 140
+        p_now = 6.0 if step > 20 else 2.0
+        r4.ingest_you_runtime(t, True, True, 1, 3, vol_ml=v_now, p_bar=p_now)
+        fired_b = r4.step_bbw_sample(t, None, scale_live=False)
+        if fired_b is not None:
+            break
+    assert fired_b is not None and r4.weight_mode == "predicted_prior", f"Case B prior fallback failed: {fired_b} {r4.weight_mode}"
+    # Expected stop around V_in ~ 44 + 0.7*6 + 36 = 84.2 ml (minus lead)
+    assert 79.0 <= r4.v_in_ml <= 87.0, f"Case B stopped at unexpected V_in={r4.v_in_ml}"
+
+    # Test E: Late-connect 150 g cup guard & scale-less shot non-interference
+    r5 = ScaleRunner("127.0.0.1", cfg_v133)
+    r5.enabled = True
+    r5.override_g = 36.0
+    r5.ingest_you_runtime(300.0, True, True, 1, 1, vol_ml=0.0, p_bar=2.0)  # No scale connected!
+    assert r5.weight_mode == "offline"
+    # Scale connects 5 s into shot with 150 g cup -> MUST NOT false-stop!
+    r5.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r5.update_weight(150.0, now=305.0)
+    assert r5.step_bbw_sample(305.0, 150.0, scale_live=True) is None
+    assert r5.shot_stopped is False
+
+    # Test F: Healthy settled shot auto-learns learned_loss_ml = V_in - settled_g
+    r6 = ScaleRunner("127.0.0.1", cfg_v133)
+    r6.enabled = True
+    r6.override_g = 36.0
+    r6.lead_s = 0.5
+    r6.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    r6.update_weight(0.0, now=400.0)
+    r6.ingest_you_runtime(400.0, True, True, 1, 1, vol_ml=0.0, p_bar=2.0)
+    for step in range(1, 260):
+        t = 400.0 + step * 0.1
+        w = max(0.0, (t - 405.0) * 2.0)
+        v = min(82.0, (t - 400.0) * 3.5) if t < 410 else 35.0 + (t - 410.0) * 2.0 + 10.0
+        r6.update_weight(w, now=t)
+        if step % 3 == 0:
+            r6.ingest_you_runtime(t, True, True, 1, 3, vol_ml=v, p_bar=8.0)
+        if r6.step_bbw_sample(t, w, scale_live=True) is not None:
+            r6._stop_verifying = True
+            r6.ingest_you_runtime(t + 0.1, True, True, 1, 3, vol_ml=80.0, p_bar=8.0)
+            break
+    r6.ingest_you_runtime(t + 0.3, True, False, 0, 0)
+    r6.ingest_you_runtime(t + 0.6, True, False, 0, 0)
+    settled6 = r6.step_settle_sample(t + 4.5, 36.5)
+    assert settled6 is not None and abs(r6.learned_loss_ml - 43.5) < 0.2, f"learned_loss_ml failed: {r6.learned_loss_ml}"
+
+    print(f"PASS acaia_bbw_bridge v1.3.3 self-test (all 10 scale protocols + blip-proof + Case A/B Virtual-Scale + stale-watchdog + reconnect-reject + late-cup-guard + loss learning {r6.learned_loss_ml:.1f}ml)")
     return 0
 
 
@@ -1110,6 +1883,7 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                     )
 
                     last_hb = time.monotonic()
+                    hb_fails = 0
                     while client.is_connected:
                         await asyncio.sleep(0.15)
                         if runner.reconnect_evt.is_set():
@@ -1117,15 +1891,19 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                             print(f"[{time.strftime('%H:%M:%S')}] Reconnect requested — switching scale", flush=True)
                             break
                         if runner.scan_evt.is_set():
-                            runner.scan_evt.clear()
-                            try:
-                                items = await _discover_ble(BleakScanner, timeout=4.5)
-                                res = _format_scan_results(items)
-                                runner.set_scan_results(res)
-                                print(f"[{time.strftime('%H:%M:%S')}] Live BLE scan finished ({len(res)} devices)", flush=True)
-                            except Exception as exc:
-                                runner.set_scan_results([])
-                                print(f"[{time.strftime('%H:%M:%S')}] Live BLE scan error: {exc}", flush=True)
+                            # Defer live BLE scans while brewing so we never starve Acaia's 2.5 s heartbeat mid-shot
+                            with runner.lock:
+                                busy_shot = runner.shot_active
+                            if not busy_shot:
+                                runner.scan_evt.clear()
+                                try:
+                                    items = await _discover_ble(BleakScanner, timeout=4.5)
+                                    res = _format_scan_results(items)
+                                    runner.set_scan_results(res)
+                                    print(f"[{time.strftime('%H:%M:%S')}] Live BLE scan finished ({len(res)} devices)", flush=True)
+                                except Exception as exc:
+                                    runner.set_scan_results([])
+                                    print(f"[{time.strftime('%H:%M:%S')}] Live BLE scan error: {exc}", flush=True)
                         if runner.tare_evt.is_set():
                             runner.tare_evt.clear()
                             if sp.wr_uuid and sp.tare_pkt:
@@ -1134,12 +1912,16 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                                     print(f"[{time.strftime('%H:%M:%S')}] Sent BLE tare to {dev_name} [{sp.proto}]", flush=True)
                                 except Exception:
                                     pass
-                        if sp.wr_uuid and sp.heartbeat_pkt and sp.heartbeat_s > 0 and (time.monotonic() - last_hb >= sp.heartbeat_s):
+                        hb_iv = 0.5 if hb_fails > 0 else sp.heartbeat_s
+                        if sp.wr_uuid and sp.heartbeat_pkt and sp.heartbeat_s > 0 and (time.monotonic() - last_hb >= hb_iv):
                             last_hb = time.monotonic()
                             try:
                                 await client.write_gatt_char(sp.wr_uuid, sp.heartbeat_pkt, response=False)
+                                hb_fails = 0
                             except Exception:
-                                break
+                                hb_fails += 1
+                                if hb_fails >= 3:
+                                    break
             except Exception as exc:
                 print(f"[{time.strftime('%H:%M:%S')}] Scale disconnected ({exc})", flush=True)
             finally:
