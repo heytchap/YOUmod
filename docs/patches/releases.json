@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.23",
+  "latest": "v0.5.0",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.0",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS (Display v0.5.0 + Power 12.32 \u2014 Smart Brew Milestone Release)",
+      "display": {
+        "label": "Display YOUmod v0.5.0 (D2.13 smooth2)",
+        "patch": "patches/v0.5.0/display_v0.5.0.ympatch",
+        "sha256": "6a3604e58b7172d7177640957cfab018344ecad0536fc5a662eb0eac425385d7",
+        "size": 1610064
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.32",
+        "patch": "patches/v0.5.0/power_12.32.ympatch",
+        "sha256": "bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d",
+        "size": 95952
+      },
+      "highlights": [
+        "Smart Brew 5-Feature Suite (Power 12.32, all opt-in under Settings -> Brew & maintenance -> Smart Brew): Blind-Basket Self-Calibration, Auto-Dial-In Resistance-Adaptive scaling, Puck Airbag channeling rescue, Equilibrium-Exit Bloom, and Headspace Contact Latch.",
+        "Dry-Basket 6-Stage Pump Calibration: primes empty 58 mm blind baskets cleanly at 2.0 bar before running the 2/4/6/8/10 bar sweep, with automatic missing-basket safety abort and re-armed no-flow stall protection.",
+        "Clean Maintenance Cycles (Display v0.5.0): Pump Calibration displays dedicated Prime / 2 / 4 / 6 / 8 / 10 bar stages, Auto-Backflush displays Auto-backflush, and both cleanly skip Shot Summary, Shot Coach, and Shot History.",
+        "Redesigned Brew & Maintenance Hub: flush PRO MODE hero card at top, Smart Brew directly underneath, grouped Toggles / Steppers / Drill-Downs, plus unified Water Offset sheet with Multiplier (1.5x-3.5x) OR Manual ml tabs.",
+        "Guided On-Device Walkthroughs for Blind-Basket Pump Calibration and Auto-Dial-In, paired with XIAO ESP32-S3 ScaleRunner v1.3.1 (10 BLE scale protocols, Self-Tuning Drip Lead, Auto-Tare, 10 Hz shot trace)."
+      ],
+      "readme": "YOUmod v0.5.0 \u2014 BOTH BOARDS (Display v0.5.0 + Power 12.32 \u2014 Smart Brew Milestone Release)\n=========================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.0)  sha256 6a3604e58b7172d7177640957cfab018344ecad0536fc5a662eb0eac425385d7\n  Midi.bin   (Power P3.10 v2 12.32)   sha256 bb59a3d3c70678b727ac4228e7d789e4aa905cfddfc102618824fc04885cc94d\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.0, Power P3.10 v2 (12.32).\n"
+    },
     {
       "version": "v0.4.23",
       "date": "2026-12-05",
