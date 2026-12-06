@@ -105,7 +105,11 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
    - **Display `image.bin`** (`YOUmod v0.5.2`, `1,608,544 B`): `5e0b7dd84381ce48d5ae567255efa3428e1e90a661289b010e52613d09069a03`
    - **Power `Midi.bin`** (`P3.10 v2 12.36`, `95,968 B`): `44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7`
-4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**. See [USER_GUIDE.md](USER_GUIDE.md) for full flashing and rollback instructions.
+4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
+
+> [!TIP]
+> **New to YOUmod? Read the Complete User Guide ("YOUmod for Dummies") → [USER_GUIDE.md](USER_GUIDE.md)**
+> Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 45-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
 
 ---
 
