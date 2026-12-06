@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.3",
+  "latest": "v0.5.4",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.4",
+      "date": "2026-12-06",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.6 (Display v0.5.4 + Power 12.37)",
+      "display": {
+        "label": "Display YOUmod v0.5.4 (D2.13 smooth2)",
+        "patch": "patches/v0.5.4/display_v0.5.4.ympatch",
+        "sha256": "022ce213b77f1e808f9bd8b328e0be33e8bca4e5d2368748e4535eb5d6a11fef",
+        "size": 1614128
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.37",
+        "patch": "patches/v0.5.4/power_12.37.ympatch",
+        "sha256": "f0033142afc9a27759e7c0ee38a2d2ef252c3fb797672161870b79e7c2be326d",
+        "size": 96544
+      },
+      "highlights": [
+        "Whisper-Quiet Constant-RPM Purge (Tank & Plumbed): fixes stock P3.10 Purge wind-up screams by locking a calm constant pump speed (Tank, Plumbed <2.5 bar, and silent passive mains flush at >=2.5 bar), and softens Display Cool Flush.",
+        "Per-Profile BBW Target Sync (Home Tiles 1-4 & Library): Power 12.37, Display v0.5.4, and ScaleRunner v1.3.6 immediately broadcast and sync each running profile's exact target weight at shot start (including automatic disarm when switching to volumetric profiles, plus Manual/Paddle isolation).",
+        "Smart Brew Headspace Contact Latch Pro Volumetric Fix: eliminates early stops on tall 18-22 g pucks when Pro Volumetric is ON by learning each slot's baseline headspace on Shot 1 and compensating only shot-to-shot drift, plus profile-aware Shot Coach stage-skip detection.",
+        "ScaleRunner v1.3.6 (ESP32-S3 & Python): live 1 s Wi-Fi RSSI signal readout with red <-75 dBm placement warning banner + optional High Wi-Fi TX Power (+15 dBm) toggle in the Web UI."
+      ],
+      "readme": "YOUmod v0.5.4 \u2014 BOTH BOARDS + ScaleRunner v1.3.6 (Display v0.5.4 + Power 12.37)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.4)  sha256 022ce213b77f1e808f9bd8b328e0be33e8bca4e5d2368748e4535eb5d6a11fef\n  Midi.bin   (Power P3.10 v2 12.37)   sha256 f0033142afc9a27759e7c0ee38a2d2ef252c3fb797672161870b79e7c2be326d\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.4, Power P3.10 v2 (12.37).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.6 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
     {
       "version": "v0.5.3",
       "date": "2026-12-06",

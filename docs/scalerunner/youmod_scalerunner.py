@@ -867,22 +867,25 @@ class ScaleRunner:
         except Exception:
             return False, False, 0, 0, None, None, None, None, None, None
 
-    def _poll_you_doses_meta(self):
-        """Sync target, dose, loss, compliance C, and firmware versions from idle /api/doses keyTea."""
+    def _poll_you_doses_meta(self) -> bool:
+        """Sync target, dose, loss, compliance C, and firmware versions from /api/doses keyTea.
+        Returns True if a 24000..25200 target packet was decoded."""
         ok, body = self.http.get("/api/doses")
         if not ok:
-            return
+            return False
         try:
             d = json.loads(body.decode("utf-8"))
             kt = int(d.get("keyTea") or 0)
         except Exception:
-            return
+            return False
+        got_tgt = False
         with self.lock:
             if 20000 <= kt <= 20120:
                 self.you_dose_g = (kt - 20000) / 2.0
             elif 24000 <= kt <= 25200:
                 tg = (kt - 24000) / 10.0
                 self.you_target_g = tg if tg >= 5.0 else 0.0
+                got_tgt = True
             elif 26000 <= kt <= 26120:
                 self._doses_loss_seen = True
                 ls = float(kt - 26000)
@@ -896,6 +899,7 @@ class ScaleRunner:
                 self.you_pwr_ver = kt - 32000
             elif 33000 <= kt <= 39999:
                 self.you_disp_ver = kt - 33000
+        return got_tgt
 
     def ingest_you_runtime(
         self,
@@ -1359,6 +1363,7 @@ class ScaleRunner:
         last_sent_pg = -1
         was_scale_conn = False
         was_armed_246 = False
+        shot_tgt_synced = True
         prev_you_up = False
         last_log = 0.0
 
@@ -1388,12 +1393,31 @@ class ScaleRunner:
                     you_tg=you_tg, you_dose=you_dose, you_loss=you_loss, you_c=you_c,
                 )
                 if ev == "started":
+                    # Per-profile target sync at shot start (Power 12.37+ exposes running shot's 24000+eff on /api/doses)
+                    with self.lock:
+                        need_start_sync = self.override_g < 5.0
+                    shot_tgt_synced = not need_start_sync
+                    if need_start_sync:
+                        shot_tgt_synced = self._poll_you_doses_meta()
                     with self.lock:
                         eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
+                        arm_start = (eff_t >= 5.0 and self.enabled and self._shot_has_w0 and
+                                     self.you_pwr_ver >= 154 and not was_armed_246)
+                        disarm_start = (shot_tgt_synced and eff_t < 5.0 and was_armed_246)
                         print(
                             f"[{time.strftime('%H:%M:%S')}] Shot started (gs={gs} ph={ph}, w0={self._shot_w0:.1f}g, live={self._shot_has_w0}, target={eff_t:.1f}g, pwr={self.you_pwr_ver}, disp={self.you_disp_ver})",
                             flush=True,
                         )
+                    if arm_start:
+                        ok246, _ = self.http.send_keytea(246)
+                        if ok246:
+                            was_armed_246 = True
+                    elif disarm_start:
+                        ok0, _ = self.http.send_keytea(0)
+                        if ok0:
+                            was_armed_246 = False
+                            was_scale_conn = False
+                            last_sent_pg = -1
                 elif ev == "ended":
                     with self.lock:
                         print(
@@ -1478,8 +1502,27 @@ class ScaleRunner:
             # Active shot: 10 Hz instant-stop tracking (live BLE or Virtual-Scale predictive continuity)
             if sa:
                 now = time.monotonic()
+                # One-shot retry ~1.0 s into the shot if shot-start /api/doses missed or returned cached non-24000 telemetry
+                if not shot_tgt_synced and shot_age >= 1.0:
+                    shot_tgt_synced = True
+                    if self._poll_you_doses_meta():
+                        with self.lock:
+                            eff_r = self.override_g if self.override_g >= 5.0 else self.you_target_g
+                            arm_r = (eff_r >= 5.0 and bbw_en and sc_live and pwr_ver >= 154 and not was_armed_246)
+                            disarm_r = (eff_r < 5.0 and was_armed_246)
+                        if arm_r:
+                            ok246, _ = self.http.send_keytea(246)
+                            if ok246:
+                                was_armed_246 = True
+                        elif disarm_r:
+                            ok0, _ = self.http.send_keytea(0)
+                            if ok0:
+                                was_armed_246 = False
+                                was_scale_conn = False
+                                last_sent_pg = -1
+                    now = time.monotonic()
                 # Mid-shot disable fail-safe: immediately clear keyTea/0 so Power 12.34+ drops sr_ext & restores Pro Volumetric!
-                if not bbw_en and was_scale_conn and (now - last_disarm_try) >= 2.0:
+                if not bbw_en and (was_scale_conn or was_armed_246) and (now - last_disarm_try) >= 2.0:
                     last_disarm_try = now
                     ok0, _ = self.http.send_keytea(0)
                     if ok0:
@@ -1491,7 +1534,7 @@ class ScaleRunner:
                     cur_mode = self.weight_mode
                     cur_sp_code = self._shot_sp
                     cur_gs = self._shot_gs
-                if cur_mode == "offline" and was_scale_conn and (not sc_conn or shot_age >= 1.5) and (now - last_disarm_try) >= 2.0:
+                if cur_mode == "offline" and (was_scale_conn or was_armed_246) and (not sc_conn or shot_age >= 1.5) and (now - last_disarm_try) >= 2.0:
                     last_disarm_try = now
                     ok0, _ = self.http.send_keytea(0)  # fail-safe: hand volumetric dosing back to Power 12.35+
                     if ok0:
@@ -2068,7 +2111,7 @@ def run_self_test() -> int:
         f"R3 P1-1 FAILED: offline abort falsely verified stop: {ro.stop_verified}, {ro._settle_pending}, {ro.stop_status}"
     )
 
-    print(f"PASS acaia_bbw_bridge v1.3.5 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + loss learning {r6.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.6 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + loss learning {r6.learned_loss_ml:.1f}ml)")
     return 0
 
 

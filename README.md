@@ -96,22 +96,23 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.3`
+## Download & Build YOUmod `v0.5.4`
 
-*Update scope: **DISPLAY-ONLY** (`image.bin`) if upgrading from `v0.5.2`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.1` or stock Sanremo firmware. Power `12.36` and ScaleRunner `v1.3.5` are unchanged.*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.37` + `image.bin` `v0.5.4`) + **ScaleRunner `v1.3.6`**.*
 
-**What's new in `v0.5.3`:**
-- **Auto (Sensor) & `0.1 bar` Line Pressure:** Live idle sensor tracking (`-0.5..+0.2 bar` trim, thermal-expansion spike rejection) plus `0.1 bar` Manual stepper/slider, `Match`, and `Tank`.
-- **Profile Preheat / Cooling & 1-Tap `Cool Flush`:** Live ETA countdown, 1-tap `Cool Flush (remove PF)` auto-stopping at `target + 0.3 °C` (8 s max, zero Shot History pollution), and green `BREW TEMP READY!` chirp + `Start Brew` (never auto-starts brew).
-- **Proactive Plumbed Shot Coach & Calibration UI Polish:** Post-preinfusion ramp-flow analysis with proactive *High mains line*, *Set line pressure*, *Short preinfusion*, and plumbed vs. tank *Ramp overshoot* / *Pressure high* tips, plus cleaner `Setup` / `[ Re-run ]` / `[ Done ]` Pump Calibration controls.
+**What's new in `v0.5.4`:**
+- **Whisper-Quiet Constant-RPM Purge (Tank & Plumbed):** Fixes stock `P3.10`'s Purge PID wind-up bug (which caused inconsistent 100% pump screams depending on the previous shot) by locking a calm constant pump speed (plus silent passive mains flush on plumbed machines `>= 2.5 bar`) and softening Display `Cool Flush`.
+- **Per-Profile BBW Target Sync (Home Tiles 1–4 & Library):** Power `12.37`, Display `v0.5.4`, and ScaleRunner `v1.3.6` immediately broadcast and sync each running profile's exact BBW target weight at shot start (including automatic `36g → 0g` disarm when switching to volumetric profiles, plus Manual/Paddle isolation).
+- **Smart Brew `HeadspaceLatch` Pro Volumetric Fix:** Eliminates early stops on tall 18–22 g pucks when Pro Volumetric is ON by learning each slot's baseline headspace on Shot 1 and compensating only shot-to-shot drift, plus profile-aware Shot Coach stage-skip detection.
+- **ScaleRunner `v1.3.6` Wi-Fi Placement Diagnostics:** Live `1 s` RSSI readout with red `< -75 dBm` warning banner + optional `High Wi-Fi TX Power (+15 dBm)` setting in the Web UI.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.3`, `1,614,112 B`): `d92b70505b9f27e4451ef5c0d25165b7613776a4e71d1817ccb5242ea4189966`
-   - **Power `Midi.bin`** (`P3.10 v2 12.36`, `95,968 B`, unchanged from `v0.5.2`): `44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7`
+   - **Display `image.bin`** (`YOUmod v0.5.4`, `1,614,128 B`): `022ce213b77f1e808f9bd8b328e0be33e8bca4e5d2368748e4535eb5d6a11fef`
+   - **Power `Midi.bin`** (`P3.10 v2 12.37`, `96,544 B`): `f0033142afc9a27759e7c0ee38a2d2ef252c3fb797672161870b79e7c2be326d`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
