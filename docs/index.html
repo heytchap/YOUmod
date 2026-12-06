@@ -462,14 +462,14 @@
   </header>
 
   <nav class="topnav" aria-label="Community and Repository Links">
-    <!-- Row 1: Download YOUmod, ScaleRunner (BBW), Support -->
+    <!-- Row 1: Downloads (YOUmod + ScaleRunner), User Guide, Support -->
     <a class="cta" href="#support">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download YOUmod
+      Downloads
     </a>
-    <a class="cta" href="scalerunner.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
-      ScaleRunner (BBW)
+    <a class="cta" href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      User Guide &nearr;
     </a>
     <a class="kofi-nav" href="https://ko-fi.com/F3G72BQ3S9" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M10 11.5c-.9-1.2-2.7-.8-2.7.7 0 1.4 2.7 3.1 2.7 3.1s2.7-1.7 2.7-3.1c0-1.5-1.8-1.9-2.7-.7z" fill="currentColor" stroke="none"/></svg>
@@ -603,7 +603,7 @@
     <p>YOUmod is an independent community modification and is <strong>not affiliated with, endorsed by, or officially supported by Sanremo Coffee Machines</strong>. Flashing modified firmware may void your factory warranty and carries inherent risk on a pressurized, high-temperature appliance. This software is provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty of any kind &mdash; <strong>you assume all risk and liability</strong> from its installation and use. YOUmod and its author are not responsible for any machine damage, personal injury, property damage, or other loss.</p>
   </div>
 
-  <h2 class="section-title" id="builder">Download &amp; Build Verified Firmware <span>100% local in your browser &middot; zero Sanremo bytes hosted</span></h2>
+  <h2 class="section-title" id="builder">Downloads &mdash; YOUmod Firmware &amp; ScaleRunner <span>100% local in your browser &middot; zero Sanremo bytes hosted</span></h2>
 
   <div class="card">
     <h2><span class="step-num">1</span> Select YOUmod Release</h2>
@@ -654,6 +654,16 @@
       <button class="btn primary" id="dlZipBtn" disabled>Download Complete YOUmod ZIP</button>
       <button class="btn" id="dlDispBtn" disabled>Download image.bin only</button>
       <button class="btn" id="dlPwrBtn" disabled>Download Midi.bin only</button>
+    </div>
+  </div>
+
+  <div class="card" id="scalerunner-download">
+    <h2><span class="step-num">+</span> Optional Add-On: ScaleRunner v1.3.5 (Instant-Stop BLE Brew-by-Weight)</h2>
+    <p>Pair any of <strong>10 supported Bluetooth scales</strong> (Acaia, Bookoo, Felicita, Decent, Timemore, DiFluid, Eureka, Skale 2, Hiroia) at 10 Hz for hands-free instant Brew-by-Weight stop, Self-Tuning Drip Lead, and Auto-Tare on Brew Start &mdash; run standalone on a <strong>Seeed XIAO ESP32-S3</strong> or on any <strong>Mac, Windows, Linux, Raspberry Pi, or Meticulous</strong> host.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="scalerunner.html">Flash XIAO ESP32-S3 (1-Click Web Flasher) &rarr;</a>
+      <a class="btn" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (Mac / Win / Linux)</a>
+      <a class="btn" href="scalerunner.html#linux">Host Setup Guides &rarr;</a>
     </div>
   </div>
 
