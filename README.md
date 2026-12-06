@@ -96,15 +96,22 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.2`
+## Download & Build YOUmod `v0.5.3`
+
+*Update scope: **DISPLAY-ONLY** (`image.bin`) if upgrading from `v0.5.2`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.1` or stock Sanremo firmware. Power `12.36` and ScaleRunner `v1.3.5` are unchanged.*
+
+**What's new in `v0.5.3`:**
+- **Auto (Sensor) & `0.1 bar` Line Pressure:** Live idle sensor tracking (`-0.5..+0.2 bar` trim, thermal-expansion spike rejection) plus `0.1 bar` Manual stepper/slider, `Match`, and `Tank`.
+- **Profile Preheat / Cooling & 1-Tap `Cool Flush`:** Live ETA countdown, 1-tap `Cool Flush (remove PF)` auto-stopping at `target + 0.3 °C` (8 s max, zero Shot History pollution), and green `BREW TEMP READY!` chirp + `Start Brew` (never auto-starts brew).
+- **Proactive Plumbed Shot Coach & Calibration UI Polish:** Post-preinfusion ramp-flow analysis with proactive *High mains line*, *Set line pressure*, *Short preinfusion*, and plumbed vs. tank *Ramp overshoot* / *Pressure high* tips, plus cleaner `Setup` / `[ Re-run ]` / `[ Done ]` Pump Calibration controls.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.2`, `1,608,544 B`): `5e0b7dd84381ce48d5ae567255efa3428e1e90a661289b010e52613d09069a03`
-   - **Power `Midi.bin`** (`P3.10 v2 12.36`, `95,968 B`): `44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7`
+   - **Display `image.bin`** (`YOUmod v0.5.3`, `1,614,112 B`): `d92b70505b9f27e4451ef5c0d25165b7613776a4e71d1817ccb5242ea4189966`
+   - **Power `Midi.bin`** (`P3.10 v2 12.36`, `95,968 B`, unchanged from `v0.5.2`): `44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

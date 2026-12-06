@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.2",
+  "latest": "v0.5.3",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.3",
+      "date": "2026-12-06",
+      "scope": "DISPLAY-ONLY from v0.5.2; BOTH BOARDS from <= v0.5.1 or Stock (Display v0.5.3 + Power 12.36)",
+      "display": {
+        "label": "Display YOUmod v0.5.3 (D2.13 smooth2)",
+        "patch": "patches/v0.5.3/display_v0.5.3.ympatch",
+        "sha256": "d92b70505b9f27e4451ef5c0d25165b7613776a4e71d1817ccb5242ea4189966",
+        "size": 1614112
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.36 (unchanged from v0.5.2)",
+        "patch": "patches/v0.5.3/power_12.36.ympatch",
+        "sha256": "44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7",
+        "size": 95968
+      },
+      "highlights": [
+        "Auto (Sensor) & 0.1 bar Line Pressure: live idle sensor tracking (-0.5..+0.2 bar trim, default -0.2 bar, thermal-expansion spike rejection) plus 0.1 bar Manual stepper/slider, Match, and Tank presets.",
+        "Meticulous-Style Preheat / Cooling & 1-Tap Cool Flush: live ETA countdown, 1-tap Cool Flush (remove PF) auto-stopping at target + 0.3 C (8 s max, zero Shot History pollution), and green BREW TEMP READY! chirp + Start Brew (never auto-starts brew).",
+        "Pump Calibration UI Polish: clearer Setup label when uncalibrated and swapped [ Re-run ] (left) + [ Done ] (right) buttons on CALIBRATION COMPLETE!.",
+        "Proactive Plumbed Shot Coach: post-preinfusion ramp-flow analysis with proactive High mains line, Set line pressure, Short preinfusion, and plumbed vs. tank Ramp overshoot / Pressure high guidance.",
+        "Update Scope: DISPLAY-ONLY from v0.5.2 (image.bin only); BOTH BOARDS from <= v0.5.1 or Stock (Power 12.36 & ScaleRunner v1.3.5 unchanged)."
+      ],
+      "readme": "YOUmod v0.5.3 \u2014 DISPLAY-ONLY from v0.5.2; BOTH BOARDS from <= v0.5.1 or Stock\n==============================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.3)  sha256 d92b70505b9f27e4451ef5c0d25165b7613776a4e71d1817ccb5242ea4189966\n  Midi.bin   (Power P3.10 v2 12.36)   sha256 44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.2: copy image.bin ONLY (Power 12.36 & ScaleRunner v1.3.5 unchanged).\n     - Upgrading from <= v0.5.1 or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.3, Power P3.10 v2 (12.36).\n"
+    },
     {
       "version": "v0.5.2",
       "date": "2026-12-05",

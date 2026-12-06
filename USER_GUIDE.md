@@ -162,8 +162,11 @@ At the top of Shot Summary, the **`Coach:`** card automatically grades your shot
 | **Grind finer** | Amber | Flow ran fast, puck resistance was low, or shot over-yielded — tighten your grind. |
 | **Grind coarser** | Red | Flow was slow, puck choked, resistance was very high, or shot hit max time. |
 | **Channeling sign** | Amber | Sudden mid-shot flow jump or late puck breakdown while pressure stayed flat/fell. |
-| **Ramp overshoot** | Amber | Pressure overshot target alongside a fast flow surge during the ramp. |
-| **Pressure high** | Amber | Peak pressure ran high with calm flow — check **Line pressure** (if plumbed) or run **Pump calibration**. |
+| **Ramp overshoot** | Amber | Pressure overshot target alongside a fast flow surge during the ramp (`TRY NEXT` tailors advice for plumbed vs. tank machines). |
+| **Pressure high** | Amber | Peak pressure ran high with calm flow — `TRY NEXT` points you to **Line pressure** / inline regulator (if plumbed) or **Pump calibration** (if tank). |
+| **High mains line** | Amber | Plumbed mains pressure tripped Preinfusion's pressure exit early *and* peak pressure overshot — recommends a **2.0–2.5 bar** inline PRV regulator, raising the Preinfusion exit, and enabling **Line pressure: Auto**. |
+| **Set line pressure** | Amber | Plumbed mains pressure was detected on an overshooting shot while **Line pressure** is still `Off` or too low — recommends enabling **Line pressure: Auto** in **Settings → Machine & water**. |
+| **Short preinfusion** | Amber | High mains pressure tripped Preinfusion early (skipping low-pressure soak) — recommends a **2.0–2.5 bar** inline PRV or raising/time-basing the Preinfusion exit. |
 | **Slow puck fill** | Amber | Preinfusion took ≥ 18 s with very little pressure buildup. |
 | **Under target yield** | Amber | Shot stopped below 80% of your target weight (early stop or low stop volume). |
 | **Airbag rescued** | Amber | Smart Brew's **Puck airbag** caught channeling mid-shot and capped flow to save the cup. |
