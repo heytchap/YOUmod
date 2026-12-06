@@ -96,18 +96,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.4.19` *(Active Stable)*
-
-> [!IMPORTANT]
-> **Temporary Rollback Notice:** We have rolled the public Web Firmware Builder back to **`v0.4.19`** (`Display v0.4.19` + `Power 12.28` + `ScaleRunner v1.2.0`) as the active stable release while `v0.5.2` completes full verification. If you flashed `v0.5.0` or `v0.5.1`, please flash **`v0.4.19` (`BOTH BOARDS`: `Midi.bin` + `image.bin`)** for now.
+## Download & Build YOUmod `v0.5.2`
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.4.19`, `1,603,712 B`): `68a85fa3d6fc46ce751902e57f5990cfa351a6c092f7e5f912c6be6156185423`
-   - **Power `Midi.bin`** (`P3.10 v2 12.28`, `93,008 B`): `ff02dba5da544f7ab5c70f25c5c6e46c9f3c097f6d55fd0f50e27c2afaed0bb2`
+   - **Display `image.bin`** (`YOUmod v0.5.2`, `1,608,544 B`): `5e0b7dd84381ce48d5ae567255efa3428e1e90a661289b010e52613d09069a03`
+   - **Power `Midi.bin`** (`P3.10 v2 12.36`, `95,968 B`): `44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**. See [USER_GUIDE.md](USER_GUIDE.md) for full flashing and rollback instructions.
 
 ---

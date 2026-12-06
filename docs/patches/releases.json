@@ -1,5 +1,5 @@
 {
-  "latest": "v0.4.19",
+  "latest": "v0.5.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,9 +8,33 @@
   },
   "releases": [
     {
+      "version": "v0.5.2",
+      "date": "2026-12-05",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.5 (Display v0.5.2 + Power 12.36)",
+      "display": {
+        "label": "Display YOUmod v0.5.2 (D2.13 smooth2)",
+        "patch": "patches/v0.5.2/display_v0.5.2.ympatch",
+        "sha256": "5e0b7dd84381ce48d5ae567255efa3428e1e90a661289b010e52613d09069a03",
+        "size": 1608544
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.36",
+        "patch": "patches/v0.5.2/power_12.36.ympatch",
+        "sha256": "44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7",
+        "size": 95968
+      },
+      "highlights": [
+        "Power 12.36 \u2014 Proven Flow Core + Full 5-Feature Smart Brew Suite: restored proven v0.4.19 multi-pulse flow core with bumpless paddle takeover under all 5 opt-in Smart Brew features (Blind-Basket Self-Calibration, Auto-Dial-In, Puck Airbag, Equilibrium-Exit Bloom, Headspace Contact Latch \u2014 all OFF by default).",
+        "Universal Instant BBW Stop & Safety Guards: cleanly stops any active shot (P1/P2/P3/Manual/Paddle/Remote) without blocking post-shot or short paddle flushes from launching Home tiles; fixed BBW volumetric cap so it never shrinks your profile max volume; added SAFE-mode & active-brew guards.",
+        "Display v0.5.2 Reliability & Polish: eliminated link polling dropouts during config sync and active shots, fixed Manual target card display, added \"WEIGHT\" stop reason & green \"BBW XXg\" Live Shot badge, fixed >1 hr chart watchdog edge case, amber \"CALIBRATION STOPPED\" on re-cal abort, and double-tap stop debounce.",
+        "ScaleRunner v1.3.5 (ESP32-S3 & Linux/macOS/Windows): exact-group instant stop with multi-path verification retries, faster atomic BLE reconnects, hardened web UI, and 1:1 C++/Python settle & Auto-Tune parity."
+      ],
+      "readme": "YOUmod v0.5.2 \u2014 BOTH BOARDS + ScaleRunner v1.3.5 (Display v0.5.2 + Power 12.36)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.2)  sha256 5e0b7dd84381ce48d5ae567255efa3428e1e90a661289b010e52613d09069a03\n  Midi.bin   (Power P3.10 v2 12.36)   sha256 44e0170e974ef935b942c900a0f4b5da4d904ca878a5157d0e5b711b7486b0e7\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.2, Power P3.10 v2 (12.36).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.5 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
+    {
       "version": "v0.4.19",
       "date": "2026-12-04",
-      "scope": "ACTIVE STABLE \u2014 BOTH BOARDS (Display v0.4.19 + Power 12.28); testers on v0.5.x should flash BOTH BOARDS",
+      "scope": "Prior Stable \u2014 BOTH BOARDS (Display v0.4.19 + Power 12.28)",
       "display": {
         "label": "Display YOUmod v0.4.19 (D2.13 smooth2)",
         "patch": "patches/v0.4.19/display_v0.4.19.ympatch",
