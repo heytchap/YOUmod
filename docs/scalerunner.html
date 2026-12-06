@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.6 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.7 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,11 +282,11 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.6)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.7)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Shot-Start Per-Profile BBW Sync &amp; Disarm (v1.3.6):</strong> Immediately syncs each running profile's exact target weight at shot start (including automatic <code>36g &rarr; 0g</code> disarm when switching to volumetric profiles, plus Manual/Paddle isolation) and stops any active shot (<code>&lt; 100 ms</code>) with exact-group verification.</li>
-        <li><strong>Live Wi-Fi Placement Diagnostics (v1.3.6) &amp; Self-Tuning Drip Lead:</strong> Live <code>1 s</code> Wi-Fi RSSI readout with red <code>&lt; -75 dBm</code> warning banner, optional <strong>High Wi-Fi TX Power (<code>+15 dBm</code>)</strong> toggle in the Web UI, Auto-Tare on Brew Start, Self-Tuning Drip Lead, and 10 Hz shot trace at <code>GET /last_shot_trace</code>.</li>
+        <li><strong>Post-Shot Real Weight Sync &amp; Hardened Instant-Stop (v1.3.7):</strong> Sends settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the YOU after a <code>3.5 s</code> drip settle so Shot Summary &amp; History record real weight and self-learn water loss; immediate WebSocket stop fallback on Attempt 1 + Retry #2 all-group sweep.</li>
+        <li><strong>Live Wi-Fi Placement Diagnostics &amp; Self-Tuning Drip Lead:</strong> Live <code>1 s</code> Wi-Fi RSSI readout with red <code>&lt; -75 dBm</code> warning banner, optional <strong>High Wi-Fi TX Power (<code>+15 dBm</code>)</strong> toggle, High Water-Loss warning, Auto-Tare on Brew Start, Self-Tuning Drip Lead, and 10 Hz shot trace at <code>GET /last_shot_trace</code>.</li>
       </ul>
     </div>
     <div class="card">
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.6 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.7 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -342,7 +342,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,080,080 B) SHA-256: db025e4456c108fa98e35ceef8c42775ac0bb1625ee9b7faea9ef1e7f4394bf8<br>
+        firmware.bin (1,082,624 B) SHA-256: 448fdf7951376a49ce13ac88db42781ab1eab16162741c6f38d65b72330ea533<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9
       </div>
@@ -445,7 +445,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py (109,630 B) SHA-256: ba7cf142704c30f79255d76ec65e510e8e9e83ba79d7db9a9d0f2e1a663bd2cd<br>
+      youmod_scalerunner.py (122,253 B) SHA-256: 8bae0cd49809752ec937c0ee5ebcb79cc6184ad8967c58d7adbc6e7f4dbbb1e3<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>

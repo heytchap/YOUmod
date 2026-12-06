@@ -436,10 +436,10 @@ class YouHttpClient:
         self.port = port
         self.timeout = timeout
 
-    def get(self, path: str) -> Tuple[bool, bytes]:
+    def get(self, path: str, timeout: Optional[float] = None) -> Tuple[bool, bytes]:
         conn: Optional[http.client.HTTPConnection] = None
         try:
-            conn = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+            conn = http.client.HTTPConnection(self.host, self.port, timeout=(self.timeout if timeout is None else timeout))
             conn.request("GET", path, headers={"Connection": "close", "User-Agent": "YOUmod-ScaleRunner/1.0"})
             resp = conn.getresponse()
             body = resp.read()
@@ -453,8 +453,8 @@ class YouHttpClient:
                 except Exception:
                     pass
 
-    def send_keytea(self, val: int) -> Tuple[bool, str]:
-        ok, body = self.get(f"/api/doses/keyTea/{val}")
+    def send_keytea(self, val: int, timeout: Optional[float] = None) -> Tuple[bool, str]:
+        ok, body = self.get(f"/api/doses/keyTea/{val}", timeout=timeout)
         txt = body.decode("utf-8", errors="replace").strip()[:120]
         if not ok:
             return False, txt
@@ -563,6 +563,8 @@ class ScaleRunner:
         self.last_settled_g: Optional[float] = None
         self.last_overshoot_g: Optional[float] = None
         self.suggested_lead_s: Optional[float] = None
+        self.opv_warn = False
+        self.last_loss_ml = 0.0
         self.last_weight_ts = 0.0
         self.last_connected_ts = 0.0
         self.weight_mode = "offline"  # "live" | "predicted_anchor" | "predicted_prior" | "offline"
@@ -584,10 +586,12 @@ class ScaleRunner:
         self._trace_cur: List[dict] = []
         self._last_trace: dict = {"shot_id": 0, "samples": []}
         self._settle_pending = False
+        self._settle_bbw_stopped = False
         self._settle_peak = 0.0
         self._stop_verifying = False
         self._stop_knock_sent = False
         self._stop_ws_sent = False
+        self._stop_sweep_sent = False
         self._doses_loss_seen = False
         self._stop_last_try = 0.0
         self._stop_http_ok = False
@@ -796,6 +800,8 @@ class ScaleRunner:
                 "you_loss_ml": round(self.you_loss_ml, 1),
                 "you_c_ml_per_bar": round(self.you_c_ml_per_bar, 2),
                 "learned_loss_ml": round(self.learned_loss_ml, 1),
+                "opv_warn": self.opv_warn,
+                "last_loss_ml": round(self.last_loss_ml, 1),
                 "you_pwr_ver": self.you_pwr_ver,
                 "you_disp_ver": self.you_disp_ver,
                 "weight_mode": self.weight_mode,
@@ -962,10 +968,15 @@ class ScaleRunner:
                 self.stop_attempts = 0
                 self.stop_path = ""
                 self.stop_status = ""
+                self.opv_warn = False
+                self.last_loss_ml = 0.0
                 self._settle_pending = False
+                self._settle_bbw_stopped = False
                 self._settle_peak = 0.0
                 self._stop_verifying = False
                 self._stop_knock_sent = False
+                self._stop_ws_sent = False
+                self._stop_sweep_sent = False
                 self._stop_http_ok = False
                 self._idle_confirm_cnt = 0
                 self._shot_id += 1
@@ -1074,6 +1085,7 @@ class ScaleRunner:
         if offline_abort:
             self._stop_verifying = False
             self._settle_pending = False
+            self._settle_bbw_stopped = False
             self.stop_verified = False
             self.stop_status = "offline_abort"
         elif self._stop_verifying:
@@ -1083,6 +1095,14 @@ class ScaleRunner:
             self._stop_ts = now
             # Never auto-tune lead_s from a modeled/disconnected shot
             self._settle_pending = not self.shot_used_model
+            self._settle_bbw_stopped = True
+            self._settle_peak = self._stop_w_rel
+        elif not self.shot_used_model and self._shot_has_w0 and self._scale_is_live_locked(now) and self.rel_g >= 5.0:
+            # Manual/volumetric shot with live scale: settle 3.5 s for real weight sync + OPV/loss learning (no lead_s tune!)
+            self._stop_ts = now
+            self._settle_pending = True
+            self._settle_bbw_stopped = False
+            self._settle_peak = self.rel_g
         if self._trace_cur and not self._settle_pending:
             eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
             self._last_trace = {
@@ -1219,6 +1239,7 @@ class ScaleRunner:
                     self.shot_stopped = True
                     self.stops += 1
                     self._settle_pending = not self.shot_used_model
+                    self._settle_bbw_stopped = True
                     self._stop_ts = now
                     self._stop_w_rel = w_rel
                     self._settle_peak = w_rel
@@ -1258,12 +1279,14 @@ class ScaleRunner:
                 self._settle_peak = w_rel
             if w_rel < self._settle_peak - 3.0:
                 self._settle_pending = False
-                self.stop_status = "cup_lifted"
+                eff_c = self._stop_target if self._settle_bbw_stopped else (self.override_g if self.override_g >= 5.0 else self.you_target_g)
+                if self._settle_bbw_stopped:
+                    self.stop_status = "cup_lifted"
                 self._last_trace = {
                     "shot_id": self._shot_id,
                     "scale_name": self.scale_name,
                     "proto": self.proto,
-                    "target_g": round(self._stop_target, 1),
+                    "target_g": round(eff_c, 1),
                     "settled_g": round(self.rel_g, 1),
                     "overshoot_g": self.last_overshoot_g,
                     "suggested_lead_s": self.suggested_lead_s,
@@ -1279,24 +1302,39 @@ class ScaleRunner:
             if (now - self._stop_ts) < 3.5:
                 return None
             self._settle_pending = False
+            bbw_stopped = self._settle_bbw_stopped
             settled_g = round(w_rel, 1)
-            overshoot_g = round(settled_g - self._stop_target, 2)
-            delta_s = max(-0.30, min(0.30, 0.5 * overshoot_g / max(0.6, self._stop_flow)))
-            suggested = round(max(0.10, min(2.50, self.lead_s + delta_s)), 2)
             self.last_settled_g = settled_g
-            self.last_overshoot_g = overshoot_g
-            self.suggested_lead_s = suggested
-            self.last_stop = f"{settled_g:.1f} g ({overshoot_g:+.1f} g vs {self._stop_target:.1f} g)"
             cfg_dirty = False
             auto_applied = False
-            if self.auto_tune_lead and abs(suggested - self.lead_s) >= 0.03:
-                self.lead_s = suggested
-                cfg_dirty = True
-                auto_applied = True
+            overshoot_g = 0.0
+            suggested = self.lead_s
+            if bbw_stopped:
+                overshoot_g = round(settled_g - self._stop_target, 2)
+                delta_s = max(-0.30, min(0.30, 0.5 * overshoot_g / max(0.6, self._stop_flow)))
+                suggested = round(max(0.10, min(2.50, self.lead_s + delta_s)), 2)
+                self.last_overshoot_g = overshoot_g
+                self.suggested_lead_s = suggested
+                self.last_stop = f"{settled_g:.1f} g ({overshoot_g:+.1f} g vs {self._stop_target:.1f} g)"
+                if self.auto_tune_lead and abs(suggested - self.lead_s) >= 0.03:
+                    self.lead_s = suggested
+                    cfg_dirty = True
+                    auto_applied = True
             # Auto-learn puck+headspace water retention from healthy settled shots (P=0 post-stop)
-            if self._shot_end_v_ml > 0.0 and settled_g >= 15.0:
-                obs_loss = self._shot_end_v_ml - settled_g
-                if 15.0 <= obs_loss <= 100.0:
+            # and flag anomalous high water loss (OPV weep / valve bypass) without poisoning learned_loss_ml.
+            obs_loss = 0.0
+            opv_warn = False
+            if self._shot_end_v_ml >= 25.0 and settled_g >= 10.0 and self._shot_end_v_ml > settled_g:
+                obs_loss = round(self._shot_end_v_ml - settled_g, 1)
+                self.last_loss_ml = obs_loss
+                dose_eff = self.you_dose_g if self.you_dose_g >= 7.0 else 18.0
+                abs_hi = dose_eff * 2.5 + 45.0
+                leak_thr = max(75.0, (self.learned_loss_ml + 25.0) if self.learned_loss_ml >= 15.0 else abs_hi)
+                if self._shot_end_v_ml >= 40.0 and obs_loss >= leak_thr:
+                    opv_warn = True
+                    self.opv_warn = True
+                elif settled_g >= 15.0 and 15.0 <= obs_loss <= 120.0:
+                    self.opv_warn = False
                     if self.learned_loss_ml < 15.0:
                         self.learned_loss_ml = round(obs_loss, 1)
                     else:
@@ -1304,14 +1342,17 @@ class ScaleRunner:
                     cfg_dirty = True
             if cfg_dirty:
                 self._save_cfg()
+            eff_t = self._stop_target if bbw_stopped else (self.override_g if self.override_g >= 5.0 else self.you_target_g)
             self._last_trace = {
                 "shot_id": self._shot_id,
                 "scale_name": self.scale_name,
                 "proto": self.proto,
-                "target_g": round(self._stop_target, 1),
+                "target_g": round(eff_t, 1),
                 "settled_g": settled_g,
-                "overshoot_g": overshoot_g,
-                "suggested_lead_s": suggested,
+                "overshoot_g": overshoot_g if bbw_stopped else None,
+                "suggested_lead_s": suggested if bbw_stopped else self.suggested_lead_s,
+                "opv_warn": opv_warn,
+                "obs_loss_ml": obs_loss,
                 "weight_mode": self.weight_mode,
                 "shot_used_model": self.shot_used_model,
                 "stop_verified": self.stop_verified,
@@ -1321,12 +1362,41 @@ class ScaleRunner:
                 "samples": list(self._trace_cur),
             }
             return {
+                "bbw_stopped": bbw_stopped,
                 "settled_g": settled_g,
                 "overshoot_g": overshoot_g,
                 "suggested_lead_s": suggested,
                 "auto_applied": auto_applied,
                 "learned_loss_ml": self.learned_loss_ml,
+                "opv_warn": opv_warn,
+                "obs_loss_ml": obs_loss,
             }
+
+    @staticmethod
+    def encode_post_shot_weight_seq(settled_g: float) -> Optional[Tuple[int, int, int, int, int, int]]:
+        """Power 12.38+ non-zero cmd 13/14 encoding (hi+1 in 1..20, lo+1 in 1..100; never emits keyTea/0!)."""
+        wt10 = int(round(settled_g * 10.0))
+        if wt10 < 50 or wt10 > 1999:
+            return None
+        return (244, 13, (wt10 // 100) + 1, 244, 14, (wt10 % 100) + 1)
+
+    def send_post_shot_weight(self, settled_g: float, step_delay_s: float = 0.55) -> Tuple[bool, str]:
+        """Blocking helper (for unit tests); _run() drives the exact same sequence non-blockingly."""
+        seq = self.encode_post_shot_weight_seq(settled_g)
+        if seq is None:
+            return False, f"out_of_range({settled_g:.1f})"
+        for idx, val in enumerate(seq):
+            if self.stop_evt.is_set():
+                return False, "stopped"
+            with self.lock:
+                if self.shot_active:
+                    return False, "new_shot"
+            ok, txt = self.http.send_keytea(val, timeout=0.9)
+            if not ok:
+                return False, f"step{idx}({val}):{txt}"
+            if idx < len(seq) - 1 and step_delay_s > 0.0:
+                self.stop_evt.wait(step_delay_s)
+        return True, f"seq={list(seq)}"
 
     def abort_settle_scale_lost(self):
         """Publish trace cleanly if BLE disconnects during the 3.5 s post-stop settle window."""
@@ -1334,13 +1404,15 @@ class ScaleRunner:
             if not self._settle_pending or self.shot_active:
                 return
             self._settle_pending = False
-            self.stop_status = "scale_lost"
+            eff_l = self._stop_target if self._settle_bbw_stopped else (self.override_g if self.override_g >= 5.0 else self.you_target_g)
+            if self._settle_bbw_stopped:
+                self.stop_status = "scale_lost"
             if self._trace_cur:
                 self._last_trace = {
                     "shot_id": self._shot_id,
                     "scale_name": self.scale_name,
                     "proto": self.proto,
-                    "target_g": round(self._stop_target, 1),
+                    "target_g": round(eff_l, 1),
                     "settled_g": round(self.rel_g, 1),
                     "overshoot_g": self.last_overshoot_g,
                     "suggested_lead_s": self.suggested_lead_s,
@@ -1366,6 +1438,10 @@ class ScaleRunner:
         shot_tgt_synced = True
         prev_you_up = False
         last_log = 0.0
+        pw_seq: Tuple[int, ...] = ()
+        pw_idx = 6
+        pw_next_ts = 0.0
+        pw_g = 0.0
 
         while not self.stop_evt.is_set():
             now = time.monotonic()
@@ -1393,6 +1469,7 @@ class ScaleRunner:
                     you_tg=you_tg, you_dose=you_dose, you_loss=you_loss, you_c=you_c,
                 )
                 if ev == "started":
+                    pw_idx = 6  # abort any in-flight post-shot weight sync immediately on new shot!
                     # Per-profile target sync at shot start (Power 12.37+ exposes running shot's 24000+eff on /api/doses)
                     with self.lock:
                         need_start_sync = self.override_g < 5.0
@@ -1443,61 +1520,89 @@ class ScaleRunner:
                                                 (self.override_g < 5.0 and self.you_target_g < 5.0))
                 shot_age = (now - self._shot_t0) if sa else 0.0
 
-            # Idle metadata sync (/api/doses) & gentle 8 s keyTea heartbeat (skip while settling so drip trace isn't stalled!)
+            # Idle metadata sync (/api/doses) & gentle 8 s keyTea heartbeat (skip while settling or syncing post-shot weight!)
             if not sa and not settle_pend and you_up:
-                doses_dt = 0.95 if need_meta else 3.2
-                if now - last_doses_poll >= doses_dt:
-                    last_doses_poll = now
-                    self._poll_you_doses_meta()
-                    now = time.monotonic()
-                    with self.lock:
-                        pwr_ver = self.you_pwr_ver
-                        disp_ver = self.you_disp_ver
-                        eff_tgt = self.override_g if self.override_g >= 5.0 else self.you_target_g
-                arm_bbw_ext = bbw_en and sc_live and eff_tgt >= 5.0
-                need_disarm = ((not sc_live or not bbw_en) and was_scale_conn) or (was_armed_246 and not arm_bbw_ext)
-                need_arm_now = sc_live and bbw_en and arm_bbw_ext and pwr_ver >= 154 and not was_armed_246
-                if need_disarm:
-                    if (now - last_disarm_try) >= 2.0:
-                        last_disarm_try = now
-                        ok0, b0 = self.http.send_keytea(0)
-                        if ok0:
-                            was_scale_conn = False
-                            was_armed_246 = False
-                            last_sent_pg = -1
+                if pw_idx < len(pw_seq):
+                    # Non-blocking 550 ms-paced Power 12.38+ post-shot real weight transfer (cmd 13/14, non-zero encoding).
+                    # Defers idle keyTea heartbeat until complete + 8 s so Modbus reg 2003 can never collide with step 5!
+                    if now >= pw_next_ts:
+                        val_pw = pw_seq[pw_idx]
+                        ok_pw, txt_pw = self.http.send_keytea(val_pw, timeout=0.9)
+                        now = time.monotonic()
+                        if not ok_pw:
+                            print(
+                                f"[{time.strftime('%H:%M:%S')}] Post-shot real weight sync -> YOU cmd 13/14: {pw_g:.1f}g (ERR step{pw_idx}={val_pw} {txt_pw!r})",
+                                flush=True,
+                            )
+                            pw_idx = len(pw_seq)
+                            last_hb = now
+                            last_hb_fail = now
+                            last_disarm_try = now
                         else:
-                            print(f"[{time.strftime('%H:%M:%S')}] Disarm keyTea/0 ERR ({b0!r}) — retry in 2s", flush=True)
-                elif sc_live and bbw_en and ((not was_scale_conn and (now - last_hb_fail) >= 2.0) or
-                                             (need_arm_now and (now - last_hb_fail) >= 2.0) or
-                                             (now - last_hb) >= 8.0):
-                    last_hb = now
-                    pv, fv = encode_keytea_paged(sc_w)
-                    if pv != last_sent_pg:
-                        okp, _ = self.http.send_keytea(pv)
-                        if okp:
-                            last_sent_pg = pv
-                            self.stop_evt.wait(0.65)
-                    ok, bf = self.http.send_keytea(fv)
-                    if ok:
-                        was_scale_conn = True
-                    else:
-                        last_hb_fail = time.monotonic()
-                    ok246 = False
-                    # Power 12.34+ (rev >= 154): ONLY arm keyTea 246 when BBW is enabled, scale is live, AND target >= 5.0 g!
-                    if ok and arm_bbw_ext and pwr_ver >= 154:
-                        self.stop_evt.wait(0.35)
-                        ok246, b246 = self.http.send_keytea(246)
-                        if ok246:
-                            was_armed_246 = True
+                            pw_idx += 1
+                            pw_next_ts = now + 0.55
+                            if pw_idx >= len(pw_seq):
+                                last_hb = now
+                                last_hb_fail = now
+                                last_disarm_try = now
+                                print(
+                                    f"[{time.strftime('%H:%M:%S')}] Post-shot real weight sync -> YOU cmd 13/14: {pw_g:.1f}g (OK seq={list(pw_seq)})",
+                                    flush=True,
+                                )
+                else:
+                    doses_dt = 0.95 if need_meta else 3.2
+                    if now - last_doses_poll >= doses_dt:
+                        last_doses_poll = now
+                        self._poll_you_doses_meta()
+                        now = time.monotonic()
+                        with self.lock:
+                            pwr_ver = self.you_pwr_ver
+                            disp_ver = self.you_disp_ver
+                            eff_tgt = self.override_g if self.override_g >= 5.0 else self.you_target_g
+                    arm_bbw_ext = bbw_en and sc_live and eff_tgt >= 5.0
+                    need_disarm = ((not sc_live or not bbw_en) and was_scale_conn) or (was_armed_246 and not arm_bbw_ext)
+                    need_arm_now = sc_live and bbw_en and arm_bbw_ext and pwr_ver >= 154 and not was_armed_246
+                    if need_disarm:
+                        if (now - last_disarm_try) >= 2.0:
+                            last_disarm_try = now
+                            ok0, b0 = self.http.send_keytea(0)
+                            if ok0:
+                                was_scale_conn = False
+                                was_armed_246 = False
+                                last_sent_pg = -1
+                            else:
+                                print(f"[{time.strftime('%H:%M:%S')}] Disarm keyTea/0 ERR ({b0!r}) — retry in 2s", flush=True)
+                    elif sc_live and bbw_en and ((not was_scale_conn and (now - last_hb_fail) >= 2.0) or
+                                                 (need_arm_now and (now - last_hb_fail) >= 2.0) or
+                                                 (now - last_hb) >= 8.0):
+                        last_hb = now
+                        pv, fv = encode_keytea_paged(sc_w)
+                        if pv != last_sent_pg:
+                            okp, _ = self.http.send_keytea(pv)
+                            if okp:
+                                last_sent_pg = pv
+                                self.stop_evt.wait(0.65)
+                        ok, bf = self.http.send_keytea(fv)
+                        if ok:
+                            was_scale_conn = True
                         else:
                             last_hb_fail = time.monotonic()
-                            print(f"[{time.strftime('%H:%M:%S')}] Idle keyTea/246 ERR ({b246!r})", flush=True)
-                    if now - last_log >= 30.0 or not ok:
-                        last_log = now
-                        print(
-                            f"[{time.strftime('%H:%M:%S')}] Idle heartbeat: {sc_w:.1f} g -> YOU keyTea [{pv},{fv}{',246' if ok246 else ''}] {'OK' if ok else f'ERR({bf!r})'}",
-                            flush=True,
-                        )
+                        ok246 = False
+                        # Power 12.34+ (rev >= 154): ONLY arm keyTea 246 when BBW is enabled, scale is live, AND target >= 5.0 g!
+                        if ok and arm_bbw_ext and pwr_ver >= 154:
+                            self.stop_evt.wait(0.35)
+                            ok246, b246 = self.http.send_keytea(246)
+                            if ok246:
+                                was_armed_246 = True
+                            else:
+                                last_hb_fail = time.monotonic()
+                                print(f"[{time.strftime('%H:%M:%S')}] Idle keyTea/246 ERR ({b246!r})", flush=True)
+                        if now - last_log >= 30.0 or not ok:
+                            last_log = now
+                            print(
+                                f"[{time.strftime('%H:%M:%S')}] Idle heartbeat: {sc_w:.1f} g -> YOU keyTea [{pv},{fv}{',246' if ok246 else ''}] {'OK' if ok else f'ERR({bf!r})'}",
+                                flush=True,
+                            )
 
             # Active shot: 10 Hz instant-stop tracking (live BLE or Virtual-Scale predictive continuity)
             if sa:
@@ -1542,36 +1647,47 @@ class ScaleRunner:
                         was_armed_246 = False
                         last_sent_pg = -1
                 can_kt245 = (pwr_ver >= 153) or (pwr_ver == 0 and disp_ver > 0)
+                ws_gid = cur_gs if 1 <= cur_gs <= 4 else (4 if cur_sp_code == 5 else 1)
                 if fire is not None:
                     sp, w_rel, w_pred, target = fire
-                    # Dual-register instant stop (v1.3.5): fire exact group's /api/action/*/stop FIRST, plus p1/stop fallback on 12.36+,
-                    # AND keyTea/245 (Modbus 2003) without short-circuiting, logging exact raw bodies!
+                    # Triple-path instant stop (v1.3.7): fire exact group's /api/action/*/stop FIRST (0.65 s timeout parity with C++),
+                    # plus p1/stop fallback on 12.36+, AND keyTea/245 (Modbus 2003); if HTTP action returned false/err, immediately escalate to WS :81!
                     act_sp = sp
-                    ok_act_raw, b_act_raw = self.http.get(act_sp)
+                    ok_act_raw, b_act_raw = self.http.get(act_sp, timeout=0.65)
                     b_act = b_act_raw.decode("utf-8", errors="replace").strip()[:80]
                     ok_act = ok_act_raw and ('"result":false' not in b_act.replace(" ", "").lower())
                     if not ok_act and pwr_ver >= 156 and act_sp != "/api/action/p1/stop":
-                        ok2, b2_raw = self.http.get("/api/action/p1/stop")
+                        ok2, b2_raw = self.http.get("/api/action/p1/stop", timeout=0.65)
                         b2 = b2_raw.decode("utf-8", errors="replace").strip()[:80]
                         if ok2 and ('"result":false' not in b2.replace(" ", "").lower()):
                             ok_act = True
                             b_act = b2
-                    ok_u, b_u = self.http.send_keytea(245) if can_kt245 else (False, "skip")
-                    used_path = "act+kt245" if (ok_act and ok_u) else (act_sp if ok_act else ("keyTea/245" if ok_u else act_sp))
+                    ok_u, b_u = self.http.send_keytea(245, timeout=0.65) if can_kt245 else (False, "skip")
+                    ok_ws, b_ws = (False, "skip")
+                    if not ok_act:
+                        ok_ws, b_ws = self.http.send_ws_stop(ws_gid, timeout=0.70)
+                    used_path = (
+                        "act+kt245" if (ok_act and ok_u)
+                        else ("ws+kt245" if (ok_ws and ok_u)
+                        else (act_sp if ok_act
+                        else ("ws:81/key220" if ok_ws
+                        else ("keyTea/245" if ok_u else act_sp))))
+                    )
                     t_after = time.monotonic()
                     with self.lock:
                         self._stop_verifying = True
                         self._settle_pending = False
                         self._stop_knock_sent = False
-                        self._stop_ws_sent = False
+                        self._stop_ws_sent = ok_ws
+                        self._stop_sweep_sent = False
                         self._stop_last_try = t_after
-                        self._stop_http_ok = bool(ok_u or ok_act)
+                        self._stop_http_ok = bool(ok_u or ok_act or ok_ws)
                         self.stop_attempts = 1
                         self.stop_path = used_path
                         self.stop_status = "verifying"
                         mode_lbl = self.weight_mode
                     print(
-                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {used_path} (act={ok_act} {b_act!r}, kt245={ok_u} {b_u!r}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
+                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {used_path} (act={ok_act} {b_act!r}, kt245={ok_u} {b_u!r}, ws={ok_ws} {b_ws!r}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
                         flush=True,
                     )
                 now = time.monotonic()
@@ -1581,6 +1697,7 @@ class ScaleRunner:
                     since_try = now - self._stop_last_try
                     knock_sent = self._stop_knock_sent
                     ws_sent = self._stop_ws_sent
+                    sweep_sent = self._stop_sweep_sent
                     attempts = self.stop_attempts
                     http_ok = self._stop_http_ok
                 if verifying:
@@ -1594,40 +1711,58 @@ class ScaleRunner:
                         print(f"[{time.strftime('%H:%M:%S')}] {self.last_stop} — auto-tune inhibited", flush=True)
                     elif since_try >= 0.55 and attempts < 5:
                         if not ws_sent:
-                            # Forensic readback on first unconfirmed retry: log raw /api/doses + /api/runtime to diagnose Wi-Fi ESP32 gating
-                            ok_dr, b_dr = self.http.get("/api/doses")
-                            ok_rr, b_rr = self.http.get("/api/runtime")
-                            print(
-                                f"[{time.strftime('%H:%M:%S')}] Stop diag before retry #2: doses={b_dr.decode('utf-8', errors='replace').strip()[:90]!r} rt={b_rr.decode('utf-8', errors='replace').strip()[:120]!r}",
-                                flush=True,
-                            )
-                            ok_r, b_r = self.http.send_ws_stop(cur_gs if 1 <= cur_gs <= 4 else 1)
+                            # Send WS stop FIRST (never delay emergency stop for diagnostic GETs!), then capture forensic readback
+                            ok_r, b_r = self.http.send_ws_stop(ws_gid, timeout=0.70)
                             r_path = "ws:81/key220"
                             with self.lock:
                                 self._stop_ws_sent = True
+                            ok_dr, b_dr = self.http.get("/api/doses", timeout=0.50)
+                            ok_rr, b_rr = self.http.get("/api/runtime", timeout=0.50)
+                            print(
+                                f"[{time.strftime('%H:%M:%S')}] Stop diag after retry #2 ws: doses={b_dr.decode('utf-8', errors='replace').strip()[:90]!r} rt={b_rr.decode('utf-8', errors='replace').strip()[:120]!r}",
+                                flush=True,
+                            )
+                        elif cur_gs == 0 and not sweep_sent:
+                            # /api/runtime omitted groupStatus: sweep all action stop endpoints until one returns true (0.55 s timeout parity with C++)
+                            tried_sp = stop_path_for_group(cur_gs, cur_sp_code)
+                            ok_r, r_path = False, "act_sweep"
+                            logs = []
+                            for cand in ("/api/action/p2/stop", "/api/action/p3/stop", "/api/action/man/stop", "/api/action/p1/stop"):
+                                if cand == tried_sp:
+                                    continue
+                                ok_c, b_c_raw = self.http.get(cand, timeout=0.55)
+                                b_c = b_c_raw.decode("utf-8", errors="replace").strip()[:60]
+                                ok_cv = ok_c and ('"result":false' not in b_c.replace(" ", "").lower())
+                                logs.append(f"{cand.split('/')[-2]}={ok_cv}:{b_c}")
+                                if ok_cv:
+                                    ok_r, r_path = True, cand
+                                    break
+                            b_r = ",".join(logs)
+                            with self.lock:
+                                self._stop_sweep_sent = True
                         elif can_kt245 and attempts == 2:
                             act_sp = stop_path_for_group(cur_gs, cur_sp_code)
-                            ok_a, ba = self.http.get(act_sp)
+                            ok_a, ba = self.http.get(act_sp, timeout=0.65)
                             ok_a_valid = ok_a and ('"result":false' not in ba.decode("utf-8", errors="replace").replace(" ", "").lower())
-                            ok_k2, bk2 = self.http.send_keytea(245)
+                            ok_k2, bk2 = self.http.send_keytea(245, timeout=0.65)
                             ok_r = ok_a_valid or ok_k2
                             b_r = f"act={ok_a_valid},kt245={ok_k2}:{bk2}"
                             r_path = "act+kt245"
                         elif not knock_sent:
                             # Universal Power 12.13+ fallback: keyTea 244 -> 3 -> 1 (0x4203)
-                            ok_r, b_r = self.http.send_keytea(244)
+                            ok_r, b_r = self.http.send_keytea(244, timeout=0.80)
                             if ok_r:
                                 self.stop_evt.wait(0.55)
-                                ok_r, b_r = self.http.send_keytea(3)
+                                ok_r, b_r = self.http.send_keytea(3, timeout=0.80)
                             if ok_r:
                                 self.stop_evt.wait(0.55)
-                                ok_r, b_r = self.http.send_keytea(1)
+                                ok_r, b_r = self.http.send_keytea(1, timeout=0.80)
                             r_path = "/api/doses/keyTea/244>3>1"
                             with self.lock:
                                 self._stop_knock_sent = True
                         else:
-                            ok_w, bw = self.http.send_ws_stop(cur_gs if 1 <= cur_gs <= 4 else 1)
-                            ok_k2, bk2 = self.http.send_keytea(245) if can_kt245 else (False, "skip")
+                            ok_w, bw = self.http.send_ws_stop(ws_gid, timeout=0.65)
+                            ok_k2, bk2 = self.http.send_keytea(245, timeout=0.65) if can_kt245 else (False, "skip")
                             ok_r = ok_w or ok_k2
                             b_r = f"ws={ok_w}:{bw},kt245={ok_k2}:{bk2}"
                             r_path = "ws+kt245"
@@ -1638,19 +1773,35 @@ class ScaleRunner:
                             self._stop_http_ok = self._stop_http_ok or ok_r
                             self.stop_path = r_path
 
-            # Post-stop 3.5 s drip settling & damped lead_s + loss_ml auto-learning (re-read FRESH sc_w & sc_live!)
+            # Post-stop 3.5 s drip settling & damped lead_s + loss_ml auto-learning + Power 12.38 real weight sync!
             now_set = time.monotonic()
             with self.lock:
                 sc_w_fresh = self.live_g
                 sc_live_fresh = self._scale_is_live_locked(now_set)
+                pwr_ver_set = self.you_pwr_ver
+                sa_set = self.shot_active
             if sc_live_fresh:
                 settled = self.step_settle_sample(now_set, sc_w_fresh)
                 if settled is not None:
-                    tag = "AUTO-APPLIED" if settled["auto_applied"] else "SUGGESTED"
-                    print(
-                        f"[{time.strftime('%H:%M:%S')}] Drip settled: {settled['settled_g']:.1f}g ({settled['overshoot_g']:+.2f}g) -> {tag} lead={settled['suggested_lead_s']:.2f}s (loss={settled['learned_loss_ml']:.1f}ml)",
-                        flush=True,
-                    )
+                    opv_tag = f" [OPV WARN loss={settled['obs_loss_ml']:.0f}ml!]" if settled["opv_warn"] else ""
+                    if settled["bbw_stopped"]:
+                        tag = "AUTO-APPLIED" if settled["auto_applied"] else "SUGGESTED"
+                        print(
+                            f"[{time.strftime('%H:%M:%S')}] Drip settled: {settled['settled_g']:.1f}g ({settled['overshoot_g']:+.2f}g) -> {tag} lead={settled['suggested_lead_s']:.2f}s (loss={settled['learned_loss_ml']:.1f}ml){opv_tag}",
+                            flush=True,
+                        )
+                    else:
+                        print(
+                            f"[{time.strftime('%H:%M:%S')}] Manual shot settled: {settled['settled_g']:.1f}g (loss={settled['learned_loss_ml']:.1f}ml){opv_tag}",
+                            flush=True,
+                        )
+                    if pwr_ver_set >= 158 and not sa_set and 5.0 <= settled["settled_g"] <= 199.9:
+                        seq_p = self.encode_post_shot_weight_seq(settled["settled_g"])
+                        if seq_p is not None:
+                            pw_seq = seq_p
+                            pw_idx = 0
+                            pw_next_ts = time.monotonic()
+                            pw_g = settled["settled_g"]
             else:
                 self.abort_settle_scale_lost()
 
@@ -2050,19 +2201,25 @@ def run_self_test() -> int:
 
     # Test H: YouHttpClient.send_keytea() MUST reject {"result":false} even on HTTP 200 (v1.3.5)
     c_mock = YouHttpClient("127.0.0.1")
-    c_mock.get = lambda _p: (True, b'{"result":false}')  # type: ignore
+    c_mock.get = lambda _p, timeout=None: (True, b'{"result":false}')  # type: ignore
     ok_f, txt_f = c_mock.send_keytea(245)
     assert ok_f is False and "false" in txt_f
-    c_mock.get = lambda _p: (True, b'{"result":true}')  # type: ignore
+    c_mock.get = lambda _p, timeout=None: (True, b'{"result":true}')  # type: ignore
     ok_t, _ = c_mock.send_keytea(245)
     assert ok_t is True
 
-    # Test I: Post-stop BLE disconnect during settle window publishes trace cleanly with stop_status='scale_lost'
+    # Test I: Post-stop BLE disconnect during settle window publishes trace cleanly with stop_status='scale_lost' (BBW only; manual preserves stop_status!)
     r7.shot_active = False
     r7._settle_pending = True
+    r7._settle_bbw_stopped = True
     r7._trace_cur = [{"t": 1.0, "w": 1.0, "f": 0.5, "m": 0}]
     r7.abort_settle_scale_lost()
     assert r7._settle_pending is False and r7.last_shot_trace().get("stop_status") == "scale_lost"
+    r7._settle_pending = True
+    r7._settle_bbw_stopped = False
+    r7.stop_status = "manual_end"
+    r7.abort_settle_scale_lost()
+    assert r7._settle_pending is False and r7.stop_status == "manual_end"
 
     # Test J (Round-2): Manual statusPhase==5 maps to /api/action/man/stop + C++/Python settle parity (0.70 -> 1.00s) + back-to-back trace flush
     assert stop_path_for_group(0, 5) == "/api/action/man/stop"
@@ -2111,7 +2268,56 @@ def run_self_test() -> int:
         f"R3 P1-1 FAILED: offline abort falsely verified stop: {ro.stop_verified}, {ro._settle_pending}, {ro.stop_status}"
     )
 
-    print(f"PASS acaia_bbw_bridge v1.3.6 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + loss learning {r6.learned_loss_ml:.1f}ml)")
+    # Test L (v1.3.7): Healthy 20 g basket 67.2 ml learning + OPV-weep alert outlier guard + post-shot cmd 13/14 encoding
+    cfg_v137 = "/tmp/sr_selftest_v137_cfg.json"
+    if os.path.exists(cfg_v137):
+        os.remove(cfg_v137)
+    rl = ScaleRunner("127.0.0.1", cfg_v137)
+    rl.enabled = True
+    rl.lead_s = 0.70
+    rl.auto_tune_lead = True
+    rl.you_dose_g = 20.0
+    rl.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    rl.update_weight(0.0, now=500.0)
+    rl.ingest_you_runtime(500.0, True, True, 1, 3, vol_ml=0.0, p_bar=8.6)
+    for w_st, t_st in ((10.0, 505.0), (20.0, 510.0), (30.0, 514.0), (40.0, 517.0), (49.0, 520.0)):
+        rl.update_weight(w_st, now=t_st)
+        rl.step_bbw_sample(t_st, w_st, scale_live=True)
+    rl.update_weight(49.0, now=520.1)
+    rl.ingest_you_runtime(520.1, True, True, 1, 3, vol_ml=118.0, p_bar=6.0)
+    # Manual end (not BBW stopped) -> 3 idle polls end shot & arm post-shot settle without altering lead_s!
+    rl.ingest_you_runtime(520.5, True, False, 0, 0)
+    rl.ingest_you_runtime(521.0, True, False, 0, 0)
+    assert rl.ingest_you_runtime(521.5, True, False, 0, 0) == "ended"
+    rl.update_weight(50.8, now=525.5)
+    s_l1 = rl.step_settle_sample(525.5, 50.8)
+    assert s_l1 is not None and s_l1["bbw_stopped"] is False and s_l1["opv_warn"] is False
+    assert abs(rl.learned_loss_ml - 67.2) < 0.2 and abs(rl.lead_s - 0.70) < 1e-6
+    # Verify send_post_shot_weight emits non-zero [244, 13, 6, 244, 14, 9] for 50.8 g and [244, 13, 6, 244, 14, 1] for 50.0 g (NEVER keyTea/0!)
+    sent_kt: List[int] = []
+    rl.http.send_keytea = lambda v, timeout=None: (sent_kt.append(v) or True, '{"result":true}')  # type: ignore
+    ok_pw, _ = rl.send_post_shot_weight(50.8, step_delay_s=0.0)
+    assert ok_pw and sent_kt == [244, 13, 6, 244, 14, 9], f"bad cmd 13/14 seq for 50.8g: {sent_kt}"
+    sent_kt.clear()
+    ok_pw0, _ = rl.send_post_shot_weight(50.0, step_delay_s=0.0)
+    assert ok_pw0 and sent_kt == [244, 13, 6, 244, 14, 1] and 0 not in sent_kt, f"bad cmd 13/14 seq for 50.0g: {sent_kt}"
+    # OPV weep outlier (145 ml in, 45.0 g out -> 100.0 ml >= 67.2 + 25 = 92.2 ml) -> opv_warn=True & learned_loss_ml protected!
+    rl.update_weight(0.0, now=600.0)
+    rl.ingest_you_runtime(600.0, True, True, 1, 3, vol_ml=0.0, p_bar=9.0)
+    for w_st, t_st in ((10.0, 604.0), (20.0, 608.0), (30.0, 611.0), (40.0, 614.0), (44.5, 615.0)):
+        rl.update_weight(w_st, now=t_st)
+        rl.step_bbw_sample(t_st, w_st, scale_live=True)
+    rl.update_weight(44.5, now=615.1)
+    rl.ingest_you_runtime(615.1, True, True, 1, 3, vol_ml=145.0, p_bar=9.0)
+    rl.ingest_you_runtime(615.5, True, False, 0, 0)
+    rl.ingest_you_runtime(616.0, True, False, 0, 0)
+    assert rl.ingest_you_runtime(616.5, True, False, 0, 0) == "ended"
+    rl.update_weight(45.0, now=620.5)
+    s_l2 = rl.step_settle_sample(620.5, 45.0)
+    assert s_l2 is not None and s_l2["opv_warn"] is True and rl.opv_warn is True
+    assert abs(rl.learned_loss_ml - 67.2) < 0.2, f"OPV outlier poisoned learned_loss_ml: {rl.learned_loss_ml}"
+
+    print(f"PASS acaia_bbw_bridge v1.3.7 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 

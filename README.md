@@ -96,23 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.4`
+## Download & Build YOUmod `v0.5.5`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.37` + `image.bin` `v0.5.4`) + **ScaleRunner `v1.3.6`**.*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.38` + `image.bin` `v0.5.5`) + **ScaleRunner `v1.3.7`**.*
 
-**What's new in `v0.5.4`:**
-- **Whisper-Quiet Constant-RPM Purge (Tank & Plumbed):** Fixes stock `P3.10`'s Purge PID wind-up bug (which caused inconsistent 100% pump screams depending on the previous shot) by locking a calm constant pump speed (plus silent passive mains flush on plumbed machines `>= 2.5 bar`) and softening Display `Cool Flush`.
-- **Per-Profile BBW Target Sync (Home Tiles 1–4 & Library):** Power `12.37`, Display `v0.5.4`, and ScaleRunner `v1.3.6` immediately broadcast and sync each running profile's exact BBW target weight at shot start (including automatic `36g → 0g` disarm when switching to volumetric profiles, plus Manual/Paddle isolation).
-- **Smart Brew `HeadspaceLatch` Pro Volumetric Fix:** Eliminates early stops on tall 18–22 g pucks when Pro Volumetric is ON by learning each slot's baseline headspace on Shot 1 and compensating only shot-to-shot drift, plus profile-aware Shot Coach stage-skip detection.
-- **ScaleRunner `v1.3.6` Wi-Fi Placement Diagnostics:** Live `1 s` RSSI readout with red `< -75 dBm` warning banner + optional `High Wi-Fi TX Power (+15 dBm)` setting in the Web UI.
+**What's new in `v0.5.5`:**
+- **Post-Shot Real Weight Sync & Self-Learning Water Loss:** ScaleRunner `v1.3.7` sends your settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the Sanremo YOU after a 3.5 s drip settle — Shot Summary & Shot History automatically update with the real weight, recalculate real brew ratio, and self-learn your machine's true volumetric water loss.
+- **Tank Pressure-Ramp Corner Anti-Windup (`Power 12.38`):** Eliminates `+1.0 bar` stiff-puck pressure overshoot at the top of tank pressure ramps without slowing steady pressure tracking.
+- **Profile-Style-Aware Shot Coach & High Water-Loss Alert:** Turbo (`ExDos`, `PSPH`, `Slayer at Home`) and Soup/Filter profiles evaluate cleanly as *Well balanced* instead of false *Grind finer* nudges, plus a new red *High water loss* alert (and ScaleRunner Web UI warning) if settled scale weight reveals anomalous OPV/internal water loss.
+- **Smart Brew Plain-English Detail Sheets & Opt-In `Warm Flush`:** Uniform `On / Off >` rows with 3-card plain-English explainers (`WHAT IT DOES` / `HOW IT WORKS` / `WHO IT'S FOR`) for every Smart Brew feature, plus opt-in **Warm Flush** (OFF by default) offering 1-tap `Warm Flush (put cup)` on the preheat card when the coffee boiler is hot but the group head is cool.
+- **ScaleRunner `v1.3.7` Instant-Stop Hardening:** Immediate WebSocket `:81` stop fallback on Attempt 1 whenever HTTP stop fails, plus a Retry #2 all-group sweep and tighter HTTP timeouts.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.4`, `1,614,128 B`): `022ce213b77f1e808f9bd8b328e0be33e8bca4e5d2368748e4535eb5d6a11fef`
-   - **Power `Midi.bin`** (`P3.10 v2 12.37`, `96,544 B`): `f0033142afc9a27759e7c0ee38a2d2ef252c3fb797672161870b79e7c2be326d`
+   - **Display `image.bin`** (`YOUmod v0.5.5`, `1,618,512 B`): `9f70299cf4453ec1240a17ccc78632436d50d41a1b81c76bf43b606648dc9bc4`
+   - **Power `Midi.bin`** (`P3.10 v2 12.38`, `96,784 B`): `411b96497ba5c2ec6dca876fbb9e4621f1d4497abccab702d2bb85ef9653a469`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.4",
+  "latest": "v0.5.5",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.5",
+      "date": "2026-12-06",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.7 (Display v0.5.5 + Power 12.38)",
+      "display": {
+        "label": "Display YOUmod v0.5.5 (D2.13 smooth2)",
+        "patch": "patches/v0.5.5/display_v0.5.5.ympatch",
+        "sha256": "9f70299cf4453ec1240a17ccc78632436d50d41a1b81c76bf43b606648dc9bc4",
+        "size": 1618512
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.38",
+        "patch": "patches/v0.5.5/power_12.38.ympatch",
+        "sha256": "411b96497ba5c2ec6dca876fbb9e4621f1d4497abccab702d2bb85ef9653a469",
+        "size": 96784
+      },
+      "highlights": [
+        "Post-Shot Real Weight Sync & Self-Learning Water Loss: ScaleRunner v1.3.7 sends your settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the YOU after a 3.5 s drip settle; Shot Summary & Shot History update with the real weight, recalculate brew ratio, and self-learn your machine's true volumetric water loss.",
+        "Tank Pressure-Ramp Corner Anti-Windup (Power 12.38): eliminates +1.0 bar stiff-puck pressure overshoot at the top of tank pressure ramps without slowing steady pressure tracking.",
+        "Profile-Style-Aware Shot Coach & High Water-Loss Alert: Turbo and Soup/Filter profiles now evaluate cleanly as Well balanced instead of false Grind finer nudges, plus a new red High water loss alert if settled weight reveals anomalous OPV/internal water loss.",
+        "Smart Brew Plain-English Detail Sheets & Opt-In Warm Flush: uniform On/Off rows with 3-card explainers (WHAT IT DOES / HOW IT WORKS / WHO IT'S FOR) for every Smart Brew feature, plus opt-in 1-tap Warm Flush (OFF by default) on the preheat card when the coffee boiler is hot but the group head is cool.",
+        "ScaleRunner v1.3.7 Instant-Stop Hardening: immediate WebSocket stop fallback on Attempt 1 whenever HTTP stop fails, plus a Retry #2 all-group sweep and tighter HTTP timeouts."
+      ],
+      "readme": "YOUmod v0.5.5 \u2014 BOTH BOARDS + ScaleRunner v1.3.7 (Display v0.5.5 + Power 12.38)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.5)  sha256 9f70299cf4453ec1240a17ccc78632436d50d41a1b81c76bf43b606648dc9bc4\n  Midi.bin   (Power P3.10 v2 12.38)   sha256 411b96497ba5c2ec6dca876fbb9e4621f1d4497abccab702d2bb85ef9653a469\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.5, Power P3.10 v2 (12.38).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.7 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
     {
       "version": "v0.5.4",
       "date": "2026-12-06",
