@@ -1,4 +1,4 @@
-# YOUmod User Guide ("YOUmod for Dummies")
+# Introduction to YOUmod — Complete User Guide
 
 Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YOU** espresso machine.
 

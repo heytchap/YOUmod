@@ -108,7 +108,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
-> **New to YOUmod? Read the Complete User Guide ("YOUmod for Dummies") → [USER_GUIDE.md](USER_GUIDE.md)**
+> **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
 > Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 45-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
 
 ---
