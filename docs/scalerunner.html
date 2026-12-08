@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.7 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.8 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,10 +282,10 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.7)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.8)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Post-Shot Real Weight Sync &amp; Hardened Instant-Stop (v1.3.7):</strong> Sends settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the YOU after a <code>3.5 s</code> drip settle so Shot Summary &amp; History record real weight and self-learn water loss; immediate WebSocket stop fallback on Attempt 1 + Retry #2 all-group sweep.</li>
+        <li><strong>Post-Shot Real Weight Sync &amp; Clean Idle Heartbeat (v1.3.8):</strong> Sends settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the YOU after a <code>3.5 s</code> drip settle so Shot Summary &amp; History record real weight and self-learn water loss; idle heartbeat sends <code>0.0 g</code> so untared cup weight never leaks into Manual/Paddle shots; immediate WebSocket stop fallback on Attempt 1 + Retry #2 all-group sweep.</li>
         <li><strong>Live Wi-Fi Placement Diagnostics &amp; Self-Tuning Drip Lead:</strong> Live <code>1 s</code> Wi-Fi RSSI readout with red <code>&lt; -75 dBm</code> warning banner, optional <strong>High Wi-Fi TX Power (<code>+15 dBm</code>)</strong> toggle, High Water-Loss warning, Auto-Tare on Brew Start, Self-Tuning Drip Lead, and 10 Hz shot trace at <code>GET /last_shot_trace</code>.</li>
       </ul>
     </div>
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.7 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.8 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -375,7 +375,7 @@
     <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
     <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
-      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.5)</a>
+      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.8)</a>
     </div>
     <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 

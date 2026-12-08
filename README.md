@@ -96,24 +96,22 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.5`
+## Download & Build YOUmod `v0.5.6`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.38` + `image.bin` `v0.5.5`) + **ScaleRunner `v1.3.7`**.*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.39` + `image.bin` `v0.5.6`) + **ScaleRunner `v1.3.8`**.*
 
-**What's new in `v0.5.5`:**
-- **Post-Shot Real Weight Sync & Self-Learning Water Loss:** ScaleRunner `v1.3.7` sends your settled post-shot cup weight (from both BBW and manual/volumetric shots) directly to the Sanremo YOU after a 3.5 s drip settle — Shot Summary & Shot History automatically update with the real weight, recalculate real brew ratio, and self-learn your machine's true volumetric water loss.
-- **Tank Pressure-Ramp Corner Anti-Windup (`Power 12.38`):** Eliminates `+1.0 bar` stiff-puck pressure overshoot at the top of tank pressure ramps without slowing steady pressure tracking.
-- **Profile-Style-Aware Shot Coach & High Water-Loss Alert:** Turbo (`ExDos`, `PSPH`, `Slayer at Home`) and Soup/Filter profiles evaluate cleanly as *Well balanced* instead of false *Grind finer* nudges, plus a new red *High water loss* alert (and ScaleRunner Web UI warning) if settled scale weight reveals anomalous OPV/internal water loss.
-- **Smart Brew Plain-English Detail Sheets & Opt-In `Warm Flush`:** Uniform `On / Off >` rows with 3-card plain-English explainers (`WHAT IT DOES` / `HOW IT WORKS` / `WHO IT'S FOR`) for every Smart Brew feature, plus opt-in **Warm Flush** (OFF by default) offering 1-tap `Warm Flush (put cup)` on the preheat card when the coffee boiler is hot but the group head is cool.
-- **ScaleRunner `v1.3.7` Instant-Stop Hardening:** Immediate WebSocket `:81` stop fallback on Attempt 1 whenever HTTP stop fails, plus a Retry #2 all-group sweep and tighter HTTP timeouts.
+**What's new in `v0.5.6`:**
+- **Full-Envelope Flow-Loop Stability (`Power 12.39`):** Eliminates Stage-0 `4.0 ml/s` sawtooth oscillation on steep rotary-vane pumps, introduces an even-pulse flow estimator immune to flowmeter tooth asymmetry, eliminates `Damian LRv3` `9b → 3b` flow-limit stalls, cuts Slayer-style flow-limiter chatter, hardens plumbed silent flow cut & calibration guards, suppresses stale cup weights on Manual/Paddle shots, and protects Tank Purge under `Auto (Sensor)` line pressure.
+- **Display `v0.5.6` Polish:** Adds an amber Power-board version-mismatch warning in `System info` (*"Power board outdated / Flash Midi.bin (12.39) via USB"*), fixes inverted Water Mix percentage display, adds `1 ml` `-`/`+` buttons to `Shot parameters` `STOP VOLUME`, and refines Shot Coach `Grind finer` subtitle accuracy.
+- **ScaleRunner `v1.3.8` (ESP32-S3 & Python):** Sends a clean `0.0 g` idle heartbeat so the YOU's green Scale icon stays lit without ever leaking gross untared cup weight into Manual or Paddle shots.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.5`, `1,618,512 B`): `9f70299cf4453ec1240a17ccc78632436d50d41a1b81c76bf43b606648dc9bc4`
-   - **Power `Midi.bin`** (`P3.10 v2 12.38`, `96,784 B`): `411b96497ba5c2ec6dca876fbb9e4621f1d4497abccab702d2bb85ef9653a469`
+   - **Display `image.bin`** (`YOUmod v0.5.6`, `1,619,072 B`): `b8904d9c0e977a96032589d84d2d5a489c165a39ac6b9172ffe7d1e3f8bbbb86`
+   - **Power `Midi.bin`** (`P3.10 v2 12.39`, `96,944 B`): `196c7e464b70b2f2f6b02357d3254a60403de53bfd4400662e3a2378eea4de37`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

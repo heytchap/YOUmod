@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.5",
+  "latest": "v0.5.6",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.6",
+      "date": "2026-12-07",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.8 (Display v0.5.6 + Power 12.39)",
+      "display": {
+        "label": "Display YOUmod v0.5.6 (D2.13 smooth2)",
+        "patch": "patches/v0.5.6/display_v0.5.6.ympatch",
+        "sha256": "b8904d9c0e977a96032589d84d2d5a489c165a39ac6b9172ffe7d1e3f8bbbb86",
+        "size": 1619072
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.39",
+        "patch": "patches/v0.5.6/power_12.39.ympatch",
+        "sha256": "196c7e464b70b2f2f6b02357d3254a60403de53bfd4400662e3a2378eea4de37",
+        "size": 96944
+      },
+      "highlights": [
+        "Power 12.39 \u2014 Full-Envelope Flow-Loop Stability Upgrade: eliminates pre-infusion sawtooth oscillation on steep rotary-vane pumps, adds an even-pulse flow estimator immune to flowmeter impeller tooth asymmetry, eliminates Damian LRv3 flow-limit stalls, cuts Slayer-style flow-limiter chatter, and hardens plumbed silent flow cut & calibration guards.",
+        "Manual/Paddle & Tank Purge Hygiene: suppresses stale untared cup weights on Manual/Paddle shots and protects Tank Purge when Line Pressure is set to Auto (Sensor).",
+        "Display v0.5.6 Polish: adds an amber Power-board version-mismatch warning in System info if Display and Power versions diverge, fixes inverted Water Mix percentage display, adds 1 ml -/+ buttons to Shot parameters STOP VOLUME, and improves Shot Coach Grind finer subtitle accuracy.",
+        "ScaleRunner v1.3.8 (ESP32-S3 & Python): sends a clean 0.0 g idle heartbeat so the YOU green Scale icon stays lit without ever leaking gross untared cup weight into Manual or Paddle shots."
+      ],
+      "readme": "YOUmod v0.5.6 \u2014 BOTH BOARDS + ScaleRunner v1.3.8 (Display v0.5.6 + Power 12.39)\n================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.6)  sha256 b8904d9c0e977a96032589d84d2d5a489c165a39ac6b9172ffe7d1e3f8bbbb86\n  Midi.bin   (Power P3.10 v2 12.39)   sha256 196c7e464b70b2f2f6b02357d3254a60403de53bfd4400662e3a2378eea4de37\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.6, Power P3.10 v2 (12.39).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.8 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
     {
       "version": "v0.5.5",
       "date": "2026-12-06",

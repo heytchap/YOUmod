@@ -1576,7 +1576,9 @@ class ScaleRunner:
                                                  (need_arm_now and (now - last_hb_fail) >= 2.0) or
                                                  (now - last_hb) >= 8.0):
                         last_hb = now
-                        pv, fv = encode_keytea_paged(sc_w)
+                        # v1.3.8: send 0.0 g (page 201 once + fine 1) on idle heartbeat so the YOU lights its green
+                        # Scale icon without leaking gross untared cup weight into V2_WT on Manual/Paddle shots.
+                        pv, fv = 201, 1
                         if pv != last_sent_pg:
                             okp, _ = self.http.send_keytea(pv)
                             if okp:
@@ -2317,7 +2319,7 @@ def run_self_test() -> int:
     assert s_l2 is not None and s_l2["opv_warn"] is True and rl.opv_warn is True
     assert abs(rl.learned_loss_ml - 67.2) < 0.2, f"OPV outlier poisoned learned_loss_ml: {rl.learned_loss_ml}"
 
-    print(f"PASS acaia_bbw_bridge v1.3.7 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.8 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 
