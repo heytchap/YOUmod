@@ -490,11 +490,19 @@ class YouHttpClient:
             hdr = bytes([0x81, 0x80 | len(payload)]) + mask
             masked = bytes(b ^ mask[i & 3] for i, b in enumerate(payload))
             sock.sendall(hdr + masked)
-            # Half-close & briefly drain any server telemetry frame so close() doesn't emit TCP RST
+            # Hold open briefly (~140 ms) without premature SHUT_WR so Sanremo's ESP32 finishes
+            # parsing key:220 and forwarding Modbus 21 -> Power v2_rkey_cb() before close().
+            deadline = time.monotonic() + 0.14
             try:
-                sock.shutdown(socket.SHUT_WR)
-                sock.settimeout(0.04)
-                sock.recv(512)
+                while time.monotonic() < deadline:
+                    rem = max(0.01, deadline - time.monotonic())
+                    sock.settimeout(min(0.05, rem))
+                    try:
+                        chunk = sock.recv(512)
+                        if not chunk:
+                            break
+                    except socket.timeout:
+                        continue
             except Exception:
                 pass
             return True, f"ws101/id={gid}"
@@ -530,6 +538,7 @@ class ScaleRunner:
         self.paired_mac = ""
         self.paired_name = ""
         self.learned_loss_ml = 0.0
+        self.hub_flow_gain = 1.0
         self._load_cfg()
 
         # Live scale & YOU state
@@ -576,6 +585,7 @@ class ScaleRunner:
         # Internal shot tracking + Virtual-Scale predictive continuity + 10 Hz trace + 3.5 s post-stop drip settle
         self._shot_id = 0
         self._shot_t0 = 0.0
+        self._shot_end_ts = 0.0
         self._shot_w0 = 0.0
         self._shot_has_w0 = False
         self._shot_had_scale = False
@@ -637,6 +647,8 @@ class ScaleRunner:
             self.paired_name = str(c.get("paired_name", "") or "").strip()
             ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
             self.learned_loss_ml = ll if 15.0 <= ll <= 120.0 else 0.0
+            fg = float(c.get("hub_flow_gain", 1.0) or 1.0)
+            self.hub_flow_gain = fg if 0.70 <= fg <= 1.30 else 1.0
         except Exception:
             pass
 
@@ -656,6 +668,7 @@ class ScaleRunner:
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
                         "learned_loss_ml": round(self.learned_loss_ml, 1),
+                        "hub_flow_gain": round(self.hub_flow_gain, 4),
                     },
                     f,
                     indent=2,
@@ -781,6 +794,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
+                "version": "1.3.10",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -800,6 +814,7 @@ class ScaleRunner:
                 "you_loss_ml": round(self.you_loss_ml, 1),
                 "you_c_ml_per_bar": round(self.you_c_ml_per_bar, 2),
                 "learned_loss_ml": round(self.learned_loss_ml, 1),
+                "hub_flow_gain": round(self.hub_flow_gain, 4),
                 "opv_warn": self.opv_warn,
                 "last_loss_ml": round(self.last_loss_ml, 1),
                 "you_pwr_ver": self.you_pwr_ver,
@@ -829,6 +844,61 @@ class ScaleRunner:
                 "stops": self.stops,
                 "last_stop": self.last_stop,
             }
+
+    def apply_hub_calibration(self, flow_gain: Optional[float] = None, headspace_ml: Optional[float] = None) -> dict:
+        """Idle-only bounded calibration sync from YOUmod Hub (never alters live BBW scale tracking)."""
+        with self.lock:
+            if self.shot_active:
+                raise PermissionError("Refusing calibration update while shot is active")
+            if flow_gain is not None:
+                fg = float(flow_gain)
+                if not (0.70 <= fg <= 1.30):
+                    raise ValueError(f"flow_gain {fg} out of safe bounds [0.70, 1.30]")
+                self.hub_flow_gain = round(fg, 4)
+            if headspace_ml is not None:
+                hs = float(headspace_ml)
+                if not (5.0 <= hs <= 65.0):
+                    raise ValueError(f"headspace_ml {hs} out of safe bounds [5.0, 65.0]")
+                dose = self.you_dose_g if self.you_dose_g >= 7.0 else 18.0
+                self.learned_loss_ml = round(max(15.0, min(120.0, 2.0 * dose + hs)), 1)
+            self._save_cfg()
+            return {"hub_flow_gain": self.hub_flow_gain, "learned_loss_ml": self.learned_loss_ml}
+
+    def diagnostics_snapshot(self) -> dict:
+        """Secret-scrubbed Discord/community diagnostics snapshot (zero passwords/tokens)."""
+        snap = self.snapshot()
+        tr = self.last_shot_trace()
+        samps = tr.get("samples") or []
+        return {
+            "schema": "youmod_scalerunner_diag_v1",
+            "version": "1.3.10",
+            "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
+            "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
+            "bbw": {
+                "enabled": snap["enabled"],
+                "lead_s": snap["lead_s"],
+                "auto_tune_lead": snap["auto_tune_lead"],
+                "active_target_g": snap["active_target_g"],
+                "weight_mode": snap["weight_mode"],
+            },
+            "calibration": {
+                "learned_loss_ml": snap["learned_loss_ml"],
+                "hub_flow_gain": snap["hub_flow_gain"],
+                "you_dose_g": snap["you_dose_g"],
+                "you_c_ml_per_bar": snap["you_c_ml_per_bar"],
+                "opv_warn": snap["opv_warn"],
+            },
+            "last_shot": {
+                "shot_id": tr.get("shot_id", 0),
+                "target_g": tr.get("target_g", 0.0),
+                "settled_g": tr.get("settled_g", 0.0),
+                "overshoot_g": tr.get("overshoot_g", 0.0),
+                "stop_path": tr.get("stop_path", ""),
+                "stop_status": tr.get("stop_status", ""),
+                "sample_count": len(samps),
+                "has_vp": bool(samps and "v" in samps[-1] and "p" in samps[-1]),
+            },
+        }
 
     def _poll_you_state(self, want_hydraulics: bool = False) -> Tuple[bool, bool, int, int, Optional[float], Optional[float], Optional[float], Optional[float], Optional[float], Optional[float]]:
         """Read YOU state from local SIAM first (zero extra load on YOU), fallback to direct YOU HTTP.
@@ -931,7 +1001,8 @@ class ScaleRunner:
                 self.group_status = gs
                 self.status_phase = ph
             if you_tg is not None:
-                self.you_target_g = you_tg
+                if you_tg >= 5.0 or not self.shot_active:
+                    self.you_target_g = you_tg
             if you_dose is not None:
                 self.you_dose_g = you_dose
             if you_loss is not None:
@@ -943,6 +1014,10 @@ class ScaleRunner:
                 self._idle_last_vol_ml = vol_ml
 
             if online and brewing and not self.shot_active:
+                # v1.3.10: ignore brief (<2.5 s) post-shot statusPhase>=2 tail bounce (e.g., ESP32 ph=3 1s after stop)
+                # so drip-settle & post-shot real weight sync are never aborted by a phantom second shot!
+                if self._shot_end_ts > 0.0 and (now - self._shot_end_ts) < 2.5 and gs == 0 and ph >= 2:
+                    return None
                 # Flush any pending settling trace before wiping _trace_cur for a back-to-back shot
                 if self._settle_pending and self._trace_cur:
                     eff_prev = self.override_g if self.override_g >= 5.0 else self.you_target_g
@@ -1080,6 +1155,7 @@ class ScaleRunner:
 
     def _finish_shot_locked(self, now: float, offline_abort: bool = False):
         self.shot_active = False
+        self._shot_end_ts = now
         self.flow_gps = 0.0
         self._shot_end_v_ml = self.v_in_ml if self._rt_v_valid else 0.0
         if offline_abort:
@@ -1228,6 +1304,8 @@ class ScaleRunner:
                     "t": round(max(0.0, dt_shot), 2),
                     "w": round(w_rel, 2),
                     "f": round(flow, 2),
+                    "v": round(self.v_in_ml, 2) if self._rt_v_valid else 0.0,
+                    "p": round(self.p_bar, 2) if self._rt_has_p else 0.0,
                     "m": 1 if self.model_active else 0,
                 })
             target = self.override_g if self.override_g >= 5.0 else self.you_target_g
@@ -1272,6 +1350,8 @@ class ScaleRunner:
                     "t": round(max(0.0, now - self._shot_t0), 2),
                     "w": round(w_rel, 2),
                     "f": 0.0,
+                    "v": round(self._shot_end_v_ml, 2),
+                    "p": 0.0,
                     "m": 0,
                 })
             # Cup lifted early — abort lead tuning without corrupting lead_s, still publish trace (parity with C++ bbw_model.h)
@@ -1652,28 +1732,30 @@ class ScaleRunner:
                 ws_gid = cur_gs if 1 <= cur_gs <= 4 else (4 if cur_sp_code == 5 else 1)
                 if fire is not None:
                     sp, w_rel, w_pred, target = fire
-                    # Triple-path instant stop (v1.3.7): fire exact group's /api/action/*/stop FIRST (0.65 s timeout parity with C++),
-                    # plus p1/stop fallback on 12.36+, AND keyTea/245 (Modbus 2003); if HTTP action returned false/err, immediately escalate to WS :81!
+                    # Primary instant stop (v1.3.10, hardware-proven on Sanremo YOU 2026-12-08):
+                    # Fire WS :81 {"key":220,"id":gid,"value":0} FIRST on Attempt #1 (~150-300 ms to solenoid close).
+                    # Sanremo's ESP32 returns {"result":true} on /api/action/p1/stop & /api/doses/keyTea/245 WITHOUT
+                    # stopping Display-started shots (gs=0); only fall back to HTTP on Attempt #1 if WS :81 failed!
                     act_sp = sp
-                    ok_act_raw, b_act_raw = self.http.get(act_sp, timeout=0.65)
-                    b_act = b_act_raw.decode("utf-8", errors="replace").strip()[:80]
-                    ok_act = ok_act_raw and ('"result":false' not in b_act.replace(" ", "").lower())
-                    if not ok_act and pwr_ver >= 156 and act_sp != "/api/action/p1/stop":
-                        ok2, b2_raw = self.http.get("/api/action/p1/stop", timeout=0.65)
-                        b2 = b2_raw.decode("utf-8", errors="replace").strip()[:80]
-                        if ok2 and ('"result":false' not in b2.replace(" ", "").lower()):
-                            ok_act = True
-                            b_act = b2
-                    ok_u, b_u = self.http.send_keytea(245, timeout=0.65) if can_kt245 else (False, "skip")
-                    ok_ws, b_ws = (False, "skip")
-                    if not ok_act:
-                        ok_ws, b_ws = self.http.send_ws_stop(ws_gid, timeout=0.70)
+                    ok_ws, b_ws = self.http.send_ws_stop(ws_gid, timeout=0.70)
+                    ok_act, b_act = (False, "skip")
+                    ok_u, b_u = (False, "skip")
+                    if not ok_ws:
+                        ok_act_raw, b_act_raw = self.http.get(act_sp, timeout=0.65)
+                        b_act = b_act_raw.decode("utf-8", errors="replace").strip()[:80]
+                        ok_act = ok_act_raw and ('"result":false' not in b_act.replace(" ", "").lower())
+                        if not ok_act and pwr_ver >= 156 and act_sp != "/api/action/p1/stop":
+                            ok2, b2_raw = self.http.get("/api/action/p1/stop", timeout=0.65)
+                            b2 = b2_raw.decode("utf-8", errors="replace").strip()[:80]
+                            if ok2 and ('"result":false' not in b2.replace(" ", "").lower()):
+                                ok_act = True
+                                b_act = b2
+                        ok_u, b_u = self.http.send_keytea(245, timeout=0.65) if can_kt245 else (False, "skip")
                     used_path = (
-                        "act+kt245" if (ok_act and ok_u)
-                        else ("ws+kt245" if (ok_ws and ok_u)
+                        "ws:81/key220" if ok_ws
+                        else ("act+kt245" if (ok_act and ok_u)
                         else (act_sp if ok_act
-                        else ("ws:81/key220" if ok_ws
-                        else ("keyTea/245" if ok_u else act_sp))))
+                        else ("keyTea/245" if ok_u else "ws:81/key220")))
                     )
                     t_after = time.monotonic()
                     with self.lock:
@@ -1689,7 +1771,7 @@ class ScaleRunner:
                         self.stop_status = "verifying"
                         mode_lbl = self.weight_mode
                     print(
-                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {used_path} (act={ok_act} {b_act!r}, kt245={ok_u} {b_u!r}, ws={ok_ws} {b_ws!r}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
+                        f"[{time.strftime('%H:%M:%S')}] AUTO-STOP FIRED [{mode_lbl}] -> {used_path} (ws={ok_ws} {b_ws!r}, act={ok_act} {b_act!r}, kt245={ok_u} {b_u!r}): {w_rel:.1f}g (pred {w_pred:.1f}/{target:.1f}g)",
                         flush=True,
                     )
                 now = time.monotonic()
@@ -1712,20 +1794,20 @@ class ScaleRunner:
                             self.last_stop = f"STOP FAILED ({self.stop_status}, {attempts} tries)"
                         print(f"[{time.strftime('%H:%M:%S')}] {self.last_stop} — auto-tune inhibited", flush=True)
                     elif since_try >= 0.55 and attempts < 5:
-                        if not ws_sent:
-                            # Send WS stop FIRST (never delay emergency stop for diagnostic GETs!), then capture forensic readback
-                            ok_r, b_r = self.http.send_ws_stop(ws_gid, timeout=0.70)
-                            r_path = "ws:81/key220"
+                        if attempts == 1:
+                            # Retry #2: re-fire WS :81 key:220 + exact HTTP action + keyTea/245
+                            ok_w, bw = self.http.send_ws_stop(ws_gid, timeout=0.70)
+                            act_sp = stop_path_for_group(cur_gs, cur_sp_code)
+                            ok_a, ba = self.http.get(act_sp, timeout=0.65)
+                            ok_a_valid = ok_a and ('"result":false' not in ba.decode("utf-8", errors="replace").replace(" ", "").lower())
+                            ok_k2, bk2 = self.http.send_keytea(245, timeout=0.65) if can_kt245 else (False, "skip")
+                            ok_r = ok_w or ok_a_valid or ok_k2
+                            b_r = f"ws={ok_w}:{bw},act={ok_a_valid},kt245={ok_k2}:{bk2}"
+                            r_path = "ws+act+kt245"
                             with self.lock:
-                                self._stop_ws_sent = True
-                            ok_dr, b_dr = self.http.get("/api/doses", timeout=0.50)
-                            ok_rr, b_rr = self.http.get("/api/runtime", timeout=0.50)
-                            print(
-                                f"[{time.strftime('%H:%M:%S')}] Stop diag after retry #2 ws: doses={b_dr.decode('utf-8', errors='replace').strip()[:90]!r} rt={b_rr.decode('utf-8', errors='replace').strip()[:120]!r}",
-                                flush=True,
-                            )
+                                self._stop_ws_sent = self._stop_ws_sent or ok_w
                         elif cur_gs == 0 and not sweep_sent:
-                            # /api/runtime omitted groupStatus: sweep all action stop endpoints until one returns true (0.55 s timeout parity with C++)
+                            # Retry #3 when groupStatus omitted: sweep action stops + alternate WS id
                             tried_sp = stop_path_for_group(cur_gs, cur_sp_code)
                             ok_r, r_path = False, "act_sweep"
                             logs = []
@@ -1739,17 +1821,13 @@ class ScaleRunner:
                                 if ok_cv:
                                     ok_r, r_path = True, cand
                                     break
+                            alt_gid = 4 if ws_gid == 1 else 1
+                            ok_w2, bw2 = self.http.send_ws_stop(alt_gid, timeout=0.65)
+                            logs.append(f"ws_id{alt_gid}={ok_w2}:{bw2}")
+                            ok_r = ok_r or ok_w2
                             b_r = ",".join(logs)
                             with self.lock:
                                 self._stop_sweep_sent = True
-                        elif can_kt245 and attempts == 2:
-                            act_sp = stop_path_for_group(cur_gs, cur_sp_code)
-                            ok_a, ba = self.http.get(act_sp, timeout=0.65)
-                            ok_a_valid = ok_a and ('"result":false' not in ba.decode("utf-8", errors="replace").replace(" ", "").lower())
-                            ok_k2, bk2 = self.http.send_keytea(245, timeout=0.65)
-                            ok_r = ok_a_valid or ok_k2
-                            b_r = f"act={ok_a_valid},kt245={ok_k2}:{bk2}"
-                            r_path = "act+kt245"
                         elif not knock_sent:
                             # Universal Power 12.13+ fallback: keyTea 244 -> 3 -> 1 (0x4203)
                             ok_r, b_r = self.http.send_keytea(244, timeout=0.80)
@@ -1842,6 +1920,8 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                 self._send_json(200, runner.snapshot())
             elif p == "/last_shot_trace":
                 self._send_json(200, runner.last_shot_trace())
+            elif p == "/api/diagnostics":
+                self._send_json(200, runner.diagnostics_snapshot())
             else:
                 self._send_json(404, {"error": "not found"})
 
@@ -1885,6 +1965,18 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
             elif p == "/unpair":
                 st = runner.unpair_scale()
                 self._send_json(200, {"ok": True, "status": st})
+            elif p == "/api/calibration":
+                try:
+                    req = json.loads(body.decode("utf-8") or "{}")
+                    res = runner.apply_hub_calibration(
+                        flow_gain=req.get("flow_gain"),
+                        headspace_ml=req.get("headspace_ml"),
+                    )
+                    self._send_json(200, {"ok": True, **res})
+                except PermissionError as exc:
+                    self._send_json(409, {"ok": False, "error": str(exc)})
+                except Exception as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
             else:
                 self._send_json(404, {"error": "not found"})
 
@@ -2319,7 +2411,36 @@ def run_self_test() -> int:
     assert s_l2 is not None and s_l2["opv_warn"] is True and rl.opv_warn is True
     assert abs(rl.learned_loss_ml - 67.2) < 0.2, f"OPV outlier poisoned learned_loss_ml: {rl.learned_loss_ml}"
 
-    print(f"PASS acaia_bbw_bridge v1.3.8 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    # Test L (v1.3.9): Bounded Hub calibration sync + active-shot 409 lock + diagnostics JSON
+    exp_ll = 2.0 * (rl.you_dose_g if rl.you_dose_g >= 7.0 else 18.0) + 22.0
+    cal_r = rl.apply_hub_calibration(flow_gain=0.96, headspace_ml=22.0)
+    assert abs(cal_r["hub_flow_gain"] - 0.96) < 1e-4 and abs(cal_r["learned_loss_ml"] - exp_ll) < 0.2
+    try:
+        rl.apply_hub_calibration(flow_gain=1.50)
+        raise AssertionError("expected ValueError for out-of-bounds flow_gain")
+    except ValueError:
+        pass
+    rl.shot_active = True
+    try:
+        rl.apply_hub_calibration(flow_gain=1.0)
+        raise AssertionError("expected PermissionError during active shot")
+    except PermissionError:
+        pass
+    rl.shot_active = False
+    diag = rl.diagnostics_snapshot()
+    assert diag["version"] == "1.3.10" and diag["calibration"]["hub_flow_gain"] == 0.96
+
+    # Test M (v1.3.10, Rule-10 hardware reproducer): 2.5 s post-shot ph=3 tail bounce MUST NOT restart phantom shot
+    # (15:16:31 log), while genuine ph=1 back-to-back shot STILL starts immediately!
+    rl.update_weight(0.0, now=700.0)
+    assert rl.ingest_you_runtime(700.0, True, True, 0, 1, vol_ml=0.0, you_tg=50.0) == "started"
+    assert rl.ingest_you_runtime(710.0, True, False, 0, 0) is None
+    assert rl.ingest_you_runtime(710.3, True, False, 0, 0) is None
+    assert rl.ingest_you_runtime(710.6, True, False, 0, 0) == "ended"
+    assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
+    assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
+
+    print(f"PASS acaia_bbw_bridge v1.3.10 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 

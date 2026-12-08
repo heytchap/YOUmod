@@ -1,0 +1,110 @@
+{
+  "schema": "youmod.profile.v1",
+  "id": "antigravity/filter-pour-over",
+  "preset_index": 45,
+  "name": "Filter Pour-Over",
+  "category": "Antigravity",
+  "source": "builtin",
+  "author": "YOUmod original preset",
+  "temp_c": 94.0,
+  "pmax_bar": 2.0,
+  "max_vol_ml": 210,
+  "max_time_s": 150.0,
+  "stages": [
+    {
+      "mode": "flow",
+      "target": 1.8,
+      "ramp_s": 0.0,
+      "limit": 0.8,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 12.0
+        }
+      ]
+    },
+    {
+      "mode": "duty",
+      "target": 0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 1.6,
+      "ramp_s": 0.0,
+      "limit": 0.8,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "mode": "duty",
+      "target": 0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 1.5,
+      "ramp_s": 0.0,
+      "limit": 0.8,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 18.0
+        }
+      ]
+    },
+    {
+      "mode": "duty",
+      "target": 0,
+      "ramp_s": 0.0,
+      "limit": 0.0,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 8.0
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "target": 1.4,
+      "ramp_s": 0.0,
+      "limit": 0.8,
+      "shape": "step",
+      "exits": [
+        {
+          "kind": "time",
+          "value": 70.0
+        },
+        {
+          "kind": "total_volume",
+          "value": 210.0
+        }
+      ]
+    }
+  ]
+}

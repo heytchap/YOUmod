@@ -8,7 +8,7 @@
   "author": "Classic lever & Slayer-style community adaptation",
   "temp_c": 93.0,
   "pmax_bar": 10.0,
-  "max_vol_ml": 125,
+  "max_vol_ml": 108,
   "max_time_s": 100.0,
   "stages": [
     {

@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.6",
+  "latest": "v0.5.8",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.8",
+      "date": "2026-12-08",
+      "scope": "BOTH BOARDS + ScaleRunner v1.3.10 (Display v0.5.8 + Power 12.41)",
+      "display": {
+        "label": "Display YOUmod v0.5.8 (D2.13 smooth2)",
+        "patch": "patches/v0.5.8/display_v0.5.8.ympatch",
+        "sha256": "6087aa1fcb88c1b2aaf88bb5711c7ec4de33928d8ca1b87e81e48a6059074826",
+        "size": 1628544
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.41",
+        "patch": "patches/v0.5.8/power_12.41.ympatch",
+        "sha256": "2d671192c76078c728b2d9d9c179b18370cd9915b015c109ae25df4a08519942",
+        "size": 97056
+      },
+      "highlights": [
+        "Burr- & Roast-Aware Shot Coach + 1-Tap Taste Coaching (Pro Mode): choose from 6 Grinder Burr classes (Auto, Conical, Flat Classic, Flat Hybrid, Flat MP / Clarity, Flat Unimodal) and 7 Roast Levels (Auto, Super Light through Dark) to tailor healthy flow/resistance bounds, smooth erosion tolerance, and target ratios — plus persistent 1-tap Taste tags (Sour/Thin/Bitter/Dry/Great) saved to Shot History.",
+        "Opt-In Puck Airbag v2 (Power 12.41, OFF by default): zero-pressure 2 s puck reset on severe mid-shot channeling with gentle <=6 bar re-ramp & distinct Airbag v2 Shot Coach verdict (bit-for-bit identical extraction to Power 12.39 when OFF).",
+        "Bidirectional Closed-Loop Thermal Equalizer, STOP VOLUME Sync & 46/46 Honest Presets: +-0.2 C Warm/Cool Flush equalization, automatic STOP VOLUME <-> final-stage tvol sync, and new Preset #46 Filter Pour-Over (zero-pressure pulse percolation).",
+        "ScaleRunner v1.3.10 (ESP32-S3 & Python): hardware-proven Primary WebSocket (:81) Instant-Stop cuts BBW stop latency from ~1.5 s down to ~200 ms on Display-started shots, adds a 2.5 s post-shot phase-bounce guard, passive V/P trace enrichment, and 1-click secret-scrubbed diagnostics."
+      ],
+      "readme": "YOUmod v0.5.8 \u2014 BOTH BOARDS + ScaleRunner v1.3.10 (Display v0.5.8 + Power 12.41)\n=================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.8)  sha256 6087aa1fcb88c1b2aaf88bb5711c7ec4de33928d8ca1b87e81e48a6059074826\n  Midi.bin   (Power P3.10 v2 12.41)   sha256 2d671192c76078c728b2d9d9c179b18370cd9915b015c109ae25df4a08519942\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.8, Power P3.10 v2 (12.41).\n  5. If you use ScaleRunner (XIAO ESP32-S3 or Python host), update to ScaleRunner v1.3.10 at https://heytchap.github.io/YOUmod/scalerunner.html\n"
+    },
     {
       "version": "v0.5.6",
       "date": "2026-12-07",

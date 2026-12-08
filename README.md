@@ -32,8 +32,8 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - **Limiters & Per-Stage Temperature:** Set pressure caps on flow stages, flow caps on pressure stages, and live **Stage 2+ temperature targets** (auto-restored when the shot finishes).
 - **Rotary-Pump Control Upgrades:** Automatic Fast Fill, slip-compensated low-flow tracking, stiff-puck oscillation damping, smooth post-bloom & linear-ramp slew, zero-flow **Manual & Paddle Bloom**, and live `ml/s` flow even on Paddle, Manual, and Classic shots.
 
-### 2. 45-Preset Library & On-Device Physics Preview
-- **45 curated profiles** built right onto the machine across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo*) plus **28 personal slots** and a full on-screen 12-stage editor.
+### 2. 46-Preset Library & On-Device Physics Preview
+- **46 curated profiles** built right onto the machine across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo*) plus **28 personal slots** and a full on-screen 12-stage editor.
 - On-device physics simulator lets you preview and scrub the expected pressure + flow curve of any profile before you pull a shot.
 
 ### 3. Live Shot UI, Shot History & On-Device Shot Coach
@@ -61,7 +61,7 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - Every factory protection (`AL1–AL20` alarms, thermal cutoffs, pressure limits, watchdogs) remains 100% intact.
 - Built-in **Display Boot Guard** automatically falls back to stock **SAFE** mode after 3 failed boots, and you can flash back to official Sanremo `D2.13 / P3.10` via USB at any time.
 
-See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, or browse all **45 built-in presets + community profiles** in the **[Interactive Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** ([`profiles/`](profiles/)).
+See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, or browse all **46 built-in presets + community profiles** in the **[Interactive Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** ([`profiles/`](profiles/)).
 
 ---
 
@@ -96,27 +96,28 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.6`
+## Download & Build YOUmod `v0.5.8`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.39` + `image.bin` `v0.5.6`) + **ScaleRunner `v1.3.8`**.*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.41` + `image.bin` `v0.5.8`) + **ScaleRunner `v1.3.10`**.*
 
-**What's new in `v0.5.6`:**
-- **Full-Envelope Flow-Loop Stability (`Power 12.39`):** Eliminates Stage-0 `4.0 ml/s` sawtooth oscillation on steep rotary-vane pumps, introduces an even-pulse flow estimator immune to flowmeter tooth asymmetry, eliminates `Damian LRv3` `9b → 3b` flow-limit stalls, cuts Slayer-style flow-limiter chatter, hardens plumbed silent flow cut & calibration guards, suppresses stale cup weights on Manual/Paddle shots, and protects Tank Purge under `Auto (Sensor)` line pressure.
-- **Display `v0.5.6` Polish:** Adds an amber Power-board version-mismatch warning in `System info` (*"Power board outdated / Flash Midi.bin (12.39) via USB"*), fixes inverted Water Mix percentage display, adds `1 ml` `-`/`+` buttons to `Shot parameters` `STOP VOLUME`, and refines Shot Coach `Grind finer` subtitle accuracy.
-- **ScaleRunner `v1.3.8` (ESP32-S3 & Python):** Sends a clean `0.0 g` idle heartbeat so the YOU's green Scale icon stays lit without ever leaking gross untared cup weight into Manual or Paddle shots.
+**What's new in `v0.5.8`:**
+- **Burr- & Roast-Aware Shot Coach + Persistent 1-Tap Taste Tags (`Display v0.5.8`):** Select your **Grinder burrs** (6 classes: Auto, Conical, Flat Classic, Flat Hybrid, Flat MP / Clarity, Flat Unimodal) and **Roast level** (7 levels: Auto, Super Light through Dark) in Pro Mode so Shot Coach & Taste Coach adapt flow/resistance limits, erosion tolerance, and target ratios to your setup. Tapping `Sour / Thin / Bitter / Dry / Great` persists across reboots and badges Shot History rows.
+- **Opt-In Puck Airbag v2 (`Power 12.41`, OFF by default):** Zero-pressure 2 s puck reset on severe mid-shot channeling with gentle `<= 6 bar` re-ramp and a dedicated `"Airbag v2 reset"` Coach verdict (bit-for-bit identical extraction to `Power 12.39` when OFF).
+- **Thermal Equalizer, `STOP VOLUME` Sync & 46/46 Honest Presets:** Bidirectional `±0.2 °C` Warm/Cool Flush equalization, automatic `STOP VOLUME ↔ final-stage tvol` sync, and new Preset `#46 Filter Pour-Over` (zero-pressure pulse percolation).
+- **ScaleRunner `v1.3.10` (ESP32-S3 & Python):** Hardware-proven Primary WebSocket (`:81`) Instant-Stop cuts BBW stop latency from `~1.5 s` down to `~200 ms` on Display-started shots, filters post-stop phase bounces, enriches 10 Hz traces with passive `v/p` telemetry, and adds 1-click secret-scrubbed diagnostics (`GET /api/diagnostics`).
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.6`, `1,619,072 B`): `b8904d9c0e977a96032589d84d2d5a489c165a39ac6b9172ffe7d1e3f8bbbb86`
-   - **Power `Midi.bin`** (`P3.10 v2 12.39`, `96,944 B`): `196c7e464b70b2f2f6b02357d3254a60403de53bfd4400662e3a2378eea4de37`
+   - **Display `image.bin`** (`YOUmod v0.5.8`, `1,628,544 B`): `6087aa1fcb88c1b2aaf88bb5711c7ec4de33928d8ca1b87e81e48a6059074826`
+   - **Power `Midi.bin`** (`P3.10 v2 12.41`, `97,056 B`): `2d671192c76078c728b2d9d9c179b18370cd9915b015c109ae25df4a08519942`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
-> Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 45-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
+> Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 46-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
 
 ---
 

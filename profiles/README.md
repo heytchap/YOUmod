@@ -1,6 +1,6 @@
 # YOUmod Profile Library
 
-Browse and download all **45 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
+Browse and download all **46 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
 
 - **Interactive Web Browser & Curve Preview:** [heytchap.github.io/YOUmod/profiles.html](https://heytchap.github.io/YOUmod/profiles.html)
 - **Submit Your Own Profile:** [Open a Profile Submission Issue](../.github/ISSUE_TEMPLATE/submit_profile.yml) or open a Pull Request adding a `.json` file to [`community/`](community/).
@@ -31,7 +31,7 @@ Browse and download all **45 built-in on-machine presets** plus **community-subm
 | Profile | Temp | Max Pressure | Max Vol | Stages | File |
 | --- | :---: | :---: | :---: | :---: | --- |
 | **Decent Default** | 92.0 °C | 10.0 bar | 112 ml | 4 | [`decent-default.json`](builtin/decent/decent-default.json) |
-| **Decent Blooming** | 93.0 °C | 10.0 bar | 130 ml | 4 | [`decent-blooming.json`](builtin/decent/decent-blooming.json) |
+| **Decent Blooming** | 93.0 °C | 10.0 bar | 110 ml | 4 | [`decent-blooming.json`](builtin/decent/decent-blooming.json) |
 | **Rao Allonge** | 92.0 °C | 9.5 bar | 160 ml | 2 | [`rao-allonge.json`](builtin/decent/rao-allonge.json) |
 | **Gentle & Sweet** | 91.0 °C | 9.0 bar | 110 ml | 3 | [`gentle-sweet.json`](builtin/decent/gentle-sweet.json) |
 | **Best Overall** | 92.0 °C | 10.0 bar | 110 ml | 3 | [`best-overall.json`](builtin/decent/best-overall.json) |
@@ -42,10 +42,10 @@ Browse and download all **45 built-in on-machine presets** plus **community-subm
 | **D-Flow** | 92.0 °C | 9.0 bar | 110 ml | 3 | [`d-flow.json`](builtin/decent/d-flow.json) |
 | **Scott Rao 9-Bar** | 92.5 °C | 10.0 bar | 110 ml | 3 | [`scott-rao-9-bar.json`](builtin/decent/scott-rao-9-bar.json) |
 | **Easy Blooming** | 93.0 °C | 9.0 bar | 125 ml | 4 | [`easy-blooming.json`](builtin/decent/easy-blooming.json) |
-| **Adaptive 6-Bar** | 93.0 °C | 8.0 bar | 125 ml | 4 | [`adaptive-6-bar.json`](builtin/decent/adaptive-6-bar.json) |
+| **Adaptive 6-Bar** | 93.0 °C | 8.0 bar | 112 ml | 4 | [`adaptive-6-bar.json`](builtin/decent/adaptive-6-bar.json) |
 | **A-Flow** | 93.0 °C | 8.5 bar | 112 ml | 4 | [`a-flow.json`](builtin/decent/a-flow.json) |
 
-### Antigravity (4)
+### Antigravity (5)
 
 | Profile | Temp | Max Pressure | Max Vol | Stages | File |
 | --- | :---: | :---: | :---: | :---: | --- |
@@ -53,6 +53,7 @@ Browse and download all **45 built-in on-machine presets** plus **community-subm
 | **Degassed Rescue** | 89.0 °C | 8.0 bar | 100 ml | 3 | [`degassed-rescue.json`](builtin/antigravity/degassed-rescue.json) |
 | **Pre-Comp Bloom** | 93.0 °C | 8.5 bar | 125 ml | 5 | [`pre-comp-bloom.json`](builtin/antigravity/pre-comp-bloom.json) |
 | **Flow Concentrate** | 88.0 °C | 8.5 bar | 90 ml | 2 | [`flow-concentrate.json`](builtin/antigravity/flow-concentrate.json) |
+| **Filter Pour-Over** | 94.0 °C | 2.0 bar | 210 ml | 7 | [`filter-pour-over.json`](builtin/antigravity/filter-pour-over.json) |
 
 ### Lever (10)
 
@@ -61,8 +62,8 @@ Browse and download all **45 built-in on-machine presets** plus **community-subm
 | **Londinium** | 93.0 °C | 10.0 bar | 110 ml | 3 | [`londinium.json`](builtin/lever/londinium.json) |
 | **Cremina Lever** | 92.0 °C | 10.0 bar | 98 ml | 4 | [`cremina-lever.json`](builtin/lever/cremina-lever.json) |
 | **94c Trad Lever** | 94.0 °C | 10.0 bar | 112 ml | 4 | [`94c-trad-lever.json`](builtin/lever/94c-trad-lever.json) |
-| **Slayer at Home** | 93.0 °C | 10.0 bar | 125 ml | 2 | [`slayer-at-home.json`](builtin/lever/slayer-at-home.json) |
-| **Slayer Real** | 93.0 °C | 10.0 bar | 125 ml | 2 | [`slayer-real.json`](builtin/lever/slayer-real.json) |
+| **Slayer at Home** | 93.0 °C | 10.0 bar | 108 ml | 2 | [`slayer-at-home.json`](builtin/lever/slayer-at-home.json) |
+| **Slayer Real** | 93.0 °C | 10.0 bar | 108 ml | 2 | [`slayer-real.json`](builtin/lever/slayer-real.json) |
 | **E61 Classic** | 93.0 °C | 10.0 bar | 100 ml | 2 | [`e61-classic.json`](builtin/lever/e61-classic.json) |
 | **Londinium-R** | 93.0 °C | 10.0 bar | 112 ml | 3 | [`londinium-r.json`](builtin/lever/londinium-r.json) |
 | **Slayer 15s Pre** | 93.0 °C | 9.5 bar | 110 ml | 3 | [`slayer-15s-pre.json`](builtin/lever/slayer-15s-pre.json) |

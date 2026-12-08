@@ -8,7 +8,7 @@
   "author": "Adapted from Decent Espresso open-source community profiles",
   "temp_c": 93.0,
   "pmax_bar": 8.0,
-  "max_vol_ml": 125,
+  "max_vol_ml": 112,
   "max_time_s": 90.0,
   "stages": [
     {
