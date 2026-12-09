@@ -96,23 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.8`
+## Download & Build YOUmod `v0.5.8b`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.41` + `image.bin` `v0.5.8`) + **ScaleRunner `v1.3.10`**.*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.42` + `image.bin` `v0.5.8b`; ScaleRunner `v1.3.10` unchanged).*
 
-**What's new in `v0.5.8`:**
-- **Burr- & Roast-Aware Shot Coach + Persistent 1-Tap Taste Tags (`Display v0.5.8`):** Select your **Grinder burrs** (6 classes: Auto, Conical, Flat Classic, Flat Hybrid, Flat MP / Clarity, Flat Unimodal) and **Roast level** (7 levels: Auto, Super Light through Dark) in Pro Mode so Shot Coach & Taste Coach adapt flow/resistance limits, erosion tolerance, and target ratios to your setup. Tapping `Sour / Thin / Bitter / Dry / Great` persists across reboots and badges Shot History rows.
-- **Opt-In Puck Airbag v2 (`Power 12.41`, OFF by default):** Zero-pressure 2 s puck reset on severe mid-shot channeling with gentle `<= 6 bar` re-ramp and a dedicated `"Airbag v2 reset"` Coach verdict (bit-for-bit identical extraction to `Power 12.39` when OFF).
-- **Thermal Equalizer, `STOP VOLUME` Sync & 46/46 Honest Presets:** Bidirectional `±0.2 °C` Warm/Cool Flush equalization, automatic `STOP VOLUME ↔ final-stage tvol` sync, and new Preset `#46 Filter Pour-Over` (zero-pressure pulse percolation).
-- **ScaleRunner `v1.3.10` (ESP32-S3 & Python):** Hardware-proven Primary WebSocket (`:81`) Instant-Stop cuts BBW stop latency from `~1.5 s` down to `~200 ms` on Display-started shots, filters post-stop phase bounces, enriches 10 Hz traces with passive `v/p` telemetry, and adds 1-click secret-scrubbed diagnostics (`GET /api/diagnostics`).
+**What's new in `v0.5.8b` (Hotfix):**
+- **Service / Technician Session Persistence:** Leaving Technician/Factory settings no longer prompts for credentials again on re-entry while your session is active.
+- **Signed Parameter / Group Temp Offset Editor Fix:** Fixed negative offsets (e.g., `-1.0 °C`) jumping to max integer and rolling wildly on slider or `+/-` taps.
+- **Standby Wake Coffee Boiler Setpoint Fix (`Power 12.42`):** Turning the machine ON from standby always displays and preserves your true coffee boiler setpoint (e.g., `92.0 °C`, never reverting to `89.5 °C`).
+- **Time & Date Editor Fix:** Fixed `+`/`-` buttons on the Time & Date screen so Day, Month, Year, Hour, and Minute update live and commit cleanly on Save.
+- **Preset & Custom Target Curve Fix:** All preset and user-edited profile slots now display their dotted target pressure/flow curve on Live Shot and Shot Summary.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.8`, `1,628,544 B`): `6087aa1fcb88c1b2aaf88bb5711c7ec4de33928d8ca1b87e81e48a6059074826`
-   - **Power `Midi.bin`** (`P3.10 v2 12.41`, `97,056 B`): `2d671192c76078c728b2d9d9c179b18370cd9915b015c109ae25df4a08519942`
+   - **Display `image.bin`** (`YOUmod v0.5.8b`, `1,628,864 B`): `9f8529277f609cfca0a44517467a6ab0c0d819e861d8684d2a16b55478dca86a`
+   - **Power `Midi.bin`** (`P3.10 v2 12.42`, `97,088 B`): `e7220c45567afda8a3af52c7c691845178df90bc80e3634a655777fd9240a2c4`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

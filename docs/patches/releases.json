@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.8",
+  "latest": "v0.5.8b",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.8b",
+      "date": "2026-12-09",
+      "scope": "BOTH BOARDS (Display v0.5.8b + Power 12.42; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.5.8b (D2.13 smooth2)",
+        "patch": "patches/v0.5.8b/display_v0.5.8b.ympatch",
+        "sha256": "9f8529277f609cfca0a44517467a6ab0c0d819e861d8684d2a16b55478dca86a",
+        "size": 1628864
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.42",
+        "patch": "patches/v0.5.8b/power_12.42.ympatch",
+        "sha256": "e7220c45567afda8a3af52c7c691845178df90bc80e3634a655777fd9240a2c4",
+        "size": 97088
+      },
+      "highlights": [
+        "Service / Technician session persistence: leaving Technician/Factory settings no longer prompts for credentials again on re-entry while your session is active.",
+        "Signed parameter / Group temperature offset editor fix: fixed negative offsets (e.g., -1.0 C) jumping to max integer and rolling wildly on slider or +/- taps.",
+        "Standby wake coffee boiler setpoint fix (Power 12.42): turning the machine ON from standby always displays and preserves your true coffee boiler setpoint (never reverting to 89.5 C).",
+        "Time & Date editor fix: fixed +/- buttons on the Time & Date screen so Day, Month, Year, Hour, and Minute update live and commit cleanly on Save.",
+        "Preset & Custom target curve fix: all preset and user-edited profile slots now display their dotted target pressure/flow curve on Live Shot and Shot Summary."
+      ],
+      "readme": "YOUmod v0.5.8b \u2014 BOTH BOARDS (Display v0.5.8b + Power 12.42; ScaleRunner v1.3.10 unchanged)\n===========================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.8b)  sha256 9f8529277f609cfca0a44517467a6ab0c0d819e861d8684d2a16b55478dca86a\n  Midi.bin   (Power P3.10 v2 12.42)    sha256 e7220c45567afda8a3af52c7c691845178df90bc80e3634a655777fd9240a2c4\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.8b, Power P3.10 v2 (12.42).\n"
+    },
     {
       "version": "v0.5.8",
       "date": "2026-12-08",
@@ -24,7 +49,7 @@
         "size": 97056
       },
       "highlights": [
-        "Burr- & Roast-Aware Shot Coach + 1-Tap Taste Coaching (Pro Mode): choose from 6 Grinder Burr classes (Auto, Conical, Flat Classic, Flat Hybrid, Flat MP / Clarity, Flat Unimodal) and 7 Roast Levels (Auto, Super Light through Dark) to tailor healthy flow/resistance bounds, smooth erosion tolerance, and target ratios — plus persistent 1-tap Taste tags (Sour/Thin/Bitter/Dry/Great) saved to Shot History.",
+        "Burr- & Roast-Aware Shot Coach + 1-Tap Taste Coaching (Pro Mode): choose from 6 Grinder Burr classes (Auto, Conical, Flat Classic, Flat Hybrid, Flat MP / Clarity, Flat Unimodal) and 7 Roast Levels (Auto, Super Light through Dark) to tailor healthy flow/resistance bounds, smooth erosion tolerance, and target ratios \u2014 plus persistent 1-tap Taste tags (Sour/Thin/Bitter/Dry/Great) saved to Shot History.",
         "Opt-In Puck Airbag v2 (Power 12.41, OFF by default): zero-pressure 2 s puck reset on severe mid-shot channeling with gentle <=6 bar re-ramp & distinct Airbag v2 Shot Coach verdict (bit-for-bit identical extraction to Power 12.39 when OFF).",
         "Bidirectional Closed-Loop Thermal Equalizer, STOP VOLUME Sync & 46/46 Honest Presets: +-0.2 C Warm/Cool Flush equalization, automatic STOP VOLUME <-> final-stage tvol sync, and new Preset #46 Filter Pour-Over (zero-pressure pulse percolation).",
         "ScaleRunner v1.3.10 (ESP32-S3 & Python): hardware-proven Primary WebSocket (:81) Instant-Stop cuts BBW stop latency from ~1.5 s down to ~200 ms on Display-started shots, adds a 2.5 s post-shot phase-bounce guard, passive V/P trace enrichment, and 1-click secret-scrubbed diagnostics."
