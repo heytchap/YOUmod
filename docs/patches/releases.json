@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.10",
+  "latest": "v0.5.10b",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.10b",
+      "date": "2026-12-10",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.5.10b + Power 12.44; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.5.10b (D2.13 smooth2)",
+        "patch": "patches/v0.5.10b/display_v0.5.10b.ympatch",
+        "sha256": "4a7c1359af0ddf712a3ea7044200cfeab9346b4d7825da1da845a467f5faac45",
+        "size": 1635264
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.44",
+        "patch": "patches/v0.5.10b/power_12.44.ympatch",
+        "sha256": "2e2a3832dd8c1c2578cf579db6a74b2df691124f925beb53ecb60015508702f7",
+        "size": 97552
+      },
+      "highlights": [
+        "Save Any Paddle, Manual, or Classic Shot as a Real v2 Profile: open any recorded Paddle, Manual, or Classic shot in Shot Summary / Shot History -> More -> Save as profile to fit the recorded curve into a valid <= 12-stage v2 profile (preserving zero-duty blooms, ramps, holds, exact duration, and stop volume), save it to the next free custom slot, and assign it to any Home tile or fine-tune it in the Profile Editor.",
+        "Paddle / Manual Label Fix + Live Bloom & Plumbed Equilibrium-Bloom Fixes: fixed swapped Paddle and Manual labels across Live Shot and Shot Summary; enabled live BLOOM / END BLOOM on both Paddle and Manual shots; Power 12.44 exempts active Manual/Paddle blooms from the stock 11 s no-flow stall guard (long blooms > 11 s run cleanly) and requires genuine pressurized decay above line pressure before Smart Brew Equilibrium-Exit Bloom triggers early exit (fixing plumbed-in machines with flat line pressure ending blooms early).",
+        "Time & Date Save Fix + Cold-Reboot Settings Persistence: fixed the unresponsive Save button on Settings -> Time & date (commits clock/date edits and exits cleanly even when only changing 12h/24h Clock or Date format), and persists all 7 display preferences (Screensaver timeout, Tile text size, 12h/24h Clock, Date format, Time Slot standby policy, Touch duration / low sensitivity, Live chart labels) in Display EEPROM across full power-cycle reboots.",
+        "Update Scope: BOTH BOARDS REQUIRED — flash BOTH Midi.bin (Power 12.44) and image.bin (Display v0.5.10b). ScaleRunner v1.3.10 unchanged."
+      ],
+      "readme": "YOUmod v0.5.10b — BOTH BOARDS REQUIRED (Display v0.5.10b + Power 12.44; ScaleRunner v1.3.10 unchanged)\n========================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.10b)  sha256 4a7c1359af0ddf712a3ea7044200cfeab9346b4d7825da1da845a467f5faac45\n  Midi.bin   (Power P3.10 v2 12.44)     sha256 2e2a3832dd8c1c2578cf579db6a74b2df691124f925beb53ecb60015508702f7\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.10b, Power P3.10 v2 (12.44).\n"
+    },
     {
       "version": "v0.5.10",
       "date": "2026-12-09",

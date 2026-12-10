@@ -96,22 +96,22 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.10`
+## Download & Build YOUmod `v0.5.10b`
 
-*Update scope: **DISPLAY-ONLY** (`image.bin`) if already on `v0.5.9` / `Power 12.43`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.8b` or stock Sanremo firmware (ScaleRunner `v1.3.10` unchanged).*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.44`) and `image.bin` (`Display v0.5.10b`). ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.5.10` — Default Low Ready + Universal Preheat-on-Tap Workflow:**
-- **`Default low ready` Toggle (`Power & standby`, 1 tap from Home top-left Power/Eco icon, default OFF):** Leaves the machine resting permanently at Low Ready (`85 °C` Coffee / `85 °C` Group / `95 °C` Steam) without needing Time Slots — automatically engages Low Ready on boot/wake, caps Standby at Stage 1, and returns after 3 minutes of post-shot idle while respecting active Time Slots, boiler OFF switches, live touches, steaming, hot water, calibration, flushes, and boiler editors.
-- **Universal Preheat-on-Tap (Meticulous-style workflow):** Tapping **any** Home profile tile (Testing Profile + Saved Profile Tiles 1–4, including all Preset Bank and custom slots) or `Library → Brew` while in Low Ready/Eco or `≥ 2.0 °C` below target immediately wakes Power and opens the Both-Heater Preheat overlay showing the queued profile name, live/target Coffee & Group temperatures, and live ETA. Chirps `BREW TEMP READY!` when both heaters converge (never auto-brews — zero baked pucks); tap `Start Brew` to pull or `Cancel` to return cleanly to Low Ready.
-- **Link Queue & Time-Slot Reliability Hardening:** Priority Eco wake retry queue ahead of setpoint writes and 1-per-tick Time Slot save/wake pacing for rock-solid Display ↔ Power reliability.
+**What's new in `v0.5.10b` — Save Any Shot as a v2 Profile + Paddle/Manual Bloom & Plumbed Fixes + Settings Persistence:**
+- **Save Any Paddle, Manual, or Classic Shot as a Real v2 Profile:** Open any recorded Paddle, Manual, or Classic shot in **Shot Summary / Shot History → More → Save as profile** to automatically fit the recorded curve into a valid `≤ 12`-stage v2 profile (preserving zero-duty blooms, ramps, holds, exact duration, and stop volume), save it to the next free custom slot (`Saved to Slot X`), and assign it to any Home tile or fine-tune it in the Profile Editor.
+- **Paddle / Manual Label Fix + Live Bloom & Plumbed Equilibrium-Bloom Fixes:** Fixed swapped **Paddle** and **Manual** labels across Live Shot and Shot Summary; enabled live **BLOOM / END BLOOM** on both Paddle and Manual shots; **Power `12.44`** exempts active Manual/Paddle blooms from the stock 11 s no-flow stall guard (long blooms `> 11 s` run cleanly) and requires genuine pressurized decay above line pressure before Smart Brew Equilibrium-Exit Bloom triggers early exit (fixing plumbed-in machines with flat line pressure ending blooms early).
+- **Time & Date Save Fix + Cold-Reboot Settings Persistence:** Fixed the unresponsive **Save** button on **Settings → Time & date** (commits clock/date edits and exits cleanly even when only changing 12h/24h Clock or Date format), and persists all 7 display preferences (Screensaver timeout, Tile text size, 12h/24h Clock, Date format, Time Slot standby policy, Touch duration / low sensitivity, Live chart labels) in Display EEPROM across full power-cycle reboots.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.10`, `1,633,376 B`): `4179c649386d24d457a3d9687d30b35c1902915fae2b5642c367f16bbc893052`
-   - **Power `Midi.bin`** (`P3.10 v2 12.43`, `97,392 B`, unchanged from `v0.5.9`): `70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395`
+   - **Display `image.bin`** (`YOUmod v0.5.10b`, `1,635,264 B`): `4a7c1359af0ddf712a3ea7044200cfeab9346b4d7825da1da845a467f5faac45`
+   - **Power `Midi.bin`** (`P3.10 v2 12.44`, `97,552 B`): `2e2a3832dd8c1c2578cf579db6a74b2df691124f925beb53ecb60015508702f7`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
