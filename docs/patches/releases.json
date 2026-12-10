@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.8b",
+  "latest": "v0.5.9",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.9",
+      "date": "2026-12-09",
+      "scope": "BOTH BOARDS (Display v0.5.9 + Power 12.43; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.5.9 (D2.13 smooth2)",
+        "patch": "patches/v0.5.9/display_v0.5.9.ympatch",
+        "sha256": "4a237f0766afc01a25cc14237d71d75db405d9235618b5f49baa22ef90cb7769",
+        "size": 1631360
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.43",
+        "patch": "patches/v0.5.9/power_12.43.ympatch",
+        "sha256": "70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395",
+        "size": 97392
+      },
+      "highlights": [
+        "Tandem Coffee <-> Group Temp Link & Offset (EEPROM persisted, default Linked ON at -1.0 C, configurable -5.0..+5.0 C): changing Coffee temp anywhere (Home tile, Profile temp, Technician/Factory menus, or Wi-Fi) moves Group in tandem cleanly, with a Link to coffee toggle on the Group heater detail screen (0.1 C +/-, 0.5 C slider snap with 0.0 C center tick, or Independent 80..110 C).",
+        "Both-Heater Preheat / Cooling Thermal Equalizer: wait-temp overlay displays live & target temperatures for both Coffee and Group independently (each turns green when ready), holds Cool Flush until both heaters cool into target, gates Ready on linked Group convergence, and prevents Warm Flush thermal inversion.",
+        "Inter-Shot Thermal Recovery Guard & Low Ready Readback Mask (Power 12.43): scopes anti-overshoot soft-approach strictly to cold boot, standby wake, and Low Ready wake so back-to-back shots and flushes always get 100% unmodified stock thermal PID recovery, while preserving true user setpoints across Low Ready and soft-approach.",
+        "Live Shot & Shot Summary Preset/Custom Target Curves: all 17 Preset Bank / custom slots and user-edited built-in slots now draw their simulated dotted target pressure & dashed flow curves on both Live Shot and Shot Summary.",
+        "Community Bugfix Rollup (from v0.5.8b): Service/Technician session persistence, signed negative offset editor fix, Time & Date +/- live readout fix, and retry/purge hardening."
+      ],
+      "readme": "YOUmod v0.5.9 \u2014 BOTH BOARDS (Display v0.5.9 + Power 12.43; ScaleRunner v1.3.10 unchanged)\n=========================================================================================\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.9)  sha256 4a237f0766afc01a25cc14237d71d75db405d9235618b5f49baa22ef90cb7769\n  Midi.bin   (Power P3.10 v2 12.43)   sha256 70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.9, Power P3.10 v2 (12.43).\n"
+    },
     {
       "version": "v0.5.8b",
       "date": "2026-12-09",

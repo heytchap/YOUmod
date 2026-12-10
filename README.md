@@ -96,24 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.8b`
+## Download & Build YOUmod `v0.5.9`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.42` + `image.bin` `v0.5.8b`; ScaleRunner `v1.3.10` unchanged).*
+*Update scope: **BOTH BOARDS** (`Midi.bin` `12.43` + `image.bin` `v0.5.9`; ScaleRunner `v1.3.10` unchanged).*
 
-**What's new in `v0.5.8b` (Hotfix):**
-- **Service / Technician Session Persistence:** Leaving Technician/Factory settings no longer prompts for credentials again on re-entry while your session is active.
-- **Signed Parameter / Group Temp Offset Editor Fix:** Fixed negative offsets (e.g., `-1.0 °C`) jumping to max integer and rolling wildly on slider or `+/-` taps.
-- **Standby Wake Coffee Boiler Setpoint Fix (`Power 12.42`):** Turning the machine ON from standby always displays and preserves your true coffee boiler setpoint (e.g., `92.0 °C`, never reverting to `89.5 °C`).
-- **Time & Date Editor Fix:** Fixed `+`/`-` buttons on the Time & Date screen so Day, Month, Year, Hour, and Minute update live and commit cleanly on Save.
-- **Preset & Custom Target Curve Fix:** All preset and user-edited profile slots now display their dotted target pressure/flow curve on Live Shot and Shot Summary.
+**What's new in `v0.5.9`:**
+- **Tandem Coffee ↔ Group Temp Link & Offset:** EEPROM-persisted Group offset (default Linked ON at `-1.0 °C`, configurable `-5.0..+5.0 °C`) — changing Coffee temp anywhere (Home tile, Profile temp, Technician/Factory menus, or Wi-Fi) moves Group in tandem cleanly, with a `Link to coffee` toggle on the Group heater detail screen (`0.1 °C` `+/-`, `0.5 °C` slider snap with `0.0 °C` center tick, or Independent `80..110 °C`).
+- **Both-Heater Preheat / Cooling Thermal Equalizer:** Wait-temp overlay displays live & target temperatures for both Coffee and Group independently (each turns green when ready), holds Cool Flush until both heaters cool into target, gates Ready on linked Group convergence, and prevents Warm Flush thermal inversion when boiler water is cooler than the grouphead.
+- **Inter-Shot Thermal Recovery Guard & Low Ready Readback Mask (`Power 12.43`):** Scopes the `-2.5 °C` anti-overshoot soft-approach strictly to cold boot, standby wake, and Low Ready wake so back-to-back shots and flushes always get 100% unmodified stock thermal PID recovery, while preserving true user setpoints across Low Ready and soft-approach.
+- **Live Shot & Shot Summary Preset/Custom Target Curves:** All 17 Preset Bank / custom slots and user-edited built-in slots now draw their simulated dotted target pressure & dashed flow curves on both Live Shot and Shot Summary.
+- **Community Bugfix Rollup (from `v0.5.8b`):** Service/Technician session persistence, signed negative offset editor fix, Time & Date `+`/`-` live readout fix, and retry/purge hardening.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.8b`, `1,628,864 B`): `9f8529277f609cfca0a44517467a6ab0c0d819e861d8684d2a16b55478dca86a`
-   - **Power `Midi.bin`** (`P3.10 v2 12.42`, `97,088 B`): `e7220c45567afda8a3af52c7c691845178df90bc80e3634a655777fd9240a2c4`
+   - **Display `image.bin`** (`YOUmod v0.5.9`, `1,631,360 B`): `4a237f0766afc01a25cc14237d71d75db405d9235618b5f49baa22ef90cb7769`
+   - **Power `Midi.bin`** (`P3.10 v2 12.43`, `97,392 B`): `70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
