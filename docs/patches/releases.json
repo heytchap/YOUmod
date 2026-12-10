@@ -20,15 +20,16 @@
       "power": {
         "label": "Power P3.10 v2 12.46",
         "patch": "patches/v0.5.12/power_12.46.ympatch",
-        "sha256": "640eb6ccc36af7d0e68d0eb5906d663275a5a80b98441cf6112c158661dfd410",
-        "size": 97632
+        "sha256": "2cbebfb38a091f8288503da21b20b064cdfae78953872235a5fbe399174e0888",
+        "size": 97872
       },
       "highlights": [
+        "US 110V Dynamic Heat Group-Heater Lockout Fix (Power 12.46): fixes 4-7 minute Low Ready wake-up delays and cold grouphead sag (~88-89 C) on US 110V C/S machines. Keeps stock P3.10's factory 110V warmup schedule (Coffee 500 W + Group 300 W = 800 W simultaneous ahead of Steam 1300 W, never exceeding 15A) during Low Ready, on wake, and whenever Group is >= 0.5 C below target (fault/off-guarded), yielding immediately to Steam priority whenever the steam wand is pulled or Steam draws down.",
         "Fast-Fill Startup Transient Stage-Skip Fix (Power 12.46): fixes ExDos and other high-flow Fast-Fill profiles skipping Stage 0 Preinfusion (0.4-0.5 s) and Stage 1 Dynamic Bloom (0.3 s) on the initial dry-start water-hammer pressure spike. Pressure-rising exits (P >) are blanked for the first 0.8 s of Stage 0 only (Stage 2+ unblanked; overpressure safety caps stay active from tick 0), and pressure-dropping exits (P <) now require a 1.0 s minimum stage floor (matching flow-under exits).",
         "Includes all v0.5.11 features (Fast Low Ready Group Hold, Editable 28-Slot Per-Profile Brew Temp Popup, On-Machine Shot-to-Shot Delta Comparison, 2-Tap Armed Delete, and Pill-Free Architectural UI).",
         "Update Scope: POWER ONLY (Midi.bin -> Power 12.46) if already on v0.5.11; BOTH BOARDS (Midi.bin + image.bin) from <= v0.5.10b or Stock. ScaleRunner v1.3.10 unchanged."
       ],
-      "readme": "YOUmod v0.5.12 — POWER ONLY from v0.5.11 (Power 12.46; Display v0.5.11 & ScaleRunner v1.3.10 unchanged)\n=======================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.46)    sha256 640eb6ccc36af7d0e68d0eb5906d663275a5a80b98441cf6112c158661dfd410\n  image.bin  (Display YOUmod v0.5.11)  sha256 dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.11: copy Midi.bin ONLY.\n     - Upgrading from <= v0.5.10b or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin) if needed.\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.11, Power P3.10 v2 (12.46).\n"
+      "readme": "YOUmod v0.5.12 — POWER ONLY from v0.5.11 (Power 12.46; Display v0.5.11 & ScaleRunner v1.3.10 unchanged)\n=======================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.46)    sha256 2cbebfb38a091f8288503da21b20b064cdfae78953872235a5fbe399174e0888\n  image.bin  (Display YOUmod v0.5.11)  sha256 dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.11: copy Midi.bin ONLY.\n     - Upgrading from <= v0.5.10b or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin) if needed.\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.11, Power P3.10 v2 (12.46).\n"
     },
     {
       "version": "v0.5.11",

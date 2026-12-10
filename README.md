@@ -100,7 +100,8 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 *Update scope: **POWER ONLY** (`Midi.bin` → `Power 12.46`) if already on `v0.5.11`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.10b` or Stock. Display `v0.5.11` and ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.5.12` — Fast-Fill Startup Transient Stage-Skip Fix (`Power 12.46`):**
+**What's new in `v0.5.12` — US 110V Group-Heater Lockout Fix + Fast-Fill Startup Transient Stage-Skip Fix (`Power 12.46`):**
+- **US 110V Dynamic Heat Group-Heater Lockout Fix (`Power 12.46`):** Fixes 4–7 minute Low Ready wake-up delays and cold grouphead sag (`~88–89 °C`) on US 110V `C/S` machines. Keeps stock `P3.10`'s factory 110V warmup schedule (Coffee 500 W + Group 300 W = 800 W simultaneous ahead of Steam 1300 W, never exceeding 15A) during Low Ready, on wake, and whenever Group is `>= 0.5 °C` below target (fault/off-guarded), yielding immediately to Steam priority whenever the steam wand is pulled or Steam draws down.
 - **ExDos & High-Flow Fast-Fill Stage-Skip Fix (`Power 12.46`):** Prevents the initial dry-start Fast-Fill water-hammer pressure spike (~0.4–0.5 s) from prematurely tripping Stage 0 pressure-rising exits (`P >`) and immediately collapsing Stage 1 Dynamic Bloom (`P <`). `P >` exits are blanked for the first `0.8 s` of Stage 0 only (Stage 2+ unblanked; overpressure cutoffs stay active from tick 0), and `P <` exits now require a `1.0 s` minimum stage floor (matching flow-under exits).
 - **Includes all `v0.5.11` features:** Fast Low Ready Group Hold (~15–45 s wake-up), Editable 28-Slot Per-Profile Brew Temp Popup, On-Machine Shot-to-Shot Delta Comparison, 2-Tap Armed Delete, Pill-Free Architectural UI, Save Any Paddle/Manual/Classic Shot as a v2 Profile, Live Bloom on Paddle & Manual, and Time & Date / cold-reboot persistence.
 
@@ -109,7 +110,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Power `Midi.bin`** (`P3.10 v2 12.46`, `97,632 B`): `640eb6ccc36af7d0e68d0eb5906d663275a5a80b98441cf6112c158661dfd410`
+   - **Power `Midi.bin`** (`P3.10 v2 12.46`, `97,872 B`): `2cbebfb38a091f8288503da21b20b064cdfae78953872235a5fbe399174e0888`
    - **Display `image.bin`** (`YOUmod v0.5.11`, `1,636,304 B`, unchanged): `dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05`
 4. Copy `Midi.bin` (and `image.bin` if upgrading from `<= v0.5.10b` or stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display** if needed.
 
