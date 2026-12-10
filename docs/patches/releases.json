@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.10b",
+  "latest": "v0.5.11",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.11",
+      "date": "2026-12-10",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.5.11 + Power 12.45; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.5.11 (D2.13 smooth2)",
+        "patch": "patches/v0.5.11/display_v0.5.11.ympatch",
+        "sha256": "dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05",
+        "size": 1636304
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.45",
+        "patch": "patches/v0.5.11/power_12.45.ympatch",
+        "sha256": "dbe951c508ace4379798315dbdda4f0ca2990e92ba74af636c5d8f290d938a32",
+        "size": 97648
+      },
+      "highlights": [
+        "Fast Low Ready Group Hold (Power 12.45) + Cold-Group Preheat Hold-Off Fix (Display v0.5.11): holds the 300 W brass grouphead at saved - 2.0 C (min 85.0 C) during Low Ready & Coffee Eco while Coffee stays 85.0 C and Steam stays 95.0 C (0 bar) — cutting grouphead wake-up from ~4-6 min down to ~15-45 s alongside the coffee boiler. Preheat unconditionally gates Ready on Group convergence across all 28 slots.",
+        "Editable 28-Slot Per-Profile Brew Temp Popup: tap or hold the Temp bar on any Profile Overview screen to enable/disable and dial per-profile brew temperature in 0.5 C steps (80.0-100.0 C, C/F aware), persisted across all 28 slots in Display EEPROM (auto-seeded on Preset Library import, copied on Duplicate, applied in tandem with Group Link on brew).",
+        "On-Machine Shot-to-Shot Delta Comparison & 2-Tap Armed Delete: open Shot Summary -> More -> Compare vs Ghost / Compare vs prev shot for a dual-overlay curve + 6-row Delta Table; Delete shot now requires a 2nd confirmation tap within 4 s.",
+        "Pill-Free Architectural UI Pass: crisp hairline & underline selection indicators across Home, Library, Profile Overview, Shot History, Shot Summary, and Settings.",
+        "Update Scope: BOTH BOARDS REQUIRED — flash BOTH Midi.bin (Power 12.45) and image.bin (Display v0.5.11). ScaleRunner v1.3.10 unchanged."
+      ],
+      "readme": "YOUmod v0.5.11 — BOTH BOARDS REQUIRED (Display v0.5.11 + Power 12.45; ScaleRunner v1.3.10 unchanged)\n=====================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.11)  sha256 dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05\n  Midi.bin   (Power P3.10 v2 12.45)    sha256 dbe951c508ace4379798315dbdda4f0ca2990e92ba74af636c5d8f290d938a32\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.11, Power P3.10 v2 (12.45).\n"
+    },
     {
       "version": "v0.5.10b",
       "date": "2026-12-10",

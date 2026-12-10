@@ -5,7 +5,7 @@
 
 **YOUmod** is an independent custom firmware and iOS companion app project for the **Sanremo YOU** espresso machine.
 
-Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 45-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
+Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 46-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
 
 > **Disclaimer:** YOUmod is an independent community project and is not affiliated with or endorsed by Sanremo Coffee Machines. Flashing modified firmware carries hardware risk — read the [Safety & Rollback](#safety--stock-rollback) section before flashing.
 
@@ -77,7 +77,7 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU
 
 ## Profile Library (Built-in & Community)
 
-- **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to preview Pressure + Flow curves and download any of the **45 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
+- **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to compare & preview Pressure + Flow curves and download any of the **46 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
 - **Upload Your Own Profile:** Use the **[Submit a Profile](../../issues/new?template=submit_profile.yml)** form (no Git required) or open a Pull Request adding a `.json` file to [`profiles/community/`](profiles/community/).
 
 ---
@@ -96,22 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.10b`
+## Download & Build YOUmod `v0.5.11`
 
-*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.44`) and `image.bin` (`Display v0.5.10b`). ScaleRunner `v1.3.10` unchanged.*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.45`) and `image.bin` (`Display v0.5.11`). ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.5.10b` — Save Any Shot as a v2 Profile + Paddle/Manual Bloom & Plumbed Fixes + Settings Persistence:**
-- **Save Any Paddle, Manual, or Classic Shot as a Real v2 Profile:** Open any recorded Paddle, Manual, or Classic shot in **Shot Summary / Shot History → More → Save as profile** to automatically fit the recorded curve into a valid `≤ 12`-stage v2 profile (preserving zero-duty blooms, ramps, holds, exact duration, and stop volume), save it to the next free custom slot (`Saved to Slot X`), and assign it to any Home tile or fine-tune it in the Profile Editor.
-- **Paddle / Manual Label Fix + Live Bloom & Plumbed Equilibrium-Bloom Fixes:** Fixed swapped **Paddle** and **Manual** labels across Live Shot and Shot Summary; enabled live **BLOOM / END BLOOM** on both Paddle and Manual shots; **Power `12.44`** exempts active Manual/Paddle blooms from the stock 11 s no-flow stall guard (long blooms `> 11 s` run cleanly) and requires genuine pressurized decay above line pressure before Smart Brew Equilibrium-Exit Bloom triggers early exit (fixing plumbed-in machines with flat line pressure ending blooms early).
-- **Time & Date Save Fix + Cold-Reboot Settings Persistence:** Fixed the unresponsive **Save** button on **Settings → Time & date** (commits clock/date edits and exits cleanly even when only changing 12h/24h Clock or Date format), and persists all 7 display preferences (Screensaver timeout, Tile text size, 12h/24h Clock, Date format, Time Slot standby policy, Touch duration / low sensitivity, Live chart labels) in Display EEPROM across full power-cycle reboots.
+**What's new in `v0.5.11` — Fast Low Ready Group Hold + Editable 28-Slot Profile Temp + Shot Delta Compare + Pill-Free UI:**
+- **Fast Low Ready Group Hold (`Power 12.45`) & Cold-Group Preheat Fix (`Display v0.5.11`):** Holds the 300 W brass grouphead at `saved - 2.0 °C` (min `85.0 °C`) during Low Ready & Coffee Eco while Coffee stays `85.0 °C` and Steam stays `95.0 °C` (0 bar) — cutting grouphead wake-up from ~4–6 min down to ~15–45 s alongside the coffee boiler. Preheat unconditionally waits for Group convergence across all 28 slots.
+- **Editable 28-Slot Per-Profile Brew Temp Popup:** Tap or hold the **Temp** bar on any Profile Overview screen to enable/disable and dial per-profile brew temperature in `0.5 °C` steps (`80.0–100.0 °C`, `°C`/`°F` aware), persisted across all 28 slots in Display EEPROM (auto-seeded on Preset Library import and applied in tandem with Group Link on brew).
+- **On-Machine Shot-to-Shot Delta Comparison & 2-Tap Armed Delete:** Open **Shot Summary → More → Compare vs Ghost / Compare vs prev shot** for a dual-overlay trace + 6-row Delta Table; **Delete shot** now requires a confirmation tap within 4 s.
+- **Pill-Free Architectural UI Pass:** Sharp hairline & underline indicators across Home, Library, Profile Overview, Shot History, Shot Summary, and Settings.
+- Includes all `v0.5.10b` features (Save Any Paddle/Manual/Classic Shot as a v2 Profile, Live Bloom on Paddle & Manual, Plumbed `EqBloom` fix, and Time & Date / cold-reboot settings persistence).
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.10b`, `1,635,264 B`): `4a7c1359af0ddf712a3ea7044200cfeab9346b4d7825da1da845a467f5faac45`
-   - **Power `Midi.bin`** (`P3.10 v2 12.44`, `97,552 B`): `2e2a3832dd8c1c2578cf579db6a74b2df691124f925beb53ecb60015508702f7`
+   - **Display `image.bin`** (`YOUmod v0.5.11`, `1,636,304 B`): `dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05`
+   - **Power `Midi.bin`** (`P3.10 v2 12.45`, `97,648 B`): `dbe951c508ace4379798315dbdda4f0ca2990e92ba74af636c5d8f290d938a32`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

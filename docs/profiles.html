@@ -9,13 +9,17 @@
     --bg: #0d0f13;
     --surface: #151922;
     --surface-2: #1c222e;
+    --surface-3: #10131a;
     --border: #2a3140;
+    --border-strong: #3a4458;
     --text: #eef1f6;
     --muted: #9aa4b6;
     --accent: #d98245;
     --accent-hover: #e69257;
     --pressure: #e6a24c;
+    --pressure-soft: #f3c87c;
     --flow: #48c6e0;
+    --flow-soft: #7de2f4;
     --ok: #3cc68a;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -30,7 +34,7 @@
     -webkit-font-smoothing: antialiased;
   }
   .wrap {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 28px 20px 64px;
   }
@@ -61,13 +65,15 @@
   }
   .badge {
     display: inline-block;
-    font-size: 0.78rem;
+    font-family: var(--mono);
+    font-size: 0.76rem;
     font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
+    letter-spacing: 0.02em;
+    padding: 4px 10px;
+    border-radius: 3px;
     background: rgba(217, 130, 69, 0.14);
     color: var(--accent);
-    border: 1px solid rgba(217, 130, 69, 0.35);
+    border: 1px solid rgba(217, 130, 69, 0.38);
   }
   .sponsor-pill {
     display: inline-flex;
@@ -76,7 +82,7 @@
     font-size: 0.78rem;
     font-weight: 600;
     padding: 4px 12px;
-    border-radius: 999px;
+    border-radius: 4px;
     background: rgba(234, 74, 170, 0.14);
     color: #f472b6;
     border: 1px solid rgba(234, 74, 170, 0.42);
@@ -99,8 +105,8 @@
     padding: 10px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 22px;
+    border-radius: 6px;
+    margin-bottom: 18px;
   }
   .topnav > a {
     flex: 1 1 auto;
@@ -110,7 +116,7 @@
     gap: 6px;
     padding: 8px 10px;
     min-height: 36px;
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
@@ -150,51 +156,87 @@
     flex-shrink: 0;
   }
 
-  /* Controls bar */
+  /* Architectural filter panel (crisp square-cornered, pill-free) */
   .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .controls-top {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 18px;
   }
-  .filter-pills {
+  .filter-group {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
   }
-  .pill-btn {
+  .filter-label {
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 92px;
+    flex-shrink: 0;
+  }
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .filter-btn {
     background: var(--surface-2);
     color: var(--muted);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.82rem;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 0.79rem;
     font-weight: 600;
+    font-family: var(--sans);
     cursor: pointer;
-    transition: all 0.15s;
+    line-height: 1.25;
+    transition: border-color 0.14s, color 0.14s, background 0.14s;
   }
-  .pill-btn:hover {
+  .filter-btn:hover {
     border-color: var(--accent);
     color: var(--text);
   }
-  .pill-btn.active {
+  .filter-btn.active {
     background: var(--accent);
     border-color: var(--accent);
     color: #0d0f13;
   }
+  .smart-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(42, 49, 64, 0.85);
+  }
+  .smart-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
   .search-input {
-    background: var(--surface-2);
+    background: var(--surface-3);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.88rem;
+    border-radius: 4px;
+    padding: 7px 11px;
+    font-size: 0.86rem;
     min-width: 220px;
     flex: 0 1 280px;
   }
@@ -203,15 +245,295 @@
     border-color: var(--accent);
   }
 
+  /* Compare Panel / Drawer */
+  .compare-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .compare-panel.has-selection {
+    border-color: var(--border-strong);
+  }
+  .compare-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    background: rgba(16, 19, 26, 0.55);
+  }
+  .compare-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compare-title {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .compare-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .compare-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+  .slot-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .slot-picker.slot-a { border-color: rgba(230, 162, 76, 0.5); }
+  .slot-picker.slot-b { border-color: rgba(72, 198, 224, 0.5); }
+  .slot-key {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 6px 8px;
+    line-height: 1;
+    user-select: none;
+  }
+  .slot-picker.slot-a .slot-key {
+    background: rgba(230, 162, 76, 0.18);
+    color: var(--pressure);
+    border-right: 1px solid rgba(230, 162, 76, 0.35);
+  }
+  .slot-picker.slot-b .slot-key {
+    background: rgba(72, 198, 224, 0.16);
+    color: var(--flow);
+    border-right: 1px solid rgba(72, 198, 224, 0.35);
+  }
+  .compare-select {
+    background: var(--surface-3);
+    color: var(--text);
+    border: none;
+    padding: 6px 10px;
+    font-size: 0.81rem;
+    font-family: var(--sans);
+    min-width: 175px;
+    max-width: 220px;
+    cursor: pointer;
+  }
+  .compare-select:focus {
+    outline: none;
+  }
+  .ctrl-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s, background 0.14s, color 0.14s;
+  }
+  .ctrl-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .ctrl-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .ctrl-btn.danger:hover:not(:disabled) {
+    border-color: #e06c75;
+    color: #f08a92;
+  }
+
+  .compare-body {
+    display: none;
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .compare-body.open {
+    display: block;
+  }
+  .compare-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .compare-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .cleg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .cleg-swatch {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    vertical-align: middle;
+  }
+  .cleg-swatch.a-p { border-top: 2.5px solid var(--pressure); }
+  .cleg-swatch.a-f { border-top: 1.5px solid var(--pressure-soft); opacity: 0.8; }
+  .cleg-swatch.b-p { border-top: 2.5px dashed var(--flow); }
+  .cleg-swatch.b-f { border-top: 1.5px dotted var(--flow-soft); }
+  .cleg-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .metric-toggle {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .compare-chart-box {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 8px 6px;
+    margin-bottom: 14px;
+  }
+  .compare-chart-box svg {
+    width: 100%;
+    height: 210px;
+    display: block;
+  }
+  .compare-notice {
+    padding: 12px 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.delta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 580px;
+  }
+  table.delta-table th,
+  table.delta-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.delta-table th {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface-3);
+  }
+  table.delta-table th.col-a {
+    color: var(--pressure);
+    border-bottom: 2px solid var(--pressure);
+  }
+  table.delta-table th.col-b {
+    color: var(--flow);
+    border-bottom: 2px solid var(--flow);
+  }
+  table.delta-table td.metric-name {
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    width: 170px;
+  }
+  table.delta-table td.val-mono {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  table.delta-table td.delta-cell {
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .delta-pos { color: var(--flow); }
+  .delta-neg { color: var(--pressure); }
+  .delta-same { color: var(--muted); }
+  .stage-sum-cell {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .compare-foot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Legend & live count row */
   .legend-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 14px;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     color: var(--muted);
+  }
+  .count-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .reset-btn {
+    display: none;
+    background: rgba(217, 130, 69, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(217, 130, 69, 0.45);
+    border-radius: 3px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .reset-btn.visible {
+    display: inline-block;
+  }
+  .reset-btn:hover {
+    background: var(--accent);
+    color: #0d0f13;
   }
   .legend-keys {
     display: flex;
@@ -220,9 +542,9 @@
   }
   .legend-dot {
     display: inline-block;
-    width: 10px;
+    width: 12px;
     height: 3px;
-    border-radius: 2px;
+    border-radius: 1px;
     margin-right: 5px;
     vertical-align: middle;
   }
@@ -237,17 +559,25 @@
   .pcard {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
     cursor: pointer;
     transition: border-color 0.15s, transform 0.12s;
   }
   .pcard:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
+  }
+  .pcard.selected-a {
+    border-color: var(--pressure);
+    box-shadow: inset 0 2px 0 var(--pressure);
+  }
+  .pcard.selected-b {
+    border-color: var(--flow);
+    box-shadow: inset 0 2px 0 var(--flow);
   }
   .pcard-head {
     display: flex;
@@ -257,16 +587,17 @@
   }
   .pcard-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: var(--text);
     line-height: 1.25;
   }
   .cat-tag {
-    font-size: 0.72rem;
+    font-family: var(--mono);
+    font-size: 0.69rem;
     font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
+    padding: 2px 6px;
+    border-radius: 3px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--muted);
@@ -277,10 +608,35 @@
     border-color: rgba(60, 198, 138, 0.35);
     color: var(--ok);
   }
-  .chart-box {
-    background: #10131a;
+  .pcard-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .micro-tag {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    background: var(--surface-3);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .micro-tag.style {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .micro-tag.roast {
+    color: var(--pressure);
+    border-color: rgba(230, 162, 76, 0.32);
+    background: rgba(230, 162, 76, 0.08);
+  }
+  .chart-box {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
     padding: 6px 6px 4px;
   }
   .chart-box svg {
@@ -292,7 +648,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     color: var(--muted);
     font-family: var(--mono);
   }
@@ -302,24 +658,56 @@
     justify-content: space-between;
     gap: 8px;
     margin-top: auto;
-    padding-top: 6px;
+    padding-top: 8px;
     border-top: 1px solid rgba(42, 49, 64, 0.6);
   }
   .pcard-author {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .pcard-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .cmp-mini {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s, background 0.14s, color 0.14s;
+  }
+  .cmp-mini:hover {
+    border-color: var(--flow);
+    color: var(--flow);
+  }
+  .cmp-mini.active-a {
+    background: rgba(230, 162, 76, 0.2);
+    border-color: var(--pressure);
+    color: var(--pressure);
+  }
+  .cmp-mini.active-b {
+    background: rgba(72, 198, 224, 0.18);
+    border-color: var(--flow);
+    color: var(--flow);
+  }
   .dl-mini {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--accent);
     background: rgba(217, 130, 69, 0.12);
     border: 1px solid rgba(217, 130, 69, 0.35);
-    border-radius: 6px;
-    padding: 4px 9px;
+    border-radius: 3px;
+    padding: 4px 8px;
     text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
@@ -333,7 +721,7 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 20px 22px;
     margin-bottom: 18px;
   }
@@ -356,12 +744,12 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 15px;
-    border-radius: 8px;
+    padding: 8px 14px;
+    border-radius: 4px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
@@ -386,7 +774,7 @@
   }
   .btn.sponsor:hover { background: #f466bc; border-color: #f466bc; }
   .kofi-badge-link { display: inline-flex; align-items: center; line-height: 0; }
-  .kofi-badge-link img { height: 36px; width: auto; border-radius: 8px; }
+  .kofi-badge-link img { height: 36px; width: auto; border-radius: 4px; }
 
   /* Modal */
   .modal-bg {
@@ -403,8 +791,8 @@
   .modal {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    max-width: 760px;
+    border-radius: 6px;
+    max-width: 780px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
@@ -422,18 +810,44 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 5px 11px;
     font-size: 0.9rem;
     cursor: pointer;
   }
   .close-btn:hover { border-color: var(--accent); }
   .modal .chart-box svg { height: 170px; }
+  .modal-match-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .modal-match-item {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 7px 10px;
+  }
+  .modal-match-item .mlabel {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .modal-match-item .mval {
+    font-size: 0.8rem;
+    color: var(--text);
+    font-weight: 600;
+  }
   table.stages {
     width: 100%;
     border-collapse: collapse;
     margin: 14px 0;
     font-size: 0.82rem;
+    min-width: 520px;
   }
   table.stages th, table.stages td {
     text-align: left;
@@ -443,7 +857,7 @@
   table.stages th {
     color: var(--muted);
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -454,7 +868,7 @@
     padding: 36px 20px;
     background: var(--surface);
     border: 1px dashed var(--border);
-    border-radius: 12px;
+    border-radius: 6px;
     color: var(--muted);
   }
   footer {
@@ -467,14 +881,21 @@
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
-  @media (max-width: 880px) {
+  @media (max-width: 920px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
+    .compare-controls { justify-content: flex-start; }
   }
-  @media (max-width: 620px) {
+  @media (max-width: 640px) {
     .topnav > a { flex: 1 1 calc(50% - 8px); }
     .topnav-kofi { flex: 1 1 100%; margin-top: 2px; }
     .grid { grid-template-columns: 1fr; }
     .search-input { width: 100%; flex: 1 1 100%; }
+    .filter-label { min-width: 100%; }
+    .slot-picker { width: 100%; }
+    .compare-select { width: 100%; max-width: none; flex: 1; }
+    .compare-chart-box svg { height: 185px; }
+    .modal-match-grid { grid-template-columns: 1fr; }
+    .modal { padding: 16px; }
   }
 </style>
 </head>
@@ -483,7 +904,7 @@
   <header>
     <div>
       <h1><span>YOUmod</span> Profile Library</h1>
-      <p class="subtitle">Browse, preview, and download all 46 built-in presets plus community espresso profiles.</p>
+      <p class="subtitle">Browse, filter by roast or burr geometry, compare curves side-by-side, and download all 46 built-in presets plus community espresso profiles.</p>
     </div>
     <div class="header-actions">
       <!-- Temporarily hidden until GitHub Sponsors is live:
@@ -504,22 +925,91 @@
     </a>
   </nav>
 
-  <div class="controls">
-    <div class="filter-pills" id="filterPills">
-      <button class="pill-btn active" data-filter="all">All</button>
-      <button class="pill-btn" data-filter="builtin">Built-in</button>
-      <button class="pill-btn" data-filter="community">Community</button>
-      <button class="pill-btn" data-filter="Meticulous">Meticulous</button>
-      <button class="pill-btn" data-filter="Decent">Decent</button>
-      <button class="pill-btn" data-filter="Antigravity">Antigravity</button>
-      <button class="pill-btn" data-filter="Lever">Lever</button>
-      <button class="pill-btn" data-filter="Turbo">Turbo</button>
+  <section class="controls" aria-label="Preset Filters">
+    <div class="controls-top">
+      <div class="filter-group" id="categoryFilters">
+        <span class="filter-label">Category</span>
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="builtin">Built-in</button>
+          <button type="button" class="filter-btn" data-filter="community">Community</button>
+          <button type="button" class="filter-btn" data-filter="Meticulous">Meticulous</button>
+          <button type="button" class="filter-btn" data-filter="Decent">Decent</button>
+          <button type="button" class="filter-btn" data-filter="Antigravity">Antigravity</button>
+          <button type="button" class="filter-btn" data-filter="Lever">Lever</button>
+          <button type="button" class="filter-btn" data-filter="Turbo">Turbo</button>
+        </div>
+      </div>
+      <input class="search-input" id="searchInput" type="search" placeholder="Search presets, style, roast, burr, authors…" aria-label="Search presets">
     </div>
-    <input class="search-input" id="searchInput" type="search" placeholder="Search profiles, notes, authors…">
-  </div>
+
+    <div class="smart-filters">
+      <div class="smart-row" id="styleFilters">
+        <span class="filter-label">Brew Style</span>
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" data-style="all">All</button>
+          <button type="button" class="filter-btn" data-style="Espresso">Espresso</button>
+          <button type="button" class="filter-btn" data-style="Lever & Declining">Lever &amp; Declining</button>
+          <button type="button" class="filter-btn" data-style="Blooming">Blooming</button>
+          <button type="button" class="filter-btn" data-style="Turbo & Soup">Turbo &amp; Soup</button>
+          <button type="button" class="filter-btn" data-style="Filter & Allonge">Filter &amp; Allonge</button>
+        </div>
+      </div>
+
+      <div class="smart-row" id="roastFilters">
+        <span class="filter-label">Roast Match</span>
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" data-roast="all">All</button>
+          <button type="button" class="filter-btn" data-roast="Light">Light</button>
+          <button type="button" class="filter-btn" data-roast="Medium">Medium</button>
+          <button type="button" class="filter-btn" data-roast="Dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="smart-row" id="burrFilters">
+        <span class="filter-label">Burr Match</span>
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" data-burr="all">All</button>
+          <button type="button" class="filter-btn" data-burr="Flat Clarity (MP/Unimodal)">Flat Clarity (MP/Unimodal)</button>
+          <button type="button" class="filter-btn" data-burr="Flat Hybrid & Classic">Flat Hybrid &amp; Classic</button>
+          <button type="button" class="filter-btn" data-burr="Conical">Conical</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="compare-panel" id="comparePanel" aria-label="Side-by-Side Preset Curve Comparison">
+    <div class="compare-bar">
+      <div class="compare-title-wrap">
+        <span class="compare-title">Curve Compare</span>
+        <span class="compare-hint" id="compareHint">Select 2 presets or click Compare on any card</span>
+      </div>
+      <div class="compare-controls">
+        <div class="slot-picker slot-a">
+          <span class="slot-key">A</span>
+          <select class="compare-select" id="compareSelectA" aria-label="Select Preset A">
+            <option value="">— Preset A —</option>
+          </select>
+        </div>
+        <button type="button" class="ctrl-btn" id="swapCompareBtn" title="Swap Preset A and Preset B" disabled>Swap A &harr; B</button>
+        <div class="slot-picker slot-b">
+          <span class="slot-key">B</span>
+          <select class="compare-select" id="compareSelectB" aria-label="Select Preset B">
+            <option value="">— Preset B —</option>
+          </select>
+        </div>
+        <button type="button" class="ctrl-btn danger" id="clearCompareBtn" disabled>Clear Compare</button>
+        <button type="button" class="ctrl-btn" id="toggleCompareBodyBtn" style="display:none;">Hide</button>
+      </div>
+    </div>
+    <div class="compare-body" id="compareBody"></div>
+  </section>
 
   <div class="legend-row">
-    <span id="shownCount">Loading profiles…</span>
+    <div class="count-wrap">
+      <span id="shownCount">Loading presets…</span>
+      <button type="button" class="reset-btn" id="resetFiltersBtn">Reset filters</button>
+    </div>
     <div class="legend-keys">
       <span><span class="legend-dot" style="background:var(--pressure)"></span>Pressure (bar)</span>
       <span><span class="legend-dot" style="background:var(--flow)"></span>Flow (ml/s)</span>
@@ -566,51 +1056,103 @@
 <script>
 (() => {
   let allProfiles = [];
+  const profileByKey = new Map();
+  const metaCache = new Map();
+  const simCache = new Map();
+
   let activeFilter = "all";
+  let activeStyle = "all";
+  let activeRoast = "all";
+  let activeBurr = "all";
   let searchQuery = "";
 
-  // Lightweight coupled puck-physics simulator for curve preview (matches on-device preview feel)
+  let compareA = "";
+  let compareB = "";
+  let compareView = "both"; // "both" | "pressure" | "flow"
+  let compareCollapsed = false;
+
+  function esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeGithubFileUrl(filePath) {
+    if (typeof filePath === "string" && /^[a-zA-Z0-9._/-]+$/.test(filePath) && !filePath.includes("..")) {
+      return `https://github.com/heytchap/YOUmod/blob/main/${filePath}`;
+    }
+    return "https://github.com/heytchap/YOUmod/tree/main/profiles";
+  }
+
+  function profileKey(prof) {
+    return String(prof.id || prof.name || "");
+  }
+
+  function fmtNum(n, digits = 1) {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "0";
+    return Number(num.toFixed(digits)).toString();
+  }
+
+  function cToF(c) {
+    return (Number(c) * 9) / 5 + 32;
+  }
+
+  // Lightweight coupled puck-physics simulator for curve preview & comparison
   function simulateProfile(prof) {
+    const key = profileKey(prof);
+    if (simCache.has(key)) return simCache.get(key);
+
     const dt = 0.25;
     let t = 0, vol = 0, p = 0, f = 0, fill = 0;
-    const maxTime = Math.min(prof.max_time_s || 60, 90);
-    const maxVol = prof.max_vol_ml || 120;
-    const pmax = prof.pmax_bar || 10;
+    const maxTime = Math.min(Number(prof.max_time_s) || 60, 180);
+    const maxVol = Number(prof.max_vol_ml) || 120;
+    const pmax = Number(prof.pmax_bar) || 10;
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
     const pts = [];
     const bounds = [];
+    let peakP = 0;
+    let peakF = 0;
 
-    for (let si = 0; si < prof.stages.length; si++) {
-      const st = prof.stages[si];
+    for (let si = 0; si < stages.length; si++) {
+      const st = stages[si];
       const t0 = t, v0 = vol, p0 = p, f0 = f;
       if (si > 0) bounds.push(t);
-      const ramp = Math.max(0, st.ramp_s || 0);
+      const ramp = Math.max(0, Number(st.ramp_s) || 0);
       let stageMaxT = 60;
       for (const ex of (st.exits || [])) {
-        if (ex.kind === "time" && ex.value > 0) stageMaxT = Math.min(stageMaxT, ex.value);
+        if (ex.kind === "time" && Number(ex.value) > 0) {
+          stageMaxT = Math.min(stageMaxT, Number(ex.value));
+        }
       }
 
       while (t - t0 < stageMaxT && t < maxTime && vol < maxVol) {
         const ts = t - t0;
         const alpha = (st.shape === "linear" && ramp > 0) ? Math.min(1, ts / ramp) : 1;
-        // Headspace fill + puck resistance model
         const sat = Math.min(1, fill / 26.0);
-        const R = 1.0 + 2.8 * sat * sat; // bar / (ml/s)
+        const R = 1.0 + 2.8 * sat * sat;
+
+        const targetVal = Number(st.target) || 0;
+        const limitVal = Number(st.limit) || 0;
 
         if (st.mode === "pressure") {
-          const targetP = p0 + (st.target - p0) * alpha;
+          const targetP = p0 + (targetVal - p0) * alpha;
           let cmdP = Math.min(targetP, pmax);
           let estF = cmdP / R;
-          if (st.limit > 0 && estF > st.limit) {
-            estF = st.limit;
+          if (limitVal > 0 && estF > limitVal) {
+            estF = limitVal;
             cmdP = estF * R;
           }
           p += (cmdP - p) * 0.45;
           f += (estF - f) * 0.45;
         } else if (st.mode === "flow") {
-          const targetF = f0 + (st.target - f0) * alpha;
+          const targetF = f0 + (targetVal - f0) * alpha;
           let estP = targetF * R;
           let cmdF = targetF;
-          const capP = st.limit > 0 ? Math.min(st.limit, pmax) : pmax;
+          const capP = limitVal > 0 ? Math.min(limitVal, pmax) : pmax;
           if (estP > capP) {
             estP = capP;
             cmdF = estP / R;
@@ -618,8 +1160,7 @@
           p += (estP - p) * 0.45;
           f += (cmdF - f) * 0.45;
         } else {
-          // duty %
-          const d = Math.max(0, Math.min(100, st.target)) / 100;
+          const d = Math.max(0, Math.min(100, targetVal)) / 100;
           const cmdP = d * pmax;
           const cmdF = cmdP / R;
           p += (cmdP - p) * 0.35;
@@ -629,12 +1170,15 @@
         fill += f * dt;
         vol += f * dt;
         t += dt;
-        pts.push({ t, p: Math.max(0, p), f: Math.max(0, f) });
+        const cp = Math.max(0, p);
+        const cf = Math.max(0, f);
+        if (cp > peakP) peakP = cp;
+        if (cf > peakF) peakF = cf;
+        pts.push({ t, p: cp, f: cf });
 
-        // Check exits
         let hit = false;
         for (const ex of (st.exits || [])) {
-          const v = ex.value;
+          const v = Number(ex.value) || 0;
           if (ex.kind === "time" && (t - t0) >= v) hit = true;
           else if (ex.kind === "volume" && (vol - v0) >= v) hit = true;
           else if (ex.kind === "total_volume" && vol >= v) hit = true;
@@ -648,7 +1192,239 @@
       }
       if (t >= maxTime || vol >= maxVol) break;
     }
-    return { pts, bounds, totalT: Math.max(t, 10) };
+
+    const res = {
+      pts,
+      bounds,
+      actualT: t,
+      totalT: Math.max(t, 10),
+      estVol: vol,
+      peakP,
+      peakF,
+    };
+    simCache.set(key, res);
+    return res;
+  }
+
+  function detectBloom(prof) {
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    let totalBloomS = 0;
+    let hasBloom = false;
+    let hasPressureDropSoak = false;
+    for (let i = 0; i < stages.length; i++) {
+      const st = stages[i];
+      const targetVal = Number(st.target) || 0;
+      const isPause = (st.mode === "flow" && targetVal <= 0.3) || (st.mode === "duty" && targetVal === 0);
+      if (!isPause) continue;
+      let tExit = 0;
+      let pUnder = false;
+      for (const ex of (st.exits || [])) {
+        if (ex.kind === "time" && Number(ex.value) > 0) tExit = Math.max(tExit, Number(ex.value));
+        if (ex.kind === "pressure_under") pUnder = true;
+      }
+      if (tExit >= 3 || pUnder) {
+        hasBloom = true;
+        totalBloomS += tExit;
+        if (pUnder) hasPressureDropSoak = true;
+      }
+    }
+    return { hasBloom, totalBloomS, hasPressureDropSoak };
+  }
+
+  function getPeakTargetPressure(prof, sim) {
+    const pmax = Number(prof.pmax_bar) || 10;
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    let maxPressStage = 0;
+    let maxFlowCap = 0;
+    for (const st of stages) {
+      const targetVal = Number(st.target) || 0;
+      const limitVal = Number(st.limit) || 0;
+      if (st.mode === "pressure" && targetVal > maxPressStage) {
+        maxPressStage = Math.min(targetVal, pmax);
+      } else if (st.mode === "flow" && limitVal > 0) {
+        maxFlowCap = Math.max(maxFlowCap, Math.min(limitVal, pmax));
+      } else if (st.mode === "duty" && targetVal > 0) {
+        maxFlowCap = Math.max(maxFlowCap, (targetVal / 100) * pmax);
+      }
+    }
+    if (maxPressStage > 0 && maxPressStage >= maxFlowCap) return { value: maxPressStage, isCap: false };
+    if (maxFlowCap > 0) return { value: maxFlowCap, isCap: true };
+    const fallback = sim && Number.isFinite(sim.peakP) && sim.peakP > 0 ? Math.min(sim.peakP, pmax) : pmax;
+    return { value: fallback, isCap: true };
+  }
+
+  function hasDecliningPressure(prof) {
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    let peak = 0;
+    for (const st of stages) {
+      if (st.mode === "pressure") {
+        const t = Number(st.target) || 0;
+        if (t > peak) peak = t;
+        else if (peak >= 6.0 && (peak - t) >= 1.5) return true;
+      }
+    }
+    return false;
+  }
+
+  function summarizeStages(prof) {
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    if (stages.length === 0) return "—";
+    const tokens = [];
+    let prevPressure = 0;
+
+    for (let i = 0; i < stages.length; i++) {
+      const st = stages[i];
+      const target = Number(st.target) || 0;
+      const exits = st.exits || [];
+      const timeEx = exits.find((ex) => ex.kind === "time" && Number(ex.value) > 0);
+      const pOverEx = exits.find((ex) => ex.kind === "pressure_over");
+
+      if ((st.mode === "flow" && target <= 0.3) || (st.mode === "duty" && target === 0)) {
+        const dur = timeEx ? ` ${fmtNum(timeEx.value, 0)}s` : "";
+        tokens.push(`Bloom${dur}`);
+      } else if (st.mode === "flow") {
+        if (i === 0 && (target >= 3.5 || pOverEx)) {
+          tokens.push(`Fill ${fmtNum(target)}ml/s`);
+        } else {
+          const cap = Number(st.limit) > 0 ? ` ≤${fmtNum(st.limit)}b` : "";
+          tokens.push(`Flow ${fmtNum(target)}ml/s${cap}`);
+        }
+      } else if (st.mode === "pressure") {
+        if (i === 0 && target <= 3.5) {
+          tokens.push(`PI ${fmtNum(target)}b`);
+        } else if (prevPressure >= 6.0 && target <= prevPressure - 1.5) {
+          tokens.push(`↓${fmtNum(target)}b`);
+        } else {
+          tokens.push(`${fmtNum(target)}b`);
+        }
+        if (target > prevPressure) prevPressure = target;
+      } else {
+        tokens.push(`Duty ${fmtNum(target, 0)}%`);
+      }
+    }
+
+    // Deduplicate consecutive identical tokens cleanly (e.g. pulsed/repeated holds)
+    const compact = [];
+    for (const tok of tokens) {
+      if (compact.length > 0 && compact[compact.length - 1].label === tok) {
+        compact[compact.length - 1].count += 1;
+      } else {
+        compact.push({ label: tok, count: 1 });
+      }
+    }
+    const formatted = compact.map((c) => (c.count > 1 ? `${c.label} ×${c.count}` : c.label));
+    if (formatted.length <= 5) return formatted.join(" → ");
+    return `${formatted.slice(0, 3).join(" → ")} → … → ${formatted[formatted.length - 1]}`;
+  }
+
+  function classifyProfile(prof) {
+    const key = profileKey(prof);
+    if (metaCache.has(key)) return metaCache.get(key);
+
+    const sim = simulateProfile(prof);
+    const nameNotes = `${prof.name || ""} ${prof.notes || ""}`.toLowerCase();
+    const temp = Number(prof.temp_c) || 92;
+    const pmax = Number(prof.pmax_bar) || 10;
+    const maxVol = Number(prof.max_vol_ml) || 110;
+    const maxTime = Number(prof.max_time_s) || 60;
+    const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    const bloom = detectBloom(prof);
+    const peakP = getPeakTargetPressure(prof, sim);
+    const declining = hasDecliningPressure(prof);
+    const maxFlowTarget = stages.reduce((m, s) => (s.mode === "flow" ? Math.max(m, Number(s.target) || 0) : m), 0);
+
+    // 1. Brew Styles
+    const styles = [];
+    const isFilterAllonge = maxVol >= 150 || pmax <= 4.0 || /filter|allonge|icbinf|pour-over/.test(nameNotes);
+    const isBlooming = bloom.hasBloom || /bloom/.test(nameNotes);
+    const isTurboSoup = !isFilterAllonge && (
+      /turbo|soup|low[- ]contact|extractamundo|weis/.test(nameNotes) ||
+      pmax <= 5.5 ||
+      (maxTime <= 45 && maxFlowTarget >= 4.0 && peakP.value <= 6.5 && !/degassed/.test(nameNotes))
+    );
+    const isLeverDeclining = !isFilterAllonge && (
+      /lever|londinium|cremina|lrv|decline/.test(nameNotes) ||
+      (declining && !isTurboSoup)
+    );
+    const isEspresso = !isFilterAllonge && (
+      /espresso|italian|e61|ristretto|slayer|default|best overall|scott rao|adaptive|d-flow|a-flow|mizen|degassed|concentrate|psph|phps|10 to 6|gentle & sweet/.test(nameNotes) ||
+      (!isTurboSoup && !isBlooming && !isLeverDeclining)
+    );
+
+    if (isFilterAllonge) styles.push("Filter & Allonge");
+    if (isTurboSoup) styles.push("Turbo & Soup");
+    if (isBlooming) styles.push("Blooming");
+    if (isLeverDeclining) styles.push("Lever & Declining");
+    if (isEspresso) styles.push("Espresso");
+    if (styles.length === 0) styles.push("Espresso");
+    const primaryStyle = styles[0];
+
+    // 2. Roast Match (Light / Medium / Dark)
+    const roasts = [];
+    if (prof.roast) {
+      const r = String(prof.roast).toLowerCase();
+      if (/light/.test(r)) roasts.push("Light");
+      if (/med/.test(r)) roasts.push("Medium");
+      if (/dark/.test(r)) roasts.push("Dark");
+    }
+    if (roasts.length === 0) {
+      const darkClassic = /italian|e61|cremina|ristretto|80's|degassed|concentrate|psph|phps|exdos/.test(nameNotes);
+      const lightSpecialist = isFilterAllonge || /soup|weis|10 to 6|high extraction|decent blooming|substance|low[- ]contact|turbo bloom/.test(nameNotes);
+
+      if (
+        temp >= 93.5 ||
+        (temp >= 92.0 && !darkClassic && (isFilterAllonge || isTurboSoup || isBlooming || /mizen|slayer|adaptive|flow|modern|rao|londinium|default|best/.test(nameNotes)))
+      ) {
+        roasts.push("Light");
+      }
+      if (
+        !lightSpecialist && (
+          (temp >= 88.0 && temp <= 93.0) ||
+          (temp === 94.0 && isLeverDeclining) ||
+          /medium|londinium|e61|italian|default|best|cremina|slayer|adaptive|flow|lrv|gentle|degassed|concentrate|rao/.test(nameNotes)
+        )
+      ) {
+        roasts.push("Medium");
+      }
+      if (temp <= 91.5 || (temp <= 93.0 && /italian|e61|cremina|ristretto|80's/.test(nameNotes))) {
+        roasts.push("Dark");
+      }
+      if (/turbo 6-bar|extractamundo|rao allonge/.test(nameNotes) && !roasts.includes("Medium")) {
+        roasts.push("Medium");
+      }
+      if (roasts.length === 0) {
+        roasts.push(temp >= 93 ? "Light" : temp <= 89 ? "Dark" : "Medium");
+      }
+    }
+
+    // 3. Burr Match
+    const burrs = [];
+    const clarityMatch = isFilterAllonge || isTurboSoup || (isBlooming && temp >= 90) ||
+      /mizen|adaptive|a-flow|d-flow|modern|default|best overall|scott rao|slayer|10 to 6|94c trad/.test(nameNotes);
+    const classicFlatMatch = !isFilterAllonge && (
+      isLeverDeclining || isEspresso || /extractamundo|easy blooming|pre-comp|turbo 6-bar|exdos/.test(nameNotes)
+    );
+    const conicalMatch = !isFilterAllonge && !isTurboSoup && (
+      /lever|londinium|cremina|lrv|slayer|italian|e61|ristretto|80's|gentle|phps|psph|exdos|degassed|concentrate|default|best overall|scott rao|d-flow|adaptive/.test(nameNotes)
+    );
+
+    if (clarityMatch) burrs.push("Flat Clarity (MP/Unimodal)");
+    if (classicFlatMatch) burrs.push("Flat Hybrid & Classic");
+    if (conicalMatch) burrs.push("Conical");
+    if (burrs.length === 0) burrs.push("Flat Hybrid & Classic");
+
+    const meta = {
+      primaryStyle,
+      styles,
+      roasts,
+      burrs,
+      bloom,
+      peakP,
+      stageSummary: summarizeStages(prof),
+      estDurationS: sim.actualT,
+    };
+    metaCache.set(key, meta);
+    return meta;
   }
 
   function renderCurveSVG(prof, detailed = false) {
@@ -684,19 +1460,458 @@
     }
     let timeAxis = "";
     if (detailed) {
-      const step = totalT > 50 ? 15 : 10;
+      const step = totalT > 120 ? 30 : totalT > 60 ? 15 : 10;
       for (let s = 0; s <= totalT; s += step) {
         timeAxis += `<text x="${xOf(s).toFixed(1)}" y="${H - 4}" fill="#7f8ba0" font-size="10" text-anchor="middle">${s}s</text>`;
       }
     }
 
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prof.name)} pressure and flow curve">
       ${grid}
       ${stageLines}
       <path d="${fPath}" fill="none" stroke="#48c6e0" stroke-width="${detailed ? 2.2 : 1.7}" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${pPath}" fill="none" stroke="#e6a24c" stroke-width="${detailed ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round"/>
       ${timeAxis}
     </svg>`;
+  }
+
+  function renderCompareSVG(profA, profB, viewMode) {
+    const simA = profA ? simulateProfile(profA) : null;
+    const simB = profB ? simulateProfile(profB) : null;
+    const maxT = Math.max(simA ? simA.totalT : 10, simB ? simB.totalT : 10, 15);
+
+    const W = 760;
+    const H = 216;
+    const padL = 38;
+    const padR = 38;
+    const padT = 16;
+    const padB = 26;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const maxP = 11.0;
+    const maxF = 8.0;
+
+    const xOf = (t) => padL + (t / maxT) * pw;
+    const yP = (p) => padT + ph - (Math.min(p, maxP) / maxP) * ph;
+    const yF = (f) => padT + ph - (Math.min(f, maxF) / maxF) * ph;
+
+    let grid = "";
+    // Baseline & top border
+    grid += `<line x1="${padL}" y1="${padT + ph}" x2="${W - padR}" y2="${padT + ph}" stroke="#2e374a" stroke-width="1"/>`;
+
+    // Left Pressure grid & axis labels
+    if (viewMode !== "flow") {
+      for (const g of [3, 6, 9]) {
+        const y = yP(g).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#232a38" stroke-width="1" stroke-dasharray="3,3"/>`;
+        grid += `<text x="${padL - 7}" y="${Number(y) + 3}" fill="#e6a24c" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">${g}b</text>`;
+      }
+      grid += `<text x="${padL - 7}" y="${padT - 4}" fill="#9aa4b6" font-size="9" font-family="ui-monospace,monospace" text-anchor="end">BAR</text>`;
+    }
+
+    // Right Flow axis labels
+    if (viewMode !== "pressure") {
+      for (const g of [2, 4, 6, 8]) {
+        const y = yF(g).toFixed(1);
+        if (viewMode === "flow") {
+          grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#232a38" stroke-width="1" stroke-dasharray="3,3"/>`;
+        }
+        grid += `<text x="${W - padR + 7}" y="${Number(y) + 3}" fill="#48c6e0" font-size="10" font-family="ui-monospace,monospace" text-anchor="start">${g}</text>`;
+      }
+      grid += `<text x="${W - padR + 7}" y="${padT - 4}" fill="#9aa4b6" font-size="9" font-family="ui-monospace,monospace" text-anchor="start">ML/S</text>`;
+    }
+
+    // Synchronized time axis ticks
+    const step = maxT > 120 ? 30 : maxT > 70 ? 15 : maxT > 35 ? 10 : 5;
+    let timeAxis = "";
+    for (let s = 0; s <= maxT + 0.01; s += step) {
+      const x = xOf(Math.min(s, maxT)).toFixed(1);
+      timeAxis += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="#1c2230" stroke-width="1"/>`;
+      timeAxis += `<text x="${x}" y="${H - 7}" fill="#8e99ae" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">${Math.round(s)}s</text>`;
+    }
+
+    // Stage boundary ticks (top edge for A, bottom edge for B)
+    let stageTicks = "";
+    if (simA) {
+      for (const bt of simA.bounds) {
+        const x = xOf(bt).toFixed(1);
+        stageTicks += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + 6}" stroke="#e6a24c" stroke-width="1.3" stroke-opacity="0.7"/>`;
+      }
+    }
+    if (simB) {
+      for (const bt of simB.bounds) {
+        const x = xOf(bt).toFixed(1);
+        stageTicks += `<line x1="${x}" y1="${padT + ph - 6}" x2="${x}" y2="${padT + ph}" stroke="#48c6e0" stroke-width="1.3" stroke-opacity="0.7"/>`;
+      }
+    }
+
+    let paths = "";
+    // Flow paths first (underneath pressure paths)
+    if (viewMode !== "pressure") {
+      if (simA && simA.pts.length > 0) {
+        const fA = simA.pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yF(pt.f).toFixed(1)}`).join(" ");
+        paths += `<path d="${fA}" fill="none" stroke="#f3c87c" stroke-width="${viewMode === "flow" ? 2.6 : 1.7}" stroke-opacity="${viewMode === "flow" ? 0.98 : 0.72}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      if (simB && simB.pts.length > 0) {
+        const fB = simB.pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yF(pt.f).toFixed(1)}`).join(" ");
+        paths += `<path d="${fB}" fill="none" stroke="#7de2f4" stroke-width="${viewMode === "flow" ? 2.6 : 1.7}" stroke-dasharray="${viewMode === "flow" ? "7,4" : "3,3"}" stroke-opacity="${viewMode === "flow" ? 0.98 : 0.82}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+    // Pressure paths on top
+    if (viewMode !== "flow") {
+      if (simA && simA.pts.length > 0) {
+        const pA = simA.pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yP(pt.p).toFixed(1)}`).join(" ");
+        paths += `<path d="${pA}" fill="none" stroke="#e6a24c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      if (simB && simB.pts.length > 0) {
+        const pB = simB.pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yP(pt.p).toFixed(1)}`).join(" ");
+        paths += `<path d="${pB}" fill="none" stroke="#48c6e0" stroke-width="2.6" stroke-dasharray="7,4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+
+    // End-of-shot vertical markers when both presets are loaded
+    let endMarkers = "";
+    if (simA && simB) {
+      const xA = xOf(simA.actualT);
+      const xB = xOf(simB.actualT);
+      endMarkers += `<line x1="${xA.toFixed(1)}" y1="${padT}" x2="${xA.toFixed(1)}" y2="${padT + ph}" stroke="#e6a24c" stroke-width="1" stroke-opacity="0.35"/>`;
+      endMarkers += `<line x1="${xB.toFixed(1)}" y1="${padT}" x2="${xB.toFixed(1)}" y2="${padT + ph}" stroke="#48c6e0" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.45"/>`;
+    }
+
+    const labelText = profA && profB
+      ? `Curve comparison: ${profA.name} versus ${profB.name}`
+      : `Curve preview: ${(profA || profB).name}`;
+
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(labelText)}">
+      ${timeAxis}
+      ${grid}
+      ${endMarkers}
+      ${stageTicks}
+      ${paths}
+    </svg>`;
+  }
+
+  function formatDelta(valA, valB, unit, digits = 1) {
+    const diff = Number(valB) - Number(valA);
+    if (!Number.isFinite(diff)) return { text: "—", cls: "delta-same" };
+    if (Math.abs(diff) < Math.pow(10, -(digits + 1))) {
+      return { text: `0${unit ? " " + unit : ""} (same)`, cls: "delta-same" };
+    }
+    const sign = diff > 0 ? "+" : "−";
+    const absStr = Math.abs(diff).toFixed(digits);
+    return {
+      text: `${sign}${absStr}${unit ? " " + unit : ""}`,
+      cls: diff > 0 ? "delta-pos" : "delta-neg",
+    };
+  }
+
+  function formatBloomLabel(bloom) {
+    if (!bloom || !bloom.hasBloom) return "No";
+    if (bloom.totalBloomS > 0) return `Yes (${fmtNum(bloom.totalBloomS, 0)}s)`;
+    if (bloom.hasPressureDropSoak) return "Yes (pressure soak)";
+    return "Yes";
+  }
+
+  function computeComparisonData(profA, profB) {
+    const metaA = classifyProfile(profA);
+    const metaB = classifyProfile(profB);
+
+    const tempAC = Number(profA.temp_c) || 0;
+    const tempBC = Number(profB.temp_c) || 0;
+    const dTempC = tempBC - tempAC;
+    const dTempF = (dTempC * 9) / 5;
+    let tempDelta;
+    if (Math.abs(dTempC) < 0.05) {
+      tempDelta = { text: "0.0°C (same)", cls: "delta-same" };
+    } else {
+      const s = dTempC > 0 ? "+" : "−";
+      tempDelta = {
+        text: `${s}${Math.abs(dTempC).toFixed(1)}°C (${s}${Math.abs(dTempF).toFixed(1)}°F)`,
+        cls: dTempC > 0 ? "delta-pos" : "delta-neg",
+      };
+    }
+
+    const peakDelta = formatDelta(metaA.peakP.value, metaB.peakP.value, "bar", 1);
+    const durDelta = formatDelta(metaA.estDurationS, metaB.estDurationS, "s", 1);
+    const volDelta = formatDelta(Number(profA.max_vol_ml) || 0, Number(profB.max_vol_ml) || 0, "ml", 0);
+    const stgDelta = formatDelta((profA.stages || []).length, (profB.stages || []).length, "stg", 0);
+
+    let bloomDelta;
+    if (metaA.bloom.hasBloom && metaB.bloom.hasBloom) {
+      const bDiff = metaB.bloom.totalBloomS - metaA.bloom.totalBloomS;
+      bloomDelta = Math.abs(bDiff) < 0.5
+        ? { text: "Both (same dur.)", cls: "delta-same" }
+        : { text: `Both (${bDiff > 0 ? "+" : "−"}${Math.abs(bDiff).toFixed(0)}s)`, cls: bDiff > 0 ? "delta-pos" : "delta-neg" };
+    } else if (metaA.bloom.hasBloom) {
+      bloomDelta = { text: "A only", cls: "delta-neg" };
+    } else if (metaB.bloom.hasBloom) {
+      bloomDelta = { text: "B only", cls: "delta-pos" };
+    } else {
+      bloomDelta = { text: "Neither", cls: "delta-same" };
+    }
+
+    const catDelta = profA.category === profB.category
+      ? { text: "Same", cls: "delta-same" }
+      : { text: "Different", cls: "delta-same" };
+
+    const styleDelta = metaA.primaryStyle === metaB.primaryStyle
+      ? { text: "Same style", cls: "delta-same" }
+      : { text: "Different", cls: "delta-same" };
+
+    return {
+      metaA,
+      metaB,
+      tempAStr: `${tempAC.toFixed(1)}°C / ${cToF(tempAC).toFixed(1)}°F`,
+      tempBStr: `${tempBC.toFixed(1)}°C / ${cToF(tempBC).toFixed(1)}°F`,
+      tempDelta,
+      peakAStr: `${metaA.peakP.value.toFixed(1)} bar${metaA.peakP.isCap ? " (cap)" : ""}`,
+      peakBStr: `${metaB.peakP.value.toFixed(1)} bar${metaB.peakP.isCap ? " (cap)" : ""}`,
+      peakDelta,
+      durAStr: `${metaA.estDurationS.toFixed(1)}s`,
+      durBStr: `${metaB.estDurationS.toFixed(1)}s`,
+      durDelta,
+      volAStr: `${Number(profA.max_vol_ml) || 0} ml`,
+      volBStr: `${Number(profB.max_vol_ml) || 0} ml`,
+      volDelta,
+      stgAStr: String((profA.stages || []).length),
+      stgBStr: String((profB.stages || []).length),
+      stgDelta,
+      bloomAStr: formatBloomLabel(metaA.bloom),
+      bloomBStr: formatBloomLabel(metaB.bloom),
+      bloomDelta,
+      catDelta,
+      styleDelta,
+    };
+  }
+
+  function populateCompareDropdowns() {
+    const selA = document.getElementById("compareSelectA");
+    const selB = document.getElementById("compareSelectB");
+    const sorted = [...allProfiles].sort((a, b) => a.name.localeCompare(b.name));
+
+    const buildOpts = (placeholder, selectedVal) => {
+      let html = `<option value="">${esc(placeholder)}</option>`;
+      for (const p of sorted) {
+        const k = profileKey(p);
+        const sel = k === selectedVal ? " selected" : "";
+        html += `<option value="${esc(k)}"${sel}>${esc(p.name)} (${esc(p.category)})</option>`;
+      }
+      return html;
+    };
+
+    selA.innerHTML = buildOpts("— Preset A —", compareA);
+    selB.innerHTML = buildOpts("— Preset B —", compareB);
+  }
+
+  function renderComparePanel() {
+    const panel = document.getElementById("comparePanel");
+    const body = document.getElementById("compareBody");
+    const hint = document.getElementById("compareHint");
+    const swapBtn = document.getElementById("swapCompareBtn");
+    const clearBtn = document.getElementById("clearCompareBtn");
+    const toggleBtn = document.getElementById("toggleCompareBodyBtn");
+    const selA = document.getElementById("compareSelectA");
+    const selB = document.getElementById("compareSelectB");
+
+    selA.value = compareA;
+    selB.value = compareB;
+
+    const profA = compareA ? profileByKey.get(compareA) : null;
+    const profB = compareB ? profileByKey.get(compareB) : null;
+    const hasAny = Boolean(profA || profB);
+    const hasBoth = Boolean(profA && profB);
+
+    panel.classList.toggle("has-selection", hasAny);
+    swapBtn.disabled = !hasAny;
+    clearBtn.disabled = !hasAny;
+    toggleBtn.style.display = hasAny ? "inline-block" : "none";
+    toggleBtn.textContent = compareCollapsed ? "Show" : "Hide";
+
+    if (!hasAny) {
+      hint.textContent = "Select 2 presets or click Compare on any card";
+      body.classList.remove("open");
+      body.innerHTML = "";
+      return;
+    }
+
+    if (hasBoth) {
+      hint.textContent = `${profA.name} vs ${profB.name}`;
+    } else {
+      const picked = profA || profB;
+      const missingSlot = profA ? "B" : "A";
+      hint.textContent = `${picked.name} selected — choose Preset ${missingSlot}`;
+    }
+
+    if (compareCollapsed) {
+      body.classList.remove("open");
+      return;
+    }
+
+    body.classList.add("open");
+
+    if (!hasBoth) {
+      const slotLabel = profA ? "A" : "B";
+      const missingSlot = profA ? "B" : "A";
+      const picked = profA || profB;
+      body.innerHTML = `
+        <div class="compare-chart-box">
+          ${renderCompareSVG(profA, profB, compareView)}
+        </div>
+        <div class="compare-notice">
+          <span><strong>Preset ${esc(slotLabel)}: ${esc(picked.name)}</strong> is loaded. Choose <strong>Preset ${esc(missingSlot)}</strong> from the dropdown above or click <strong>Compare</strong> on any card below to overlay curves and calculate deltas.</span>
+        </div>
+      `;
+      return;
+    }
+
+    const cmp = computeComparisonData(profA, profB);
+
+    body.innerHTML = `
+      <div class="compare-chart-head">
+        <div class="compare-legend">
+          <span class="cleg-item">
+            <span class="cleg-swatch a-p"></span>
+            <strong>A: ${esc(profA.name)}</strong>
+            <span class="cleg-sub">(solid: P bold, F thin)</span>
+          </span>
+          <span class="cleg-item">
+            <span class="cleg-swatch b-p"></span>
+            <strong>B: ${esc(profB.name)}</strong>
+            <span class="cleg-sub">(dashed: P bold, F dotted)</span>
+          </span>
+        </div>
+        <div class="metric-toggle" id="compareMetricToggle">
+          <button type="button" class="filter-btn${compareView === "both" ? " active" : ""}" data-view="both">Pressure + Flow</button>
+          <button type="button" class="filter-btn${compareView === "pressure" ? " active" : ""}" data-view="pressure">Pressure</button>
+          <button type="button" class="filter-btn${compareView === "flow" ? " active" : ""}" data-view="flow">Flow</button>
+        </div>
+      </div>
+
+      <div class="compare-chart-box">
+        ${renderCompareSVG(profA, profB, compareView)}
+      </div>
+
+      <div class="table-scroll">
+        <table class="delta-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="col-a">A &middot; ${esc(profA.name)}</th>
+              <th class="col-b">B &middot; ${esc(profB.name)}</th>
+              <th>Delta (&Delta; B &minus; A)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="metric-name">Category</td>
+              <td>${esc(profA.category)}</td>
+              <td>${esc(profB.category)}</td>
+              <td class="delta-cell ${esc(cmp.catDelta.cls)}">${esc(cmp.catDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Brew Style</td>
+              <td>${esc(cmp.metaA.styles.join(" · "))}</td>
+              <td>${esc(cmp.metaB.styles.join(" · "))}</td>
+              <td class="delta-cell ${esc(cmp.styleDelta.cls)}">${esc(cmp.styleDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Brew Temp</td>
+              <td class="val-mono">${esc(cmp.tempAStr)}</td>
+              <td class="val-mono">${esc(cmp.tempBStr)}</td>
+              <td class="delta-cell ${esc(cmp.tempDelta.cls)}">${esc(cmp.tempDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Peak Target Pressure</td>
+              <td class="val-mono">${esc(cmp.peakAStr)}</td>
+              <td class="val-mono">${esc(cmp.peakBStr)}</td>
+              <td class="delta-cell ${esc(cmp.peakDelta.cls)}">${esc(cmp.peakDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Est. Duration</td>
+              <td class="val-mono">${esc(cmp.durAStr)}</td>
+              <td class="val-mono">${esc(cmp.durBStr)}</td>
+              <td class="delta-cell ${esc(cmp.durDelta.cls)}">${esc(cmp.durDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Stop Volume</td>
+              <td class="val-mono">${esc(cmp.volAStr)}</td>
+              <td class="val-mono">${esc(cmp.volBStr)}</td>
+              <td class="delta-cell ${esc(cmp.volDelta.cls)}">${esc(cmp.volDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Stage Count</td>
+              <td class="val-mono">${esc(cmp.stgAStr)}</td>
+              <td class="val-mono">${esc(cmp.stgBStr)}</td>
+              <td class="delta-cell ${esc(cmp.stgDelta.cls)}">${esc(cmp.stgDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Bloom / Soak</td>
+              <td class="val-mono">${esc(cmp.bloomAStr)}</td>
+              <td class="val-mono">${esc(cmp.bloomBStr)}</td>
+              <td class="delta-cell ${esc(cmp.bloomDelta.cls)}">${esc(cmp.bloomDelta.text)}</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Roast / Burr Match</td>
+              <td>${esc(cmp.metaA.roasts.join("/"))} &middot; ${esc(cmp.metaA.burrs.map(shortBurr).join(", "))}</td>
+              <td>${esc(cmp.metaB.roasts.join("/"))} &middot; ${esc(cmp.metaB.burrs.map(shortBurr).join(", "))}</td>
+              <td class="delta-cell delta-same">—</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Key Stage Summary</td>
+              <td class="stage-sum-cell">${esc(cmp.metaA.stageSummary)}</td>
+              <td class="stage-sum-cell">${esc(cmp.metaB.stageSummary)}</td>
+              <td class="delta-cell delta-same">${esc(cmp.stgAStr)} vs ${esc(cmp.stgBStr)} stg</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="compare-foot-actions">
+        <button type="button" class="ctrl-btn" id="inspectCompareABtn">Inspect A: ${esc(profA.name)}</button>
+        <button type="button" class="ctrl-btn" id="inspectCompareBBtn">Inspect B: ${esc(profB.name)}</button>
+      </div>
+    `;
+
+    document.getElementById("compareMetricToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-view]");
+      if (!btn) return;
+      compareView = btn.dataset.view;
+      renderComparePanel();
+    });
+    document.getElementById("inspectCompareABtn").onclick = () => openModal(profA);
+    document.getElementById("inspectCompareBBtn").onclick = () => openModal(profB);
+  }
+
+  function shortBurr(burrLabel) {
+    if (burrLabel.includes("Clarity")) return "Flat MP";
+    if (burrLabel.includes("Hybrid")) return "Flat Classic";
+    return "Conical";
+  }
+
+  function toggleCompareProfile(prof) {
+    const key = profileKey(prof);
+    compareCollapsed = false;
+    if (compareA === key) {
+      compareA = "";
+    } else if (compareB === key) {
+      compareB = "";
+    } else if (!compareA) {
+      compareA = key;
+    } else if (!compareB) {
+      compareB = key;
+    } else {
+      compareB = key;
+    }
+    renderComparePanel();
+    renderGrid();
+
+    if (compareA && compareB) {
+      const panel = document.getElementById("comparePanel");
+      const rect = panel.getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight * 0.65) {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
   }
 
   function formatExit(ex) {
@@ -729,7 +1944,8 @@
   }
 
   function openModal(prof) {
-    const rows = prof.stages.map((st, idx) => {
+    const meta = classifyProfile(prof);
+    const rows = (prof.stages || []).map((st, idx) => {
       const unit = st.mode === "pressure" ? "bar" : (st.mode === "flow" ? "ml/s" : "%");
       const limUnit = st.mode === "flow" ? "bar" : "ml/s";
       const lim = st.limit > 0 ? `${st.limit} ${limUnit}` : "—";
@@ -738,66 +1954,102 @@
       const exits = (st.exits || []).map(formatExit).join(" OR ") || "—";
       return `<tr>
         <td>${idx + 1}</td>
-        <td>${st.mode}</td>
-        <td>${st.target} ${unit}</td>
-        <td>${ramp}</td>
-        <td>${lim}</td>
-        <td>${temp}</td>
-        <td>${exits}</td>
+        <td>${esc(st.mode)}</td>
+        <td>${esc(st.target)} ${esc(unit)}</td>
+        <td>${esc(ramp)}</td>
+        <td>${esc(lim)}</td>
+        <td>${esc(temp)}</td>
+        <td>${esc(exits)}</td>
       </tr>`;
     }).join("");
 
-    const ghUrl = prof.file ? `https://github.com/heytchap/YOUmod/blob/main/${prof.file}` : "https://github.com/heytchap/YOUmod/tree/main/profiles";
-    const notesHtml = prof.notes ? `<p style="margin:10px 0 4px;color:var(--text);font-size:0.9rem;">${prof.notes}</p>` : "";
+    const ghUrl = safeGithubFileUrl(prof.file);
+    const notesHtml = prof.notes ? `<p style="margin:10px 0 4px;color:var(--text);font-size:0.9rem;">${esc(prof.notes)}</p>` : "";
     const metaExtra = [
       prof.roast ? `Roast: ${prof.roast}` : "",
       prof.dose_g ? `Dose: ${prof.dose_g}g` : "",
       prof.yield_g ? `Yield: ${prof.yield_g}g` : "",
     ].filter(Boolean).join(" · ");
 
+    const key = profileKey(prof);
+    const cmpLabel = compareA === key ? "In Compare (A) — Remove"
+      : compareB === key ? "In Compare (B) — Remove"
+      : "Add to Compare";
+
+    const tempC = Number(prof.temp_c) || 0;
+    const pmax = Number(prof.pmax_bar) || 0;
+
     document.getElementById("modalBody").innerHTML = `
       <div class="modal-head">
         <div>
-          <h2>${prof.name}</h2>
+          <h2>${esc(prof.name)}</h2>
           <div style="font-size:0.84rem;color:var(--muted);margin-top:3px;">
-            ${prof.category} &middot; ${prof.source === "community" ? "Community" : "Built-in"} &middot; ${prof.author || "YOUmod"}
-            ${metaExtra ? " &middot; " + metaExtra : ""}
+            ${esc(prof.category)} &middot; ${prof.source === "community" ? "Community" : "Built-in"} &middot; ${esc(prof.author || "YOUmod")}
+            ${metaExtra ? " &middot; " + esc(metaExtra) : ""}
           </div>
         </div>
-        <button class="close-btn" id="closeModalBtn">Close &times;</button>
+        <button type="button" class="close-btn" id="closeModalBtn">Close &times;</button>
       </div>
       ${notesHtml}
-      <div class="chart-box" style="margin:12px 0;">
+      <div class="modal-match-grid">
+        <div class="modal-match-item">
+          <div class="mlabel">Brew Style</div>
+          <div class="mval">${esc(meta.styles.join(" · "))}</div>
+        </div>
+        <div class="modal-match-item">
+          <div class="mlabel">Roast Match</div>
+          <div class="mval">${esc(meta.roasts.join(" / "))}</div>
+        </div>
+        <div class="modal-match-item">
+          <div class="mlabel">Burr Match</div>
+          <div class="mval">${esc(meta.burrs.map(shortBurr).join(" · "))}</div>
+        </div>
+      </div>
+      <div class="chart-box" style="margin:10px 0 12px;">
         ${renderCurveSVG(prof, true)}
       </div>
       <div class="meta-row" style="margin-bottom:8px;">
-        <span>Temp: ${prof.temp_c.toFixed(1)}°C</span>
-        <span>Pmax: ${prof.pmax_bar.toFixed(1)} bar</span>
-        <span>Max Vol: ${prof.max_vol_ml} ml</span>
-        <span>Max Time: ${prof.max_time_s}s</span>
-        <span>Stages: ${prof.stages.length}</span>
+        <span>Temp: ${esc(tempC.toFixed(1))}°C (${esc(cToF(tempC).toFixed(1))}°F)</span>
+        <span>Peak: ${esc(meta.peakP.value.toFixed(1))}b${meta.peakP.isCap ? " cap" : ""}</span>
+        <span>Est: ${esc(meta.estDurationS.toFixed(0))}s</span>
+        <span>Max Vol: ${esc(prof.max_vol_ml)} ml</span>
+        <span>Pmax: ${esc(pmax.toFixed(1))} bar</span>
+        <span>Stages: ${(prof.stages || []).length}</span>
       </div>
-      <table class="stages">
-        <thead>
-          <tr><th>#</th><th>Mode</th><th>Target</th><th>Ramp</th><th>Limit</th><th>Temp</th><th>Exit When Any</th></tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="stages">
+          <thead>
+            <tr><th>#</th><th>Mode</th><th>Target</th><th>Ramp</th><th>Limit</th><th>Temp</th><th>Exit When Any</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
       <div class="btn-row">
-        <button class="btn primary" id="modalDlBtn">Download .json</button>
-        <button class="btn" id="modalCopyBtn">Copy JSON</button>
-        <a class="btn" href="${ghUrl}" target="_blank" rel="noopener">View on GitHub &nearr;</a>
+        <button type="button" class="btn primary" id="modalDlBtn">Download .json</button>
+        <button type="button" class="btn" id="modalCopyBtn">Copy JSON</button>
+        <button type="button" class="btn" id="modalCompareBtn">${esc(cmpLabel)}</button>
+        <a class="btn" href="${esc(ghUrl)}" target="_blank" rel="noopener">View on GitHub &nearr;</a>
       </div>
     `;
 
     document.getElementById("closeModalBtn").onclick = closeModal;
     document.getElementById("modalDlBtn").onclick = () => downloadProfile(prof);
+    document.getElementById("modalCompareBtn").onclick = () => {
+      toggleCompareProfile(prof);
+      closeModal();
+    };
     document.getElementById("modalCopyBtn").onclick = async (e) => {
-      const clean = { ...prof }; delete clean.file;
-      await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
-      e.target.textContent = "Copied!";
+      const clean = { ...prof };
+      delete clean.file;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
+        e.target.textContent = "Copied!";
+      } catch (_err) {
+        e.target.textContent = "Copy unavailable";
+      }
       setTimeout(() => { e.target.textContent = "Copy JSON"; }, 1400);
     };
+
     document.getElementById("modalBg").classList.add("open");
   }
 
@@ -805,12 +2057,39 @@
     document.getElementById("modalBg").classList.remove("open");
   }
 
-  document.getElementById("modalBg").addEventListener("click", (e) => {
-    if (e.target.id === "modalBg") closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
+  function isAnyFilterActive() {
+    return (
+      activeFilter !== "all" ||
+      activeStyle !== "all" ||
+      activeRoast !== "all" ||
+      activeBurr !== "all" ||
+      searchQuery.trim().length > 0
+    );
+  }
+
+  function resetAllFilters() {
+    activeFilter = "all";
+    activeStyle = "all";
+    activeRoast = "all";
+    activeBurr = "all";
+    searchQuery = "";
+    document.getElementById("searchInput").value = "";
+
+    document.querySelectorAll("#categoryFilters .filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.filter === "all");
+    });
+    document.querySelectorAll("#styleFilters .filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.style === "all");
+    });
+    document.querySelectorAll("#roastFilters .filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.roast === "all");
+    });
+    document.querySelectorAll("#burrFilters .filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.burr === "all");
+    });
+
+    renderGrid();
+  }
 
   function renderGrid() {
     const q = searchQuery.trim().toLowerCase();
@@ -818,49 +2097,98 @@
       if (activeFilter === "builtin" && p.source !== "builtin") return false;
       if (activeFilter === "community" && p.source !== "community") return false;
       if (!["all", "builtin", "community"].includes(activeFilter) && p.category !== activeFilter) return false;
+
+      const meta = classifyProfile(p);
+      if (activeStyle !== "all" && !meta.styles.includes(activeStyle)) return false;
+      if (activeRoast !== "all" && !meta.roasts.includes(activeRoast)) return false;
+      if (activeBurr !== "all" && !meta.burrs.includes(activeBurr)) return false;
+
       if (!q) return true;
-      const hay = `${p.name} ${p.category} ${p.author || ""} ${p.roast || ""} ${p.notes || ""}`.toLowerCase();
+      const hay = [
+        p.name,
+        p.category,
+        p.author || "",
+        p.roast || "",
+        p.notes || "",
+        meta.styles.join(" "),
+        meta.roasts.join(" "),
+        meta.burrs.join(" "),
+        meta.stageSummary,
+      ].join(" ").toLowerCase();
       return hay.includes(q);
     });
 
-    document.getElementById("shownCount").textContent = `Showing ${filtered.length} of ${allProfiles.length} profiles (click any card to inspect stages)`;
+    const filteredActive = isAnyFilterActive();
+    document.getElementById("shownCount").textContent = `Showing ${filtered.length} of ${allProfiles.length} presets`;
+    document.getElementById("resetFiltersBtn").classList.toggle("visible", filteredActive);
+
     const grid = document.getElementById("profileGrid");
     grid.innerHTML = "";
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="empty-state">
-        ${activeFilter === "community"
-          ? 'No community profiles submitted yet — be the first! <a href="https://github.com/heytchap/YOUmod/issues/new?template=submit_profile.yml" target="_blank" rel="noopener" style="color:var(--accent);">Submit a Profile &nearr;</a>'
-          : 'No profiles matched your filter.'}
-      </div>`;
+      const emptyDiv = document.createElement("div");
+      emptyDiv.className = "empty-state";
+      if (activeFilter === "community" && activeStyle === "all" && activeRoast === "all" && activeBurr === "all" && !q) {
+        emptyDiv.innerHTML = 'No community profiles submitted yet — be the first! <a href="https://github.com/heytchap/YOUmod/issues/new?template=submit_profile.yml" target="_blank" rel="noopener" style="color:var(--accent);">Submit a Profile &nearr;</a>';
+      } else {
+        emptyDiv.innerHTML = 'No presets matched your current filters. <button type="button" class="ctrl-btn" id="emptyResetBtn" style="margin-left:8px;">Reset filters</button>';
+      }
+      grid.appendChild(emptyDiv);
+      const emptyReset = document.getElementById("emptyResetBtn");
+      if (emptyReset) emptyReset.onclick = resetAllFilters;
       return;
     }
 
     for (const p of filtered) {
+      const meta = classifyProfile(p);
+      const key = profileKey(p);
+      const isA = compareA === key;
+      const isB = compareB === key;
+
       const card = document.createElement("div");
-      card.className = "pcard";
+      card.className = "pcard" + (isA ? " selected-a" : isB ? " selected-b" : "");
       const tagClass = p.source === "community" ? "cat-tag community" : "cat-tag";
+      const cmpBtnClass = isA ? "cmp-mini active-a" : isB ? "cmp-mini active-b" : "cmp-mini";
+      const cmpBtnText = isA ? "Compare A" : isB ? "Compare B" : "Compare";
+      const tempC = Number(p.temp_c) || 0;
+      const pmax = Number(p.pmax_bar) || 0;
+
       card.innerHTML = `
         <div class="pcard-head">
-          <h3 class="pcard-title">${p.name}</h3>
-          <span class="${tagClass}">${p.source === "community" ? "Community" : p.category}</span>
+          <h3 class="pcard-title">${esc(p.name)}</h3>
+          <span class="${tagClass}">${p.source === "community" ? "Community" : esc(p.category)}</span>
+        </div>
+        <div class="pcard-tags">
+          <span class="micro-tag style">${esc(meta.primaryStyle)}</span>
+          <span class="micro-tag roast">${esc(meta.roasts.join("/"))}</span>
+          <span class="micro-tag">${esc(meta.burrs.map(shortBurr).join(" · "))}</span>
         </div>
         <div class="chart-box">${renderCurveSVG(p, false)}</div>
         <div class="meta-row">
-          <span>${p.temp_c.toFixed(1)}°C</span>
-          <span>${p.pmax_bar.toFixed(1)}b max</span>
-          <span>${p.max_vol_ml}ml</span>
-          <span>${p.stages.length} stg</span>
+          <span>${esc(tempC.toFixed(1))}°C</span>
+          <span>${esc(meta.peakP.value.toFixed(1))}b${meta.peakP.isCap ? " cap" : ""}</span>
+          <span>~${esc(meta.estDurationS.toFixed(0))}s</span>
+          <span>${esc(p.max_vol_ml)}ml</span>
+          <span>${(p.stages || []).length} stg</span>
         </div>
         <div class="pcard-foot">
-          <span class="pcard-author" title="${p.author || ""}">${p.author || "YOUmod"}</span>
-          <button class="dl-mini" type="button">Download .json</button>
+          <span class="pcard-author" title="${esc(p.author || "")}">${esc(p.author || "YOUmod")}</span>
+          <div class="pcard-actions">
+            <button class="${cmpBtnClass}" type="button">${esc(cmpBtnText)}</button>
+            <button class="dl-mini" type="button">Download .json</button>
+          </div>
         </div>
       `;
+
       card.addEventListener("click", (e) => {
         if (e.target.closest(".dl-mini")) {
           e.stopPropagation();
           downloadProfile(p);
+          return;
+        }
+        if (e.target.closest(".cmp-mini")) {
+          e.stopPropagation();
+          toggleCompareProfile(p);
           return;
         }
         openModal(p);
@@ -869,12 +2197,47 @@
     }
   }
 
-  document.getElementById("filterPills").addEventListener("click", (e) => {
-    const btn = e.target.closest(".pill-btn");
+  // Event bindings
+  document.getElementById("modalBg").addEventListener("click", (e) => {
+    if (e.target.id === "modalBg") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  document.getElementById("categoryFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn[data-filter]");
     if (!btn) return;
-    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#categoryFilters .filter-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     activeFilter = btn.dataset.filter;
+    renderGrid();
+  });
+
+  document.getElementById("styleFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn[data-style]");
+    if (!btn) return;
+    document.querySelectorAll("#styleFilters .filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeStyle = btn.dataset.style;
+    renderGrid();
+  });
+
+  document.getElementById("roastFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn[data-roast]");
+    if (!btn) return;
+    document.querySelectorAll("#roastFilters .filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeRoast = btn.dataset.roast;
+    renderGrid();
+  });
+
+  document.getElementById("burrFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn[data-burr]");
+    if (!btn) return;
+    document.querySelectorAll("#burrFilters .filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeBurr = btn.dataset.burr;
     renderGrid();
   });
 
@@ -883,16 +2246,60 @@
     renderGrid();
   });
 
+  document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+
+  document.getElementById("compareSelectA").addEventListener("change", (e) => {
+    compareA = e.target.value;
+    compareCollapsed = false;
+    renderComparePanel();
+    renderGrid();
+  });
+
+  document.getElementById("compareSelectB").addEventListener("change", (e) => {
+    compareB = e.target.value;
+    compareCollapsed = false;
+    renderComparePanel();
+    renderGrid();
+  });
+
+  document.getElementById("swapCompareBtn").addEventListener("click", () => {
+    const tmp = compareA;
+    compareA = compareB;
+    compareB = tmp;
+    compareCollapsed = false;
+    renderComparePanel();
+    renderGrid();
+  });
+
+  document.getElementById("clearCompareBtn").addEventListener("click", () => {
+    compareA = "";
+    compareB = "";
+    compareCollapsed = false;
+    renderComparePanel();
+    renderGrid();
+  });
+
+  document.getElementById("toggleCompareBodyBtn").addEventListener("click", () => {
+    compareCollapsed = !compareCollapsed;
+    renderComparePanel();
+  });
+
   fetch("profiles.json")
-    .then(r => r.json())
-    .then(data => {
+    .then((r) => r.json())
+    .then((data) => {
       allProfiles = data.profiles || [];
-      const bCount = data.counts?.builtin ?? allProfiles.filter(p => p.source === "builtin").length;
-      const cCount = data.counts?.community ?? allProfiles.filter(p => p.source === "community").length;
+      profileByKey.clear();
+      for (const p of allProfiles) {
+        profileByKey.set(profileKey(p), p);
+      }
+      const bCount = data.counts?.builtin ?? allProfiles.filter((p) => p.source === "builtin").length;
+      const cCount = data.counts?.community ?? allProfiles.filter((p) => p.source === "community").length;
       document.getElementById("countBadge").textContent = `${bCount} Built-in · ${cCount} Community`;
+      populateCompareDropdowns();
+      renderComparePanel();
       renderGrid();
     })
-    .catch(err => {
+    .catch((err) => {
       document.getElementById("shownCount").textContent = "Failed to load profiles.json: " + err.message;
     });
 })();

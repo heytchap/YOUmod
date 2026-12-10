@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUmod Shared Recipe</title>
+<style>
+  :root {
+    --bg: #09090B; --surface: #141416; --surface2: #1E1E22; --line: #2C2C32;
+    --text: #F2F2F4; --dim: #8E8E96; --accent: #DEA25A; --press: #DEA25A; --flow: #52C7DE; --danger: #E7554A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--text); padding: 20px 16px 48px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .brand { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.1; }
+  .meta { color: var(--dim); font-size: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--text); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .notes { color: var(--dim); font-size: 15px; line-height: 1.45; white-space: pre-wrap; margin: 8px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .btn { flex: 1 1 200px; text-align: center; text-decoration: none; border-radius: 11px; padding: 13px 16px;
+         font-weight: 600; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--surface2); color: var(--text); }
+  .btn.primary { background: var(--accent); color: #181008; border-color: var(--accent); }
+  .sec { font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+  .stage { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .stage:first-of-type { border-top: none; padding-top: 0; }
+  .snum { width: 26px; text-align: center; font-weight: 700; font-size: 18px; }
+  .snum.p { color: var(--press); } .snum.f { color: var(--flow); }
+  .sbody { flex: 1; min-width: 0; }
+  .stitle { font-weight: 600; font-size: 16px; }
+  .ssub { color: var(--dim); font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+  .sval { font-weight: 700; font-size: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .err { color: var(--danger); background: #261414; border: 1px solid #592525; border-radius: 12px; padding: 14px; }
+  textarea { width: 100%; min-height: 90px; background: var(--surface2); color: var(--text); border: 1px solid var(--line);
+             border-radius: 10px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  svg { width: 100%; height: 180px; display: block; }
+  .leg { display: flex; gap: 14px; font-size: 12px; color: var(--dim); margin-top: 6px; font-family: ui-monospace, monospace; }
+  .leg span::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .leg .lp::before { background: var(--press); } .leg .lf::before { background: var(--flow); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">YOUmod Recipe</div>
+  <div id="root"></div>
+</div>
+<script>
+(() => {
+  const EXIT_NAMES = ["none","time","stage vol","P >","P <","F >","F <","total vol","stage wt","total wt","eq bloom"];
+  const EXIT_UNITS = ["","s","ml","bar","bar","ml/s","ml/s","ml","g","g","s"];
+  const MODE_NAMES = ["Pressure","Flow","Power"];
+  const MODE_UNITS = ["bar","ml/s","%"];
+
+  function crc16(bytes) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i] << 8;
+      for (let b = 0; b < 8; b++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc;
+  }
+
+  function b64urlDecode(str) {
+    let s = str.trim().replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function decodeYMR1(token) {
+    const b = b64urlDecode(token);
+    if (b.length < 47) throw new Error("Recipe data is incomplete.");
+    if (b[0] !== 0x59 || b[1] !== 0x4D || b[2] !== 0x52 || b[3] !== 0x31) throw new Error("Not a valid YOUmod recipe link.");
+    const end = b.length - 2;
+    const stored = b[end] | (b[end + 1] << 8);
+    if (stored !== crc16(b.subarray(0, end))) throw new Error("Recipe checksum mismatch (link may be truncated).");
+    const td = new TextDecoder();
+    let idx = 5;
+    const u8 = () => b[idx++];
+    const u16 = () => { const v = b[idx] | (b[idx + 1] << 8); idx += 2; return v; };
+    const str = (n) => { const s = td.decode(b.subarray(idx, idx + n)); idx += n; return s; };
+    const name = str(u8()) || "Shared Recipe";
+    const author = str(u8());
+    const notes = str(u16());
+    const dose10 = u16(), temp10 = u16();
+    const p = b.subarray(idx, end);
+    if (p.length < 16 || p[0] !== 0x56) throw new Error("Invalid binary profile header.");
+    const nst = p[1];
+    if (nst < 1 || nst > 12 || p.length < 16 + nst * 20) throw new Error("Invalid stage count.");
+    const p16 = (o) => p[o] | (p[o + 1] << 8);
+    const stages = [];
+    for (let s = 0; s < nst; s++) {
+      const o = 16 + s * 20;
+      const exits = [];
+      for (let k = 0; k < 3; k++) exits.push({ kind: p[o + 8 + k], raw: p16(o + 12 + k * 2) });
+      stages.push({
+        mode: p[o], shape: p[o + 1], target: p16(o + 2), ramp: p16(o + 4), limit: p16(o + 6),
+        exits, opt8: p[o + 11], opt16: p16(o + 18)
+      });
+    }
+    return {
+      formatVersion: 1, author, notes,
+      doseGrams: dose10 > 0 ? dose10 / 10 : null,
+      brewTempC: temp10 > 0 ? temp10 / 10 : null,
+      profile: {
+        id: "shared-" + Math.random().toString(36).slice(2, 10),
+        name, magic: p[0], armed: p[2], kff: p[3], pmax: p16(4), maxVolume: p16(6), maxTime: p16(8),
+        compliance: p16(10), kpP: p[12], kiP: p[13], kpF: p[14], kiF: p[15], stages
+      }
+    };
+  }
+
+  function formatExits(exits) {
+    const active = exits.filter(e => e.kind > 0);
+    if (!active.length) return "until end";
+    return active.map(e => `${EXIT_NAMES[e.kind] || "exit"} ${(e.raw / 10).toFixed(1)} ${EXIT_UNITS[e.kind] || ""}`.trim()).join(" or ");
+  }
+
+  function renderSVG(prof) {
+    // Simple target envelope preview (pressure amber 0..12 bar, flow cyan 0..8 ml/s)
+    const W = 600, H = 170, padL = 28, padR = 28, padT = 12, padB = 22;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    let totalT = 0;
+    const segs = prof.stages.map(st => {
+      const tEx = st.exits.find(e => e.kind === 1);
+      const dur = tEx ? Math.max(1, tEx.raw / 10) : Math.max(4, st.ramp / 10 || 10);
+      totalT += dur;
+      return { st, dur };
+    });
+    if (totalT < 10) totalT = 10;
+    const xOf = t => padL + (t / totalT) * pw;
+    const yp = bar => padT + ph - (Math.min(12, Math.max(0, bar)) / 12) * ph;
+    const yf = fl => padT + ph - (Math.min(8, Math.max(0, fl)) / 8) * ph;
+
+    let pPts = [], fPts = [], t = 0, curP = 0, curF = 0;
+    for (const { st, dur } of segs) {
+      const tgt = st.mode === 2 ? (st.target / 100) : (st.target / 10);
+      const lim = st.limit / 10;
+      const nextP = st.mode === 0 ? tgt : (lim > 0 ? lim : prof.pmax / 10);
+      const nextF = st.mode === 1 ? tgt : (lim > 0 ? lim : 2.5);
+      const r = st.shape === 1 && st.ramp > 0 ? Math.min(dur, st.ramp / 10) : 0;
+      if (t === 0) { pPts.push(`${xOf(0).toFixed(1)},${yp(r > 0 ? 0 : nextP).toFixed(1)}`); fPts.push(`${xOf(0).toFixed(1)},${yf(r > 0 ? 0 : nextF).toFixed(1)}`); }
+      else { pPts.push(`${xOf(t).toFixed(1)},${yp(r > 0 ? curP : nextP).toFixed(1)}`); fPts.push(`${xOf(t).toFixed(1)},${yf(r > 0 ? curF : nextF).toFixed(1)}`); }
+      if (r > 0) { pPts.push(`${xOf(t + r).toFixed(1)},${yp(nextP).toFixed(1)}`); fPts.push(`${xOf(t + r).toFixed(1)},${yf(nextF).toFixed(1)}`); }
+      t += dur; curP = nextP; curF = nextF;
+      pPts.push(`${xOf(t).toFixed(1)},${yp(curP).toFixed(1)}`);
+      fPts.push(`${xOf(t).toFixed(1)},${yf(curF).toFixed(1)}`);
+    }
+    return `<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${padL}" y1="${padT}" x2="${W-padR}" y2="${padT}" stroke="#2C2C32" stroke-dasharray="3,4"/>
+      <line x1="${padL}" y1="${padT+ph/2}" x2="${W-padR}" y2="${padT+ph/2}" stroke="#2C2C32" stroke-dasharray="3,4"/>
+      <line x1="${padL}" y1="${padT+ph}" x2="${W-padR}" y2="${padT+ph}" stroke="#2C2C32"/>
+      <polyline fill="none" stroke="#52C7DE" stroke-width="2.5" stroke-linejoin="round" points="${fPts.join(" ")}"/>
+      <polyline fill="none" stroke="#DEA25A" stroke-width="2.8" stroke-linejoin="round" points="${pPts.join(" ")}"/>
+      <text x="4" y="${padT+8}" fill="#8E8E96" font-size="10" font-family="monospace">12b</text>
+      <text x="4" y="${padT+ph}" fill="#8E8E96" font-size="10" font-family="monospace">0</text>
+      <text x="${W-24}" y="${padT+8}" fill="#52C7DE" font-size="10" font-family="monospace">8</text>
+      <text x="${W-padR}" y="${H-4}" fill="#8E8E96" font-size="10" font-family="monospace" text-anchor="end">~${Math.round(totalT)}s</text>
+    </svg>`;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+  function renderRecipe(rec, token) {
+    const p = rec.profile;
+    const fw = p.stages[0] && p.stages[0].opt16 > 0 ? (p.stages[0].opt16 / 10).toFixed(0) + " g out" : null;
+    const pills = [
+      rec.author ? `by ${rec.author}` : null,
+      rec.doseGrams ? `${rec.doseGrams.toFixed(1)} g dose` : null,
+      rec.brewTempC ? `${rec.brewTempC.toFixed(1)} °C` : null,
+      fw,
+      p.maxVolume > 0 ? `${p.maxVolume} ml stop` : null,
+      `max ${(p.pmax / 10).toFixed(1)} bar`
+    ].filter(Boolean);
+
+    const stagesHTML = p.stages.map((st, i) => {
+      const val = st.mode === 2 ? `${Math.round(st.target / 10)}%` : `${(st.target / 10).toFixed(1)} ${MODE_UNITS[st.mode]}`;
+      const prefix = st.shape === 1 ? "/" : "";
+      const parts = [];
+      if (st.shape === 1 && st.ramp > 0) parts.push(`ramp ${(st.ramp / 10).toFixed(1)}s`);
+      if (st.limit > 0) parts.push(st.mode === 0 ? `max ${(st.limit / 10).toFixed(1)} ml/s` : `max ${(st.limit / 10).toFixed(1)} bar`);
+      if (i > 0 && st.opt16 >= 800 && st.opt16 <= 1000) parts.push(`${(st.opt16 / 10).toFixed(1)} °C`);
+      parts.push("exit: " + formatExits(st.exits));
+      return `<div class="stage">
+        <div class="snum ${st.mode === 1 ? "f" : "p"}">${i + 1}</div>
+        <div class="sbody">
+          <div class="stitle">${MODE_NAMES[st.mode] || "Pressure"} stage</div>
+          <div class="ssub">${esc(parts.join(" · "))}</div>
+        </div>
+        <div class="sval" style="color:${st.mode === 1 ? "var(--flow)" : "var(--press)"}">${esc(prefix + val)}</div>
+      </div>`;
+    }).join("");
+
+    document.getElementById("root").innerHTML = `
+      <h1>${esc(p.name)}</h1>
+      <div class="meta">${pills.map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+      <div class="actions">
+        ${token ? `<a class="btn primary" href="youmod://recipe?d=${encodeURIComponent(token)}">Open in YOUmod App</a>` : ""}
+        <button class="btn" id="dlBtn">Download .ymrecipe</button>
+      </div>
+      <div class="card">
+        ${renderSVG(p)}
+        <div class="leg"><span class="lp">Pressure (bar)</span><span class="lf">Flow (ml/s)</span></div>
+        ${rec.notes ? `<div class="notes">${esc(rec.notes)}</div>` : ""}
+      </div>
+      <div class="card">
+        <div class="sec">Stages (${p.stages.length})</div>
+        ${stagesHTML}
+      </div>
+    `;
+    document.getElementById("dlBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(rec, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (p.name.replace(/[^a-zA-Z0-9 _-]/g, "-") || "recipe") + ".ymrecipe";
+      a.click();
+    };
+  }
+
+  function renderLanding(errMsg) {
+    document.getElementById("root").innerHTML = `
+      <h1>Recipe Viewer</h1>
+      ${errMsg ? `<div class="err" style="margin-bottom:14px">${esc(errMsg)}</div>` : ""}
+      <div class="card">
+        <div class="sec">Paste a YOUmod recipe link or token</div>
+        <textarea id="inp" placeholder="https://heytchap.github.io/YOUmod/recipe/#... or youmod://recipe?d=..."></textarea>
+        <div class="actions" style="margin-top:10px;margin-bottom:0">
+          <button class="btn primary" id="goBtn">Preview Recipe</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("goBtn").onclick = () => {
+      const raw = document.getElementById("inp").value.trim();
+      const hash = raw.includes("#") ? raw.split("#")[1] : (raw.includes("d=") ? new URLSearchParams(raw.split("?")[1]).get("d") : raw);
+      if (hash) { location.hash = hash; boot(); }
+    };
+  }
+
+  function boot() {
+    const token = location.hash.replace(/^#/, "").trim();
+    if (!token) { renderLanding(); return; }
+    try { renderRecipe(decodeYMR1(token), token); }
+    catch (e) { renderLanding(e.message || String(e)); }
+  }
+  window.addEventListener("hashchange", boot);
+  boot();
+})();
+</script>
+</body>
+</html>
