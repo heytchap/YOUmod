@@ -96,24 +96,22 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.9`
+## Download & Build YOUmod `v0.5.10`
 
-*Update scope: **BOTH BOARDS** (`Midi.bin` `12.43` + `image.bin` `v0.5.9`; ScaleRunner `v1.3.10` unchanged).*
+*Update scope: **DISPLAY-ONLY** (`image.bin`) if already on `v0.5.9` / `Power 12.43`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.8b` or stock Sanremo firmware (ScaleRunner `v1.3.10` unchanged).*
 
-**What's new in `v0.5.9`:**
-- **Tandem Coffee ↔ Group Temp Link & Offset:** EEPROM-persisted Group offset (default Linked ON at `-1.0 °C`, configurable `-5.0..+5.0 °C`) — changing Coffee temp anywhere (Home tile, Profile temp, Technician/Factory menus, or Wi-Fi) moves Group in tandem cleanly, with a `Link to coffee` toggle on the Group heater detail screen (`0.1 °C` `+/-`, `0.5 °C` slider snap with `0.0 °C` center tick, or Independent `80..110 °C`).
-- **Both-Heater Preheat / Cooling Thermal Equalizer:** Wait-temp overlay displays live & target temperatures for both Coffee and Group independently (each turns green when ready), holds Cool Flush until both heaters cool into target, gates Ready on linked Group convergence, and prevents Warm Flush thermal inversion when boiler water is cooler than the grouphead.
-- **Inter-Shot Thermal Recovery Guard & Low Ready Readback Mask (`Power 12.43`):** Scopes the `-2.5 °C` anti-overshoot soft-approach strictly to cold boot, standby wake, and Low Ready wake so back-to-back shots and flushes always get 100% unmodified stock thermal PID recovery, while preserving true user setpoints across Low Ready and soft-approach.
-- **Live Shot & Shot Summary Preset/Custom Target Curves:** All 17 Preset Bank / custom slots and user-edited built-in slots now draw their simulated dotted target pressure & dashed flow curves on both Live Shot and Shot Summary.
-- **Community Bugfix Rollup (from `v0.5.8b`):** Service/Technician session persistence, signed negative offset editor fix, Time & Date `+`/`-` live readout fix, and retry/purge hardening.
+**What's new in `v0.5.10` — Default Low Ready + Universal Preheat-on-Tap Workflow:**
+- **`Default low ready` Toggle (`Power & standby`, 1 tap from Home top-left Power/Eco icon, default OFF):** Leaves the machine resting permanently at Low Ready (`85 °C` Coffee / `85 °C` Group / `95 °C` Steam) without needing Time Slots — automatically engages Low Ready on boot/wake, caps Standby at Stage 1, and returns after 3 minutes of post-shot idle while respecting active Time Slots, boiler OFF switches, live touches, steaming, hot water, calibration, flushes, and boiler editors.
+- **Universal Preheat-on-Tap (Meticulous-style workflow):** Tapping **any** Home profile tile (Testing Profile + Saved Profile Tiles 1–4, including all Preset Bank and custom slots) or `Library → Brew` while in Low Ready/Eco or `≥ 2.0 °C` below target immediately wakes Power and opens the Both-Heater Preheat overlay showing the queued profile name, live/target Coffee & Group temperatures, and live ETA. Chirps `BREW TEMP READY!` when both heaters converge (never auto-brews — zero baked pucks); tap `Start Brew` to pull or `Cancel` to return cleanly to Low Ready.
+- **Link Queue & Time-Slot Reliability Hardening:** Priority Eco wake retry queue ahead of setpoint writes and 1-per-tick Time Slot save/wake pacing for rock-solid Display ↔ Power reliability.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.5.9`, `1,631,360 B`): `4a237f0766afc01a25cc14237d71d75db405d9235618b5f49baa22ef90cb7769`
-   - **Power `Midi.bin`** (`P3.10 v2 12.43`, `97,392 B`): `70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395`
+   - **Display `image.bin`** (`YOUmod v0.5.10`, `1,633,376 B`): `4179c649386d24d457a3d9687d30b35c1902915fae2b5642c367f16bbc893052`
+   - **Power `Midi.bin`** (`P3.10 v2 12.43`, `97,392 B`, unchanged from `v0.5.9`): `70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395`
 4. Copy `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]

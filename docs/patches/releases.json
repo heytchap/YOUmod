@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.9",
+  "latest": "v0.5.10",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.10",
+      "date": "2026-12-09",
+      "scope": "DISPLAY-ONLY from v0.5.9; BOTH BOARDS from <= v0.5.8b or Stock (Display v0.5.10 + Power 12.43 \u2014 Default Low Ready + Universal Preheat-on-Tap)",
+      "display": {
+        "label": "Display YOUmod v0.5.10 (D2.13 smooth2)",
+        "patch": "patches/v0.5.10/display_v0.5.10.ympatch",
+        "sha256": "4179c649386d24d457a3d9687d30b35c1902915fae2b5642c367f16bbc893052",
+        "size": 1633376
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.43 (unchanged from v0.5.9)",
+        "patch": "patches/v0.5.10/power_12.43.ympatch",
+        "sha256": "70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395",
+        "size": 97392
+      },
+      "highlights": [
+        "Default low ready toggle (Power & standby, 1 tap from Home top-left Power/Eco icon, default OFF): rests the machine permanently at Low Ready (85 C Coffee / 85 C Group / 95 C Steam) without needing Time Slots \u2014 automatically engages Low Ready on boot/wake, caps Standby at Stage 1, and returns after 3 minutes of post-shot idle while respecting Time Slots, boiler switches, steaming, hot water, flushes, and calibration.",
+        "Universal Preheat-on-Tap (Meticulous-style workflow): tapping any Home profile tile (Testing Profile + Saved Profile Tiles 1-4, including all Preset Bank and custom slots) or Library -> Brew while in Low Ready/Eco or >= 2.0 C below target wakes Power and opens the Both-Heater Preheat overlay with live/target Coffee & Group temperatures and ETA. Chirps BREW TEMP READY! when converged (never auto-brews \u2014 zero baked pucks); tap Start Brew to pull or Cancel to return to Low Ready.",
+        "Link Queue & Time-Slot Reliability Hardening: priority Eco wake retry queue ahead of setpoint writes and 1-per-tick Time Slot save/wake pacing for rock-solid Display <-> Power reliability.",
+        "Update Scope: DISPLAY-ONLY (image.bin) if already on v0.5.9 / Power 12.43; BOTH BOARDS (Midi.bin + image.bin) from <= v0.5.8b or stock (ScaleRunner v1.3.10 unchanged)."
+      ],
+      "readme": "YOUmod v0.5.10 \u2014 Default Low Ready + Universal Preheat-on-Tap Workflow\n=======================================================================\nUpdate Scope: DISPLAY-ONLY from v0.5.9; BOTH BOARDS from <= v0.5.8b or Stock\n\nLicense: All Rights Reserved \u2014 personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.5.10)  sha256 4179c649386d24d457a3d9687d30b35c1902915fae2b5642c367f16bbc893052\n  Midi.bin   (Power P3.10 v2 12.43)    sha256 70d3d135620639eb1601ea5051dea5ab1bb9c229f383976b01b31a4259bda395\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.9 (Power 12.43): copy image.bin ONLY.\n     - Upgrading from <= v0.5.8b or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if updated, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.10, Power P3.10 v2 (12.43).\n"
+    },
     {
       "version": "v0.5.9",
       "date": "2026-12-09",
