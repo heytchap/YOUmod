@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.12",
+  "latest": "v0.5.13",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.5.13",
+      "date": "2026-12-10",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.5.13 + Power 12.47; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.5.13 (D2.13 smooth2)",
+        "patch": "patches/v0.5.13/display_v0.5.13.ympatch",
+        "sha256": "c5b871f5bb04593793b97404405544ac80a769f1ae17486135f6d13f1e04916f",
+        "size": 1636256
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.47",
+        "patch": "patches/v0.5.13/power_12.47.ympatch",
+        "sha256": "e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4",
+        "size": 98000
+      },
+      "highlights": [
+        "Zero-Overshoot Low Ready Group Wake (Power 12.47): raises Low Ready grouphead hold to saved - 1.0 C (min 85.0 C) and hands final warmup directly to stock Group PID while preserving 110V warmup priority down to -0.4 C, eliminating grouphead overshoot while keeping fast wake-ups.",
+        "Tighter -0.6 C Group Preheat Gate & Live Drift Unlatch (Display v0.5.13): tightens cold Group preheat readiness from -1.5 C to -0.6 C (keeping +1.5 C hot headroom) and automatically unlatches BREW TEMP READY! back to GROUP HEAD HOT / Cool Flush or PREHEATING if temperatures drift out of band.",
+        "1 kHz Quiet Pump Control, Soft-Start Launch & Pressure Smoothing (Power 12.47): adds 1 kHz linear pump duty micro-interpolation (with instant 0 cuts on blooms, pauses, and cutoffs), a cavitation-free 250 ms Tank-mode soft-start launch, and sub-LSB pressure filtering with a +/-0.05 bar integral micro-deadband to quiet rotary pump buzz without adding ramp lag.",
+        "Clean Editorial Hero Tab Bar (Display v0.5.13): refreshes Profiles and Browse Library with a box-free editorial Hero tab bar featuring a bold active tab with vertical accent bar, muted inactive tabs, crisp 1-tap switching on Profiles, and smooth horizontal category-strip scrolling on Library.",
+        "Update Scope: BOTH BOARDS REQUIRED — flash BOTH Midi.bin (Power 12.47) and image.bin (Display v0.5.13). ScaleRunner v1.3.10 unchanged."
+      ],
+      "readme": "YOUmod v0.5.13 — BOTH BOARDS REQUIRED (Display v0.5.13 + Power 12.47; ScaleRunner v1.3.10 unchanged)\n====================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.47)    sha256 e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4\n  image.bin  (Display YOUmod v0.5.13)  sha256 c5b871f5bb04593793b97404405544ac80a769f1ae17486135f6d13f1e04916f\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.5.13, Power P3.10 v2 (12.47).\n"
+    },
     {
       "version": "v0.5.12",
       "date": "2026-12-10",

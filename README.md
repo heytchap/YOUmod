@@ -96,23 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.12`
+## Download & Build YOUmod `v0.5.13`
 
-*Update scope: **POWER ONLY** (`Midi.bin` → `Power 12.46`) if already on `v0.5.11`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.10b` or Stock. Display `v0.5.11` and ScaleRunner `v1.3.10` unchanged.*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.47`) and `image.bin` (`Display v0.5.13`). ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.5.12` — US 110V Group-Heater Lockout Fix + Fast-Fill Startup Transient Stage-Skip Fix (`Power 12.46`):**
-- **US 110V Dynamic Heat Group-Heater Lockout Fix (`Power 12.46`):** Fixes 4–7 minute Low Ready wake-up delays and cold grouphead sag (`~88–89 °C`) on US 110V `C/S` machines. Keeps stock `P3.10`'s factory 110V warmup schedule (Coffee 500 W + Group 300 W = 800 W simultaneous ahead of Steam 1300 W, never exceeding 15A) during Low Ready, on wake, and whenever Group is `>= 0.5 °C` below target (fault/off-guarded), yielding immediately to Steam priority whenever the steam wand is pulled or Steam draws down.
-- **ExDos & High-Flow Fast-Fill Stage-Skip Fix (`Power 12.46`):** Prevents the initial dry-start Fast-Fill water-hammer pressure spike (~0.4–0.5 s) from prematurely tripping Stage 0 pressure-rising exits (`P >`) and immediately collapsing Stage 1 Dynamic Bloom (`P <`). `P >` exits are blanked for the first `0.8 s` of Stage 0 only (Stage 2+ unblanked; overpressure cutoffs stay active from tick 0), and `P <` exits now require a `1.0 s` minimum stage floor (matching flow-under exits).
-- **Includes all `v0.5.11` features:** Fast Low Ready Group Hold (~15–45 s wake-up), Editable 28-Slot Per-Profile Brew Temp Popup, On-Machine Shot-to-Shot Delta Comparison, 2-Tap Armed Delete, Pill-Free Architectural UI, Save Any Paddle/Manual/Classic Shot as a v2 Profile, Live Bloom on Paddle & Manual, and Time & Date / cold-reboot persistence.
+**What's new in `v0.5.13` — Zero-Overshoot Low Ready Group Wake + 1 kHz Quiet Pump Control + Tighter Preheat Gate + Editorial Hero Tab Bar:**
+- **Zero-Overshoot Low Ready Group Wake (`Power 12.47`):** Raises the Low Ready grouphead hold to `saved - 1.0 °C` (min `85.0 °C`) and hands final warmup directly to stock Group PID while preserving 110V warmup priority down to `-0.4 °C`, eliminating grouphead overshoot while keeping fast wake-up times.
+- **Tighter `-0.6 °C` Group Preheat Gate & Live Drift Unlatch (`Display v0.5.13`):** Tightens the cold Group preheat readiness threshold from `-1.5 °C` to `-0.6 °C` (keeping `+1.5 °C` hot headroom) and automatically unlatches `BREW TEMP READY!` back to `GROUP HEAD HOT` / `Cool Flush` or `PREHEATING` if temperatures drift out of band.
+- **1 kHz Quiet Pump Control, Soft-Start Launch & Pressure Smoothing (`Power 12.47`):** Adds `1 kHz` linear pump duty micro-interpolation (with instant `0` cuts on blooms, pauses, and safety cutoffs), a cavitation-free `250 ms` Tank-mode soft-start launch, and sub-LSB pressure filtering with a `±0.05 bar` integral micro-deadband to quiet rotary pump buzz without adding ramp lag.
+- **Clean Editorial Hero Tab Bar (`Display v0.5.13`):** Refreshes **Profiles** and **Browse Library** with a box-free editorial Hero tab bar featuring a bold active tab with vertical accent bar, muted inactive tabs, crisp 1-tap switching on Profiles, and smooth horizontal category-strip scrolling on Library.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Power `Midi.bin`** (`P3.10 v2 12.46`, `97,872 B`): `2cbebfb38a091f8288503da21b20b064cdfae78953872235a5fbe399174e0888`
-   - **Display `image.bin`** (`YOUmod v0.5.11`, `1,636,304 B`, unchanged): `dda1159aabf642043aa146adb43adcb6aaa26085748cb4161210a12fcbf06b05`
-4. Copy `Midi.bin` (and `image.bin` if upgrading from `<= v0.5.10b` or stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display** if needed.
+   - **Power `Midi.bin`** (`P3.10 v2 12.47`, `98,000 B`): `e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4`
+   - **Display `image.bin`** (`YOUmod v0.5.13`, `1,636,256 B`): `c5b871f5bb04593793b97404405544ac80a769f1ae17486135f6d13f1e04916f`
+4. Copy BOTH `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
