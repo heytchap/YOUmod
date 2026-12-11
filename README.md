@@ -96,24 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.5.13`
+## Download & Build YOUmod `v0.6.0`
 
-*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.47`) and `image.bin` (`Display v0.5.13`). ScaleRunner `v1.3.10` unchanged.*
+*Update scope: **DISPLAY ONLY** (`image.bin` -> `Display v0.6.0`) if already on `v0.5.13`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.12` or Stock. ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.5.13` — Zero-Overshoot Low Ready Group Wake + 1 kHz Quiet Pump Control + Tighter Preheat Gate + Editorial Hero Tab Bar:**
-- **Zero-Overshoot Low Ready Group Wake (`Power 12.47`):** Raises the Low Ready grouphead hold to `saved - 1.0 °C` (min `85.0 °C`) and hands final warmup directly to stock Group PID while preserving 110V warmup priority down to `-0.4 °C`, eliminating grouphead overshoot while keeping fast wake-up times.
-- **Tighter `-0.6 °C` Group Preheat Gate & Live Drift Unlatch (`Display v0.5.13`):** Tightens the cold Group preheat readiness threshold from `-1.5 °C` to `-0.6 °C` (keeping `+1.5 °C` hot headroom) and automatically unlatches `BREW TEMP READY!` back to `GROUP HEAD HOT` / `Cool Flush` or `PREHEATING` if temperatures drift out of band.
-- **1 kHz Quiet Pump Control, Soft-Start Launch & Pressure Smoothing (`Power 12.47`):** Adds `1 kHz` linear pump duty micro-interpolation (with instant `0` cuts on blooms, pauses, and safety cutoffs), a cavitation-free `250 ms` Tank-mode soft-start launch, and sub-LSB pressure filtering with a `±0.05 bar` integral micro-deadband to quiet rotary pump buzz without adding ramp lag.
-- **Clean Editorial Hero Tab Bar (`Display v0.5.13`):** Refreshes **Profiles** and **Browse Library** with a box-free editorial Hero tab bar featuring a bold active tab with vertical accent bar, muted inactive tabs, crisp 1-tap switching on Profiles, and smooth horizontal category-strip scrolling on Library.
+**What's new in `v0.6.0` — Bauhaus × Braun × Zune OS Full Display UI Overhaul + Customer Fixes:**
+- **Editorial Hero Home (`Pro` Default + `Standard Wide`):** Unified seamless thermal strip (`COFFEE`, `GROUP`, `STEAM`) with 3 invisible tap zones, poster-scale 1- and 2-line Hero profile name aligned with a **4-state Play button** (Sage Green Ready · Amber Heating · Vermilion Too Hot · Muted Grey Cool/Standby), proud Amber/Cyan simulated P/F chart, split-hairline `──── Tap load / Hold swap ────` divider, 2-line wrapping quick-select slots, sleek `Purge | Manual` footer, and cleanly framed Slot Reassign and 4-state Preheat/Cooling/Ready modals (with a calm dormant-grey back-out window before flipping to amber on wake).
+- **Hero Live Brewing, 2-Page Shot Summary & Shot Coach:** Massive live shot timer with 3 color-coded telemetry columns, subtle current-stage spotlight band, and full-width Vermilion `STOP SHOT`; clean Hero Post-Shot Summary with spacious 2×3 big-number metric grid (`Puck Resistance` spelled out) and swipeable Page 2 nerdy metrics; redesigned Shot Coach with 5 tactile rounded taste pills (`Sour` · `Thin` · `Bitt` · `Dry` · `Great`).
+- **Unified Swipeable Thermal (`Coffee` | `Group` | `Steam`) & Steppers:** Centered Zune Hero tab headers with bottom `• • •` page dots, unified circular `(-)` / `(+)` steppers across Coffee, Group, Steam, and Stage Editor, bold copper `| ON` indicators everywhere, 4 high-contrast themes (Carbon, Warm Chalk, Graphite, and true silver-concrete LightGrey), and fixed bottom swipe-up-to-Home from Steam, Coffee, and Group.
+- **Customer Fixes & QoL:** Touch duration (`Short` / `Long` / `Low`) now persists across firmware updates; new **`Min history shot`** setting (`5s` / `10s` / `15s`) excludes short flushes and manual backflushes from Shot History; framed Per-Profile Temp modal; unclipped Smart Brew header.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
+   - **Display `image.bin`** (`YOUmod v0.6.0`, `1,638,224 B`): `f682720057c07d8273b048475b762008370d3fee64aa52122ba1ee7dfa890467`
    - **Power `Midi.bin`** (`P3.10 v2 12.47`, `98,000 B`): `e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4`
-   - **Display `image.bin`** (`YOUmod v0.5.13`, `1,636,256 B`): `c5b871f5bb04593793b97404405544ac80a769f1ae17486135f6d13f1e04916f`
-4. Copy BOTH `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
+4. Copy `image.bin` (and `Midi.bin` if upgrading from `<= v0.5.12` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first** (if needed), then **Display**.
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

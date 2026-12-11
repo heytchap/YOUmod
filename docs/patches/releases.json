@@ -1,5 +1,5 @@
 {
-  "latest": "v0.5.13",
+  "latest": "v0.6.0",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,32 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.0",
+      "date": "2026-12-11",
+      "scope": "DISPLAY ONLY from v0.5.13 (Display v0.6.0); BOTH BOARDS from <= v0.5.12 or Stock (Power 12.47; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.0 (D2.13 smooth2)",
+        "patch": "patches/v0.6.0/display_v0.6.0.ympatch",
+        "sha256": "f682720057c07d8273b048475b762008370d3fee64aa52122ba1ee7dfa890467",
+        "size": 1638224
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.47",
+        "patch": "patches/v0.6.0/power_12.47.ympatch",
+        "sha256": "e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4",
+        "size": 98000
+      },
+      "highlights": [
+        "Bauhaus x Braun x Zune OS Full Display UI Overhaul (Display v0.6.0): poster-scale typography across every screen, zero micro-print, full-canvas vertical rhythm, unified circular (-)/(+) steppers, bold copper | ON indicators everywhere (including Energy Saving, Smart Brew, Thermal, and Profile Overview), and 4 high-contrast themes (Carbon, Warm Chalk, Graphite, and true silver-concrete LightGrey).",
+        "Editorial Hero Home (Pro Default + Standard Wide): unified seamless thermal strip (Coffee, Group, Steam) with 3 invisible tap zones, poster-scale 1- and 2-line Hero profile name aligned with a 4-state Play button (Sage Green Ready, Amber Heating, Vermilion Too Hot, Muted Grey Cool/Standby), proud Amber/Cyan simulated P/F chart, split-hairline Tap load / Hold swap divider, 2-line wrapping quick-select slots, sleek Purge/Manual footer, and cleanly framed Slot Reassign and Preheat/Cooling/Ready modals (with a calm dormant-grey grace window before flipping to amber on wake).",
+        "Hero Live Brewing, 2-Page Shot Summary & Shot Coach: massive live shot timer with 3 color-coded telemetry columns, subtle stage spotlight band, and full-width Vermilion STOP SHOT; clean Hero Post-Shot Summary with spacious 2x3 big-number metric grid (Puck Resistance spelled out) and swipeable Page 2 nerdy metrics; redesigned Shot Coach with 5 tactile rounded taste pills (Sour, Thin, Bitt, Dry, Great).",
+        "Unified Swipeable Thermal (Coffee | Group | Steam) & Swipe-Up Fix: centered Zune Hero tab headers with bottom page dots, unified circular steppers, and fixed bottom swipe-up-to-Home from Steam, Coffee, and Group.",
+        "Customer Fixes & QoL: Touch duration setting (Short / Long / Low) now persists cleanly across firmware updates; new Min history shot setting (5s / 10s / 15s) automatically excludes short flushes and manual backflushes from Shot History; framed Per-Profile Temp modal; unclipped Smart Brew header.",
+        "Update Scope: DISPLAY ONLY (image.bin -> Display v0.6.0) if already on v0.5.13; BOTH BOARDS (Midi.bin + image.bin) from <= v0.5.12 or Stock. ScaleRunner v1.3.10 unchanged."
+      ],
+      "readme": "YOUmod v0.6.0 — DISPLAY ONLY from v0.5.13; BOTH BOARDS from <= v0.5.12 or Stock (Display v0.6.0 + Power 12.47)\n===============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.0)  sha256 f682720057c07d8273b048475b762008370d3fee64aa52122ba1ee7dfa890467\n  Midi.bin   (Power P3.10 v2 12.47)   sha256 e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4\n\nFlash order:\n  1. Copy required file(s) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     - Upgrading from v0.5.13: copy image.bin ONLY.\n     - Upgrading from <= v0.5.12 or stock: copy BOTH Midi.bin and image.bin.\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first if needed, then Display (image.bin).\n  4. Verify in Settings -> Connectivity & system -> System info: Display YOUmod v0.6.0, Power P3.10 v2 (12.47).\n"
+    },
     {
       "version": "v0.5.13",
       "date": "2026-12-10",
