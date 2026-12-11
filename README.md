@@ -96,24 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.01`
+## Download & Build YOUmod `v0.6.0`
 
-*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.48`) and `image.bin` (`Display v0.6.01`). ScaleRunner `v1.3.10` unchanged.*
+*Update scope: **DISPLAY ONLY** (`image.bin` -> `Display v0.6.0`) if already on `v0.5.13`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.12` or Stock. ScaleRunner `v1.3.10` unchanged.*
 
-**What's new in `v0.6.01` — Power `12.48` Quiet Pump Control + Simplified Settings + `Pro Calm` / `Pro+` + 3-Page Summary & Community Bugfixes:**
-- **Quiet Pump Control on Declining Pressure Ramps (`Power 12.48`):** Eliminates low-RPM pump clatter during declining pressure ramps (such as Decent Stage 3–4) via widened pressure-error filtering and gentle exponential duty glide on flat/declining pressure while preserving full rising-ramp responsiveness.
-- **Simplified Settings, Navigation & USB Update Polish (`Display v0.6.01`):** Streamlined Settings hub (`Brewing`, `Display`, `Power & standby`, `Machine & water`, `Connections`, `Technician`, `USB update` + red active-alarm banner), restored swipe-up-to-Home and left-edge swipe-back across Settings, Power & Standby, Time Slots, and Overview, fixed the `Settings → Display` crash, and improved USB update sheet button contrast and tap targets.
-- **New Home Layouts (`Pro Calm` & `Pro+`) & 3-Page Shot Summary (`Display v0.6.01`):** Added `Pro Calm` (subdued Hero) and `Pro+` (horizontal swipeable profile bar), larger bold 2-line quick-access slots with `g / ml`, full-page poster Preheat/Ready screen, side-by-side `Saved / Library` pivot in Profiles, reordered 3-page Shot Summary (`Shot · Coach · Metrics`) with 1-page swipe detent and spacious Metrics stage breakdown, and frameless `OFF / ON` toggles.
-- **Community Bugfixes (`Display v0.6.01`):** Steaming now resets the screensaver idle timer, off-Home screens auto-return to the screensaver on idle, tapping the red Alarm badge opens Active Alarms directly, and the Technician Alarm Log now decodes stored alarm records accurately.
+**What's new in `v0.6.0` — Bauhaus × Braun × Zune OS Full Display UI Overhaul + Customer Fixes:**
+- **Editorial Hero Home (`Pro` Default + `Standard Wide`):** Unified seamless thermal strip (`COFFEE`, `GROUP`, `STEAM`) with 3 invisible tap zones, poster-scale 1- and 2-line Hero profile name aligned with a **4-state Play button** (Sage Green Ready · Amber Heating · Vermilion Too Hot · Muted Grey Cool/Standby), proud Amber/Cyan simulated P/F chart, split-hairline `──── Tap load / Hold swap ────` divider, 2-line wrapping quick-select slots, sleek `Purge | Manual` footer, and cleanly framed Slot Reassign and 4-state Preheat/Cooling/Ready modals (with a calm dormant-grey back-out window before flipping to amber on wake).
+- **Hero Live Brewing, 2-Page Shot Summary & Shot Coach:** Massive live shot timer with 3 color-coded telemetry columns, subtle current-stage spotlight band, and full-width Vermilion `STOP SHOT`; clean Hero Post-Shot Summary with spacious 2×3 big-number metric grid (`Puck Resistance` spelled out) and swipeable Page 2 nerdy metrics; redesigned Shot Coach with 5 tactile rounded taste pills (`Sour` · `Thin` · `Bitt` · `Dry` · `Great`).
+- **Unified Swipeable Thermal (`Coffee` | `Group` | `Steam`) & Steppers:** Centered Zune Hero tab headers with bottom `• • •` page dots, unified circular `(-)` / `(+)` steppers across Coffee, Group, Steam, and Stage Editor, bold copper `| ON` indicators everywhere, 4 high-contrast themes (Carbon, Warm Chalk, Graphite, and true silver-concrete LightGrey), and fixed bottom swipe-up-to-Home from Steam, Coffee, and Group.
+- **Customer Fixes & QoL:** Touch duration (`Short` / `Long` / `Low`) now persists across firmware updates; new **`Min history shot`** setting (`5s` / `10s` / `15s`) excludes short flushes and manual backflushes from Shot History; framed Per-Profile Temp modal; unclipped Smart Brew header.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Power `Midi.bin`** (`P3.10 v2 12.48`, `98,080 B`): `992ea5183e81ec635d4bd3cd00f5ae70bdc78403523c78f3295d1172d734eaf3`
-   - **Display `image.bin`** (`YOUmod v0.6.01`, `1,637,360 B`): `f2a47315d6c2819fd6fb2a19b4417e6444778fb840d38225c9ba198a0ca25362`
-4. Copy BOTH `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first**, then **Display**.
+   - **Display `image.bin`** (`YOUmod v0.6.0`, `1,638,048 B`): `805d58557dd663aedb88f9468fe7e80465b65cb077dfc9c4c941e1e414e5543b`
+   - **Power `Midi.bin`** (`P3.10 v2 12.47`, `98,000 B`): `e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4`
+4. Copy `image.bin` (and `Midi.bin` if upgrading from `<= v0.5.12` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first** (if needed), then **Display**.
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
