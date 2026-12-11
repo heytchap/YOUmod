@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.0",
+  "latest": "v0.6.01",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.01",
+      "date": "2026-12-11",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.01 + Power 12.48; ScaleRunner v1.3.10 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.01 (D2.13 smooth2)",
+        "patch": "patches/v0.6.01/display_v0.6.01.ympatch",
+        "sha256": "f2a47315d6c2819fd6fb2a19b4417e6444778fb840d38225c9ba198a0ca25362",
+        "size": 1637360
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.48",
+        "patch": "patches/v0.6.01/power_12.48.ympatch",
+        "sha256": "992ea5183e81ec635d4bd3cd00f5ae70bdc78403523c78f3295d1172d734eaf3",
+        "size": 98080
+      },
+      "highlights": [
+        "Quiet Pump Control on Declining Pressure Ramps (Power 12.48): eliminates low-RPM pump clatter during declining pressure ramps (such as Decent Stage 3-4) via widened pressure-error filtering and gentle exponential duty glide on flat/declining pressure while preserving full rising-ramp responsiveness.",
+        "Simplified Settings, Navigation & USB Update Polish (Display v0.6.01): streamlined Settings hub (Brewing, Display, Power & standby, Machine & water, Connections, Technician, USB update + active-alarm banner), restored swipe-up-to-Home and left-edge swipe-back across Settings, Power & Standby, Time Slots, and Overview, fixed the Settings -> Display crash, and improved USB update sheet contrast and tap targets.",
+        "New Home Layouts (Pro Calm & Pro+) & 3-Page Shot Summary (Display v0.6.01): added Pro Calm (subdued Hero) and Pro+ (horizontal swipeable profile bar), larger bold 2-line quick-access slots with g / ml, full-page poster Preheat/Ready screen, side-by-side Saved / Library pivot in Profiles, reordered 3-page Shot Summary (Shot - Coach - Metrics) with 1-page swipe detent and spacious Metrics stage breakdown, and frameless OFF / ON toggles.",
+        "Community Bugfixes (Display v0.6.01): steaming now resets the screensaver idle timer, off-Home screens auto-return to the screensaver on idle, tapping the red Alarm badge opens Active Alarms directly, and the Technician Alarm Log now decodes stored alarm records accurately.",
+        "Update Scope: BOTH BOARDS REQUIRED — flash BOTH Midi.bin (Power 12.48) and image.bin (Display v0.6.01). ScaleRunner v1.3.10 unchanged."
+      ],
+      "readme": "YOUmod v0.6.01 — BOTH BOARDS REQUIRED (Display v0.6.01 + Power 12.48; ScaleRunner v1.3.10 unchanged)\n====================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.48)    sha256 992ea5183e81ec635d4bd3cd00f5ae70bdc78403523c78f3295d1172d734eaf3\n  image.bin  (Display YOUmod v0.6.01)  sha256 f2a47315d6c2819fd6fb2a19b4417e6444778fb840d38225c9ba198a0ca25362\n\nFlash order:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n  2. Power OFF the machine and insert the USB drive.\n  3. Flash Power (Midi.bin) first, then Display (image.bin).\n  4. Verify in Settings -> Connections -> System info: Display YOUmod v0.6.01, Power P3.10 v2 (12.48).\n"
+    },
     {
       "version": "v0.6.0",
       "date": "2026-12-11",
