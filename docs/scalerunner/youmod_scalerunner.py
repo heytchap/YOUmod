@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU.
+# Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
+# Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.11).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -794,7 +796,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.10",
+                "version": "1.3.11",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -871,7 +873,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.10",
+            "version": "1.3.11",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
             "bbw": {
@@ -1595,7 +1597,7 @@ class ScaleRunner:
                 disp_ver = self.you_disp_ver
                 bbw_en = self.enabled
                 eff_tgt = self.override_g if self.override_g >= 5.0 else self.you_target_g
-                in_startup_win = (online_since == 0.0 or (now - online_since) < 30.0)
+                in_startup_win = (online_since == 0.0 or (now - online_since) < 45.0)
                 need_meta = in_startup_win and (pwr_ver == 0 or disp_ver == 0 or not self._doses_loss_seen or
                                                 (self.override_g < 5.0 and self.you_target_g < 5.0))
                 shot_age = (now - self._shot_t0) if sa else 0.0
@@ -2428,7 +2430,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.10" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.11" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test M (v1.3.10, Rule-10 hardware reproducer): 2.5 s post-shot ph=3 tail bounce MUST NOT restart phantom shot
     # (15:16:31 log), while genuine ph=1 back-to-back shot STILL starts immediately!
@@ -2440,7 +2442,7 @@ def run_self_test() -> int:
     assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
     assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
 
-    print(f"PASS acaia_bbw_bridge v1.3.10 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.11 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 

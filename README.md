@@ -96,24 +96,24 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.0`
+## Download & Build YOUmod `v0.6.01`
 
-*Update scope: **DISPLAY ONLY** (`image.bin` -> `Display v0.6.0`) if already on `v0.5.13`; **BOTH BOARDS** (`Midi.bin` + `image.bin`) from `<= v0.5.12` or Stock. ScaleRunner `v1.3.10` unchanged.*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.48`) and `image.bin` (`Display v0.6.01`). Optional **ScaleRunner `v1.3.11`** update available on the [ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html).*
 
-**What's new in `v0.6.0` — Bauhaus × Braun × Zune OS Full Display UI Overhaul + Customer Fixes:**
-- **Editorial Hero Home (`Pro` Default + `Standard Wide`):** Unified seamless thermal strip (`COFFEE`, `GROUP`, `STEAM`) with 3 invisible tap zones, poster-scale 1- and 2-line Hero profile name aligned with a **4-state Play button** (Sage Green Ready · Amber Heating · Vermilion Too Hot · Muted Grey Cool/Standby), proud Amber/Cyan simulated P/F chart, split-hairline `──── Tap load / Hold swap ────` divider, 2-line wrapping quick-select slots, sleek `Purge | Manual` footer, and cleanly framed Slot Reassign and 4-state Preheat/Cooling/Ready modals (with a calm dormant-grey back-out window before flipping to amber on wake).
-- **Hero Live Brewing, 2-Page Shot Summary & Shot Coach:** Massive live shot timer with 3 color-coded telemetry columns, subtle current-stage spotlight band, and full-width Vermilion `STOP SHOT`; clean Hero Post-Shot Summary with spacious 2×3 big-number metric grid (`Puck Resistance` spelled out) and swipeable Page 2 nerdy metrics; redesigned Shot Coach with 5 tactile rounded taste pills (`Sour` · `Thin` · `Bitt` · `Dry` · `Great`).
-- **Unified Swipeable Thermal (`Coffee` | `Group` | `Steam`) & Steppers:** Centered Zune Hero tab headers with bottom `• • •` page dots, unified circular `(-)` / `(+)` steppers across Coffee, Group, Steam, and Stage Editor, bold copper `| ON` indicators everywhere, 4 high-contrast themes (Carbon, Warm Chalk, Graphite, and true silver-concrete LightGrey), and fixed bottom swipe-up-to-Home from Steam, Coffee, and Group.
-- **Customer Fixes & QoL:** Touch duration (`Short` / `Long` / `Low`) now persists across firmware updates; new **`Min history shot`** setting (`5s` / `10s` / `15s`) excludes short flushes and manual backflushes from Shot History; framed Per-Profile Temp modal; unclipped Smart Brew header.
+**What's new in `v0.6.01` — Power `12.48` Quiet Pump Control, Simplified Settings IA, Continuity & Safety Hardening:**
+- **Hardened Quiet Pump Control & Steam-Stay-OFF (`Power 12.48`):** Eliminates low-RPM pump clatter on declining pressure ramps (such as Decent Stage 3–4) via widened pressure-error filtering and gentle exponential duty glide while preserving crisp rising-ramp braking, hardens shot-state resets & pump calibration validation, and keeps the Steam boiler OFF across Coffee Eco & Time Slot wakes when turned off by the user.
+- **Simplified Settings IA & Community Features (`Display v0.6.01`):** Streamlined 7-group Settings hub (`Brewing`, `Display`, `Power & standby`, `Machine & water`, `System & info`, `Technician`, `USB update`), dedicated **`Pro mode`** dial-in workspace (with clarified `Volumetric ~89ml / Auto estimate` display), adjustable **`Purge duration` (`2–10 s`, default `3 s`)** in `Brewing`, zero-scroll 6-row `Smart Brew`, consolidated `System & info`, scrollable decoded `Alarms log` (up to 32 EEPROM entries), and fixed `Settings → Display` crash.
+- **UI Continuity, New Home Layouts & 6 Flow Upgrades (`Display v0.6.01`):** Added `Pro Calm` and `Pro+` (horizontal swipeable profile bar) layouts, matching tiny top-left `1`–`4` slot superscripts across Home quick-access tiles and `Saved` rows, bold `Saved / Library` hero header & `24 px` category sub-tabs matching `Coffee / Group / Steam`, promoted `Save | Try now` footer on Preset Preview, inline `+ Add stage` in Profile Overview (retiring duplicate boxed editor), canonical `y = 404` divider on Stage Editor, honest Home alarm routing (red status bar → Active Alarms; clean Settings hamburger → Settings with active alarms pinned at Row 0), and 3-page Shot Summary (`Shot · Coach · Metrics`) with `Compare` moved safely above `Delete` in `Shot options`.
+- **Stability Fixes & ScaleRunner `v1.3.11`:** Fixed off-Home screensaver activation & timebase, steaming screensaver reset, Saved swipe-back Layer 2 restore, `Library > ...` new-profile menu, and Classic rename isolation. ScaleRunner `v1.3.11` holds 500 ms post-shot polling for 5 s so the bounce guard runs, widens startup sync to 45 s, formats Display `v0.6.01`, and disables legacy unauthenticated VUSB/ArduinoOTA routes by default.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.0`, `1,638,048 B`): `805d58557dd663aedb88f9468fe7e80465b65cb077dfc9c4c941e1e414e5543b`
-   - **Power `Midi.bin`** (`P3.10 v2 12.47`, `98,000 B`): `e0f480f606ccd0aafb099a0d94b59c7a431cde74522b75418aa4252b35ce7cd4`
-4. Copy `image.bin` (and `Midi.bin` if upgrading from `<= v0.5.12` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash **Power first** (if needed), then **Display**.
+   - **Display `image.bin`** (`YOUmod v0.6.01`, `1,635,552 B`): `340d6d83745da17884c92ff4a0ee682dd39775395e4f8c22c87939c418aa5770`
+   - **Power `Midi.bin`** (`P3.10 v2 12.48`, `98,288 B`): `55051e6a3fee95657f362fb73d965cdeb5b5443957b85406e45058326610d919`
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

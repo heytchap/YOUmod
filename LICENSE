@@ -10,9 +10,10 @@ All YOUmod firmware source code, compiled modifications, binary patch files
 the YOUmodApp iOS companion app, and reverse-engineering research are CLOSED
 SOURCE and proprietary. All rights are reserved by the copyright holder.
 
-Published binary patches (*.ympatch) and release packages, when made available,
-are licensed solely for personal, non-commercial use by individual Sanremo YOU
-owners on machines they own.
+Published binary patches (*.ympatch, docs/patches/**), companion ScaleRunner
+binaries and scripts (docs/scalerunner/**), and release packages, when made
+available, are licensed solely for personal, non-commercial use by individual
+Sanremo YOU owners on machines they own.
 
 Without a separate written commercial license from the copyright holder, you
 may NOT:
@@ -32,8 +33,9 @@ WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 
 The YOUmod Preset Library (profile curve definitions and community presets)
 and the public documentation, showcase assets, and client-side web patcher
-UI published in this repository (README.md, USER_GUIDE.md, docs/) are licensed
-under the MIT License:
+UI published in this repository (README.md, USER_GUIDE.md, docs/ — EXCLUDING
+docs/patches/** and docs/scalerunner/**, which are governed by Section 1 above)
+are licensed under the MIT License:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

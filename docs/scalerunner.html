@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.10 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.11 &middot; 10 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,10 +282,10 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.10)</h3>
+      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.11)</h3>
       <ul>
         <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Primary WebSocket Instant-Stop &amp; Post-Shot Real Weight Sync (v1.3.10):</strong> Fires WebSocket <code>:81</code> stop first on Attempt 1 (<code>~200 ms</code> stop latency on Display-started shots), filters post-stop phase bounces, sends settled post-shot cup weight to the YOU after a <code>3.5 s</code> drip settle, enriches 10 Hz traces with passive <code>v/p</code> telemetry, and offers 1-click secret-scrubbed diagnostics (<code>GET /api/diagnostics</code>).</li>
+        <li><strong>Primary WebSocket Instant-Stop &amp; Hardened Telemetry (v1.3.11):</strong> Fires WebSocket <code>:81</code> stop first on Attempt 1 (<code>~200 ms</code> stop latency on Display-started shots), maintains <code>500 ms</code> polling for <code>5 s</code> post-shot so the <code>2.5 s</code> tail-bounce guard always catches ESP32 phase echoes, widens startup TDM sync to <code>45 s</code>, disables legacy unauthenticated VUSB/ArduinoOTA routes by default, formats Display <code>v0.6.01</code> cleanly, sends settled post-shot cup weight after a <code>3.5 s</code> drip settle, and offers 1-click secret-scrubbed diagnostics (<code>GET /api/diagnostics</code>).</li>
         <li><strong>Live Wi-Fi Placement Diagnostics &amp; Self-Tuning Drip Lead:</strong> Live <code>1 s</code> Wi-Fi RSSI readout with red <code>&lt; -75 dBm</code> warning banner, optional <strong>High Wi-Fi TX Power (<code>+15 dBm</code>)</strong> toggle, High Water-Loss warning, Auto-Tare on Brew Start, Self-Tuning Drip Lead, and 10 Hz shot trace at <code>GET /last_shot_trace</code>.</li>
       </ul>
     </div>
@@ -317,7 +317,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.10 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.11 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -342,9 +342,10 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,082,624 B) SHA-256: 448fdf7951376a49ce13ac88db42781ab1eab16162741c6f38d65b72330ea533<br>
+        firmware.bin (1,076,736 B) SHA-256: 4a2bb9a1725b67a65238d11c6457c7ef35637a24e5dd50d35951a5459f76346a<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
-        partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9
+        partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
+        boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
       </div>
     </details>
   </div>
@@ -375,7 +376,7 @@
     <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
     <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
-      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.10)</a>
+      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.11)</a>
     </div>
     <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
@@ -445,7 +446,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py (122,253 B) SHA-256: 8bae0cd49809752ec937c0ee5ebcb79cc6184ad8967c58d7adbc6e7f4dbbb1e3<br>
+      youmod_scalerunner.py (129,247 B) SHA-256: ceae96e1cfe2ae0140cf9df396b89e78d551286b8e06b8f895e7b38b1f04d3dc<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>

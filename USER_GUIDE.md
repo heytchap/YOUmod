@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 45-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.0`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.47)`** + optional ScaleRunner **`v1.3.10`**
+> **Current Firmware:** Display **`YOUmod v0.6.01`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.48)`** + optional ScaleRunner **`v1.3.11`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,11 +30,11 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → Connectivity & system → System info** and confirm `Firmware` shows **YOUmod v0.6.0** and `Power` shows **P3.10 v2 (12.47)**.
-2. **Pick your look:** Hold your finger on the **top status bar** on the Home screen to cycle themes (`White → Light Grey → Grey → Dark`), or visit **Settings → Display & experience** to pick an accent color and Home layout.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.01** and `Power` shows **P3.10 v2 (12.48)**.
+2. **Pick your look:** Hold your finger on the **top status bar** on the Home screen to cycle themes (`White → Grey → Dark`), or visit **Settings → Display** to pick an accent color and Home layout (`Pro`, `Pro Calm`, `Pro+`, `Wide`, or `Compact`).
 3. **Set your water source (plumbed-in users):** Go to **Settings → Machine & water → Water source** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
-4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brew & maintenance → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When it finishes, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
-5. **Try a preset:** Tap the **Profiles** icon at the top of Home → **Browse library** → pick a preset (like *Decent Default*, *Londinium*, or *Italian 9-Bar*) → tap **To testing** to put it on your Home screen, then tap it to brew!
+4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When it finishes, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
+5. **Try a preset:** Tap the **Profiles** icon at the top of Home → **Library** → pick a preset (like *Decent Default*, *Londinium*, or *Italian 9-Bar*) → tap **Save** (or **Try now** to brew immediately), or open `...` → **Load on Home**!
 
 ---
 
@@ -44,16 +44,13 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
 1. **Build your firmware files:** Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and drop in the official Sanremo `D2.13 / P3.10` firmware ZIP. Patching runs 100% locally in your browser and outputs `Midi.bin` (Power board) and `image.bin` (Display board).
 2. **Prepare a USB flash drive:** Format a small USB 2.0 stick (**≤ 32 GB**, **FAT32**, **MBR** partition table) and copy both `Midi.bin` and `image.bin` to the **root folder** of the drive.
 3. **Turn the machine OFF** and plug the USB drive into the machine's USB port.
-4. **Flash Power (`Midi.bin`) first:**
-   - Power on the machine and open **Settings → USB update** (or the stock update menu if coming from factory firmware).
-   - Tap **Update**, wait for it to finish, then power-cycle the machine.
-   - *(Note: If you are upgrading from `v0.5.11` to `v0.5.12`, Display `v0.5.11` is unchanged — you only need to flash `Midi.bin`. From `v0.5.10b` or older, flash both boards.)*
-5. **Flash Display (`image.bin`):**
-   - Power ON while holding your finger on the touchscreen (or trigger it from **Settings → USB update**), wait for the progress bar to finish, and let the machine reboot to Home.
-6. **Verify:** Open **Settings → Connectivity & system → System info** and check:
-   - `Firmware`: **YOUmod v0.5.11**
+4. **Flash both boards (`Midi.bin` + `image.bin`):**
+   - Power on the machine and open **Settings → USB update → Update** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
+   - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
+5. **Verify:** Open **Settings → System & info → System info** and check:
+   - `Firmware`: **YOUmod v0.6.01**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.46)**
+   - `Power`: **P3.10 v2 (12.48)**
 
 > **Safety & Stock Rollback:** All factory Sanremo protections (alarms, thermal cutoffs, pressure limits, watchdogs) remain active. If the display ever fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to factory firmware at any time, simply flash the official Sanremo `P3.10` (`Midi.bin`) and `D2.13` (`image.bin`) files from a FAT32 USB drive.
 
