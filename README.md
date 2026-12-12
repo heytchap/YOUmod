@@ -96,11 +96,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.2`
+## Download & Build YOUmod `v0.6.2b`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.1` (`image.bin`, Power `12.49` unchanged); **BOTH BOARDS REQUIRED** from `<= v0.6.01` or Stock (`Midi.bin` + `image.bin`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.1` or `v0.6.2` (`image.bin`, Power `12.49` unchanged); **BOTH BOARDS REQUIRED** from `<= v0.6.01` or Stock (`Midi.bin` + `image.bin`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.2` — Design System Consolidation, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety Polish:**
+**What's new in `v0.6.2b` (hardware polish over `v0.6.2`):**
+- **Tear-Free Library Category Drag:** Contiguous 32-bit VBLANK column bursts eliminate Layer-1 header jitter when horizontally dragging the Library category strip (`Meticulous / Decent / Antigravity / Lever / Turbo`).
+- **Stage Editor Gestures Restored:** Both swipe-right-to-back (to Overview, with unsaved-edit discard guard) and bottom-bezel swipe-up-to-Home now work cleanly inside any profile stage.
+- **Expandable `Readjust: edit burr & roast` Card in Metrics:** Fixed single-line roast truncation with a clean 2-line display; tapping the card opens an inline Burr & Roast picker right on `Metrics` and re-scores Shot Coach immediately.
+- **Easy Top-Bar Carousel Toggle:** Long-pressing anywhere on the Home top status bar or top nav bar pivots smoothly between **4 Quick slots** and **Carousel**.
+
+**Included from `v0.6.2` — Design System Consolidation, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety Polish:**
 - **Live Shot Hardware Flicker Eliminated:** Restored direct dual-buffer dirty-rect painting during live brewing for smooth, tear-free pressure and flow curves with zero screen flickering, plus an enlarged `Bloom` button for easier mid-shot taps.
 - **Coherent Braun / Rams Design System & Subpixel Anti-Aliasing:**
   - New **`Subdued`** home layout (replaces Pro Calm) with a rounded `Brew` button and calm, consistent headers across every screen.
@@ -116,7 +122,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.2`, `1,638,032 B`): `ee43e971d688a9c2a99872f7c50f3ecf60ee1c2bb361dadd28940c08ad2f7c9f`
+   - **Display `image.bin`** (`YOUmod v0.6.2b`, `1,637,872 B`): `e4c116ef2efcef70bc870bc7cccd4a15df238bb5e6825f4d54c2c8e37e9211da`
    - **Power `Midi.bin`** (`P3.10 v2 12.49`, `98,272 B`): `e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58`
 4. Copy `image.bin` (or **BOTH** `Midi.bin` and `image.bin` if upgrading from `<= v0.6.01` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

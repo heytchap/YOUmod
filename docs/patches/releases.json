@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2",
+  "latest": "v0.6.2b",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2b",
+      "date": "2026-12-12",
+      "scope": "DISPLAY ONLY from v0.6.1 or v0.6.2 (Display v0.6.2b); BOTH BOARDS from <= v0.6.01 or Stock (Power 12.49; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2b (D2.13 smooth2)",
+        "patch": "patches/v0.6.2b/display_v0.6.2b.ympatch",
+        "sha256": "e4c116ef2efcef70bc870bc7cccd4a15df238bb5e6825f4d54c2c8e37e9211da",
+        "size": 1637872
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.49",
+        "patch": "patches/v0.6.2b/power_12.49.ympatch",
+        "sha256": "e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58",
+        "size": 98272
+      },
+      "highlights": [
+        "Smooth Tear-Free Library Category Drag: replaced pixel-by-pixel cross-row memory copies during horizontal category tab dragging with contiguous 32-bit column bursts during VBLANK, eliminating Layer-1 header jitter while swiping across Meticulous / Decent / Antigravity / Lever / Turbo.",
+        "Stage Editor Gestures Restored: restored both swipe-right-to-back (returns to Profile Overview, or prompts discard when edits are unsaved) and bottom-bezel swipe-up-to-Home while viewing a profile stage.",
+        "Expandable 'Readjust: edit burr & roast' Card in Metrics: eliminated single-line roast truncation with a clean 2-line display (Burr + Roast and detected shot style) and made the card tappable to open an inline Burr & Roast picker that re-scores Shot Coach on the spot.",
+        "Easy Top-Bar Long-Press for Quick Slots <-> Carousel: widened the Home Quick slots <-> Carousel long-press trigger from the tiny center strip to the entire top status bar and top nav bar (taps continue to open Time/Alarms/Standby/Profiles/History/Settings normally).",
+        "Update Scope: DISPLAY ONLY from v0.6.1 or v0.6.2 (copy image.bin; Power 12.49 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.01 or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2b — DISPLAY ONLY from v0.6.1 / v0.6.2 / BOTH BOARDS from <= v0.6.01 or Stock\n=========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.2b)   sha256 e4c116ef2efcef70bc870bc7cccd4a15df238bb5e6825f4d54c2c8e37e9211da\n  Midi.bin   (Power P3.10 v2 12.49)     sha256 e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58\n\nFlash instructions:\n  1. Upgrading from v0.6.1 or v0.6.2: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.01 or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2b, Power P3.10 v2 (12.49).\n"
+    },
     {
       "version": "v0.6.2",
       "date": "2026-12-12",
