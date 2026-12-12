@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2b",
+  "latest": "v0.6.2c",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2c",
+      "date": "2026-12-12",
+      "scope": "DISPLAY ONLY from v0.6.1 / v0.6.2 / v0.6.2b (Display v0.6.2c); BOTH BOARDS from <= v0.6.01 or Stock (Power 12.49; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2c (D2.13 smooth2)",
+        "patch": "patches/v0.6.2c/display_v0.6.2c.ympatch",
+        "sha256": "2c40f875c314272c1f63c0f513f23cc0593956435c95ff2bde3df770ab57072c",
+        "size": 1638336
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.49",
+        "patch": "patches/v0.6.2c/power_12.49.ympatch",
+        "sha256": "e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58",
+        "size": 98272
+      },
+      "highlights": [
+        "New Home Picker Mode — Profile Slide: added 'Profile slide' as a third Home picker option alongside '4 Quick slots' and 'Carousel' (Settings -> Display -> Home picker, or long-press the Home top bar to cycle). Page 1 shows your 4 pinned quick slots; swiping left or right slides all 4 tiles together as a single unit across pages of 4 saved profiles, making the replacement 4 tiles your active 1-4 quick-action buttons (preserved across Profile Overview returns).",
+        "Proportional Heating Progress Bars on Home: restored proportional yellow progress fill over the subtle dark track for Coffee, Group, and Steam while heating; bars fill 100% green when Ready (or full red when Too hot).",
+        "Purge Duration Sheet Fix: fixed a menu dialog collision where tapping Settings -> Brewing -> Purge duration opened the 'Turn off coffee boiler?' confirmation instead of the 2 s - 10 s purge duration slider.",
+        "Standby Clock Readability & Wake Brightness Hardening: raised Standby / Screensaver display dim level from 30% to 50% (still capped at 30% if your normal Brightness setting is 30%), refreshes display brightness atomically on every presented frame across all screens to prevent staying dimmed after waking from Standby, and fixed the Standby Steam-off status readout.",
+        "Update Scope: DISPLAY ONLY from v0.6.1 / v0.6.2 / v0.6.2b (copy image.bin; Power 12.49 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.01 or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2c — DISPLAY ONLY from v0.6.1 / v0.6.2 / v0.6.2b / BOTH BOARDS from <= v0.6.01 or Stock\n===================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.2c)   sha256 2c40f875c314272c1f63c0f513f23cc0593956435c95ff2bde3df770ab57072c\n  Midi.bin   (Power P3.10 v2 12.49)     sha256 e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58\n\nFlash instructions:\n  1. Upgrading from v0.6.1, v0.6.2, or v0.6.2b: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.01 or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2c, Power P3.10 v2 (12.49).\n"
+    },
     {
       "version": "v0.6.2b",
       "date": "2026-12-12",

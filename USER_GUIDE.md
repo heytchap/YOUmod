@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 46-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.2b`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.49)`** + optional ScaleRunner **`v1.3.11`**
+> **Current Firmware:** Display **`YOUmod v0.6.2c`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.49)`** + optional ScaleRunner **`v1.3.11`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,8 +30,8 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.2b** and `Power` shows **P3.10 v2 (12.49)**.
-2. **Pick your look:** Visit **Settings → Display** to choose a theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), Home picker (`4 Quick slots` or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to flip between `4 Quick slots` and `Carousel` anytime.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.2c** and `Power` shows **P3.10 v2 (12.49)**.
+2. **Pick your look:** Visit **Settings → Display** to choose a theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
 5. **Try a preset:** Tap **Profiles** at the top of Home → **Library** → pick a preset (like *Decent Default*, *Londinium*, or *Italian 9-Bar*) → tap **Save** (or **Try now → Confirm** to brew immediately), or open `...` → **Load on Home**!
@@ -47,7 +47,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.1**
+   - `Firmware`: **YOUmod v0.6.2c**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.49)**
 
@@ -63,7 +63,7 @@ YOUmod uses modern touchscreen gestures across the whole interface:
 | --- | --- | --- |
 | **Swipe from left edge → right** | Any sub-screen | Go back to the previous screen |
 | **Swipe up from bottom bezel** | Sub-screens | Return directly to Home |
-| **Long-press center of status bar** | Home (`Pro` / `Subdued`) | Flip between **4 Quick slots** and **Swipe Carousel** |
+| **Long-press top status or nav bar** | Home (`Pro` / `Subdued`) | Cycle between **4 Quick slots**, **Profile slide**, and **Swipe Carousel** |
 | **Tap Play / Brew button** | Home | Start brewing the loaded profile (opens Preheat / Cooling helper if not at target) |
 | **Tap a Quick Slot (1–4)** | Home | Load that profile into the Hero (does not start brewing) |
 | **Hold a Quick Slot (1–4)** | Home | Swap which profile is assigned to that slot |
@@ -81,7 +81,7 @@ YOUmod uses modern touchscreen gestures across the whole interface:
 
 ### Top Status Bar
 - **Clock (top-left):** Shows current time in 24-hour or 12-hour format. Tap to jump to **Wi-Fi & Scale** settings.
-- **Center strip:** Long-press to flip between **4 Quick slots** and **Swipe Carousel**.
+- **Top bar long-press:** Long-press to cycle between **4 Quick slots**, **Profile slide**, and **Swipe Carousel**.
 - **Wi-Fi & Scale icons (top-right):** Green = connected, Amber = enabled/disconnected, Dim = off. Turns into a red **alarm badge** if any machine alarm is active — tap it to open **Alarms**.
 
 ### Top Navigation Bar (`Icons` or `Text`)
@@ -100,7 +100,7 @@ Each tile displays the live temperature or steam pressure and a color-coded stat
 
 ### Choosing Your Home Layout & Picker
 Change your Home layout anytime in **Settings → Display → Layout** and **Home picker**:
-- **`Pro`** *(default)*: Editorial Hero profile name, thermal status on the left, state-coded Play disc on the right, simulated P/F curve, and either **4 Quick slots** (`1–4`) or the **Swipe Carousel** below.
+- **`Pro`** *(default)*: Editorial Hero profile name, thermal status on the left, state-coded Play disc on the right, simulated P/F curve, and **4 Quick slots** (`1–4`), **Profile slide** (swipeable 4-tile pages), or the **Swipe Carousel** below.
 - **`Subdued`**: Clean, non-poster native typography across the entire UI, with a crisp rounded **`Brew`** button on the right and a calm digital Standby clock.
 - **`Standard Wide`**: 4 full-width stacked profile rows with mini-charts and per-row Play discs (only the loaded row's disc is filled; tap a row to load it, tap its disc to brew).
 
@@ -273,7 +273,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 | **Theme** | `Warm Stone`, `Graphite`, `Carbon` *(default)* | Overall color scheme. |
 | **Accent** | `Copper`, `Cobalt`, `Deep teal`, `Ink`, `Burgundy`, `Olive` | Highlight color for buttons, toggles, and active indicators. |
 | **Layout** | `Pro`, `Subdued`, `Standard Wide` | Home screen & system typography style. |
-| **Home picker** | `4 Quick slots` / `Carousel` | Choose 2×2 quick-select tiles or swipeable profile carousel below the Hero. |
+| **Home picker** | `4 Quick slots` / `Profile slide` / `Carousel` | Choose static 2×2 quick slots, swipeable 4-tile pages (`Profile slide`), or single-card profile carousel below the Hero. |
 | **Home bar** | `Icons` / `Text` | Switch top Home navigation between icons and plain words. |
 | **Purge button** | `Bottom` *(default)* / `Top bar` | Moves Purge to the top navigation bar. |
 | **Tile text** | `Small`, `Medium` *(default)*, `Large` | Font size on Home Quick Slots. |
@@ -321,7 +321,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 - **My plumbed-in machine skips Preinfusion immediately!**
   If your house water line is higher than a profile's Preinfusion exit pressure, Preinfusion finishes instantly. Install an inline pressure regulator set to **2.0–2.5 bar**, enable **Settings → Machine & water → Line pressure → Auto (Sensor)**, or raise the profile's Preinfusion pressure exit threshold.
 - **The screen stayed at `XPV43 BOOT PROGRESS: 100%` during a USB update.**
-  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.6.1` and `P3.10 v2 (12.49)` appear in **Settings → System & info → System info**.
+  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.6.2c` and `P3.10 v2 (12.49)` appear in **Settings → System & info → System info**.
 - **The screen registers random taps when steaming or wiping it down.**
   Go to **Settings → Display → Touch duration** and select **`Low (filter)`**.
 - **My Bluetooth scale won't connect to ScaleRunner.**
