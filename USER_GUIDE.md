@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 45-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.1`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.49)`** + optional ScaleRunner **`v1.3.11`**
+> **Current Firmware:** Display **`YOUmod v0.6.1b`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.49)`** + optional ScaleRunner **`v1.3.11`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.1** and `Power` shows **P3.10 v2 (12.49)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.1b** and `Power` shows **P3.10 v2 (12.49)**.
 2. **Pick your look:** Hold your finger on the **top status bar** on the Home screen to flip between **4 Quick slots** and the **Swipe Carousel**, or visit **Settings → Display** to pick a theme (`Carbon`, `Graphite`, `Concrete`, or `Warm Stone`), accent color, Home picker, and layout (`Pro`, `Pro Calm`, `Pro+`, `Wide`, or `Compact`).
 3. **Set your water source (plumbed-in users):** Go to **Settings → Machine & water → Water source** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When it finishes, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -48,7 +48,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Power on the machine and open **Settings → USB update → Update** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 5. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.1**
+   - `Firmware`: **YOUmod v0.6.1b**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.49)**
 
