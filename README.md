@@ -96,25 +96,29 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.1b`
+## Download & Build YOUmod `v0.6.1`
 
-*Update scope: **DISPLAY ONLY** (`image.bin` → `Display v0.6.1b`) if already on `v0.6.1` (**Power `12.49`** is unchanged); **BOTH BOARDS REQUIRED** (`Midi.bin` + `image.bin`) if upgrading from `<= v0.6.01` or Stock. **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (`Power 12.49`) and `image.bin` (`Display v0.6.1`). **ScaleRunner `v1.3.11`** is unchanged from `v0.6.01` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.1b` — Live Shot Flicker Fix, Redesigned Shot Coach, Full-Hero Pivots & Hardware UX Polish:**
-- **Live Shot Hardware Flicker Eliminated (`Display v0.6.1b`):** Removed the 261 KB cross-row SDRAM→SDRAM `DMA2D` M2M copy firing 5–10×/sec right after vertical blanking during active scanout, and restored direct dual-buffer dirty-rect painting (<5 KB/tick, zero DMA2D M2M bursts, 100% bit-identical framebuffers) for rock-steady live curves and smoother Home Carousel animations.
-- **Redesigned Zero-Scroll Shot Coach + Green / Yellow / Red Semantic Taste Chips (`Display v0.6.1b`):** Hero verdict, prominent 3-line word-wrapped Action Card (zero `...` clipping), 2 high-signal diagnosis bullets, and all 5 color-coded taste chips above the fold (`Great` green, `Sour`/`Thin` yellow, `Bitter`/`Dry` red); expanded Coach intelligence adds Ghost-curve bean-aging drift checks (`≥ 3 s`), brew-temp vs. roast, and brew-ratio vs. roast advice; `EXTRACTION WINDOW` and `COACH TUNING` moved to scrollable **`Metrics`** with 3 iOS page dots (`• • •`) across `Shot`, `Coach`, and `Metrics`.
-- **Navigation, Gesture & Hardware Reliability Fixes (`Display v0.6.1b`):** Fixed `Summary → More` (`Shot options`) exit trap; fixed swipe-up-to-Home across Shot History, Shot Summary, and Settings sub-sheets; fixed `Display → Home picker` jumping on tap (`0` Layer-1 flips) and `Display → Settings` swipe-back stale-row glitch; fixed missing `Display` label in Settings hub and made `Settings → USB update → Update` unconditionally trigger bootloader reboot (`0x4218 = 2`); fixed Home top-row icon touch lockup after exiting Settings and fit all 7 `Energy saving` (`0xB1`) rows (including `Turn off machine`) cleanly on one screen.
-- **Full-Hero Active Pivots & Spacing Overhaul (`Display v0.6.1b`):** Unified `< Saved Library`, `< Shot Coach Metrics`, and `< Coffee Group Steam` pivot headers with Full-Hero active sizing, softened separator lines, removed top/bottom horizontal cage walls, opened up list padding, and unified borderless circular `– / +` steppers across all screens.
-- *(Includes everything from `v0.6.1` + `Power 12.49`: `2A` Bauhaus Swipe Carousel, Matte Warm Stone theme, Giant Thin Vector Clock, cold-boiler `Brew anyway`, true timed Purge > 3 s via `0x4214`, and edited custom-profile sync + low-flow `V2_D0` fix.)*
+**What's new in `v0.6.1` — `2A` Bauhaus Swipe Carousel, Matte Warm Stone, Scrollable Shot Coach, Giant Thin Clock & 5 Critical Hardware Fixes:**
+- **Five Real-Hardware Bugfixes (`Display v0.6.1` + `Power 12.49`):**
+  - Eliminated **3–4 Hz LiveShot ↔ Home flicker** during brewing (overlay double-buffer sync fix).
+  - Restored **cold-boiler test brews** with a dedicated **`Brew anyway`** button on the `"Boiler off. Heat now?"` prompt.
+  - Fixed **`Purge duration > 3 s`** stopping water early at ~3 s: **Power `12.49`** adds timed purge register `0x4214` (`1.0–10.0 s`) so water runs the full configured duration (with clean early cancel and automatic stock fallback on older Power boards).
+  - Added a crisp **`<` back chevron** to Profiles (`< Saved  Library  ...`) for one-tap return to Home.
+  - Fixed **edited custom profile sync drops & low-flow overshoot** (e.g., edited `Slayer at Home` Flow `1.2 ml/s` falling back to built-in Pressure `1.8 bar` at ~`4 ml/s`): raised Display upload ack timeout (`400 ms → 2200 ms`), enabled automatic resend on `0x4201 == 0` and `UED_R_FAIL` probe retry, added active-shot self-healing when Power runs a built-in over a saved user edit, and fixed Power `12.49` low-pressure `V2_D0` decay + flow-PI duty floor (`D0_MIN = 80`).
+- **`2A` Bauhaus Typographic Swipe Carousel (`Display v0.6.1`):** User-selectable boxless swipe carousel below the Home Hero (`Settings → Display → Home picker: 4 Quick slots / Carousel`, or long-press the Home status bar to flip instantly). Swiping updates the Hero name & curve live with a compact red **`✕ Cancel`** pill to back out without committing.
+- **Matte Warm Stone Light Theme (`Display v0.6.1`):** Calm `#DCD8CE` Matte Warm Stone canvas paired with vivid Braun pigments (Emerald Ready, Canary Heating, Vermilion Too hot) and crisp semantic text contrast.
+- **Scrollable Shot Coach & Restored Giant Thin Clock (`Display v0.6.1`):** Restored the full `TRY NEXT` card above the fold, kept all 3 hydraulic bullets visible when tapping any taste chip, added below-fold 2×2 `EXTRACTION WINDOW`, `COACH TUNING` (Burr/Roast), Smart Ghost Pin, and clear scroll cues (`4 px` scrollbar, fold peek, solid auto-hiding scroll pill); restored the iconic tall thin geometric vector clock on Screensaver and Standby paired with clean 2-column `Coffee | Steam` telemetry.
 
 YOUmod firmware updates are distributed as closed-source binary delta patches (`.ympatch`, **All Rights Reserved — personal, non-commercial use only**; zero Sanremo bytes hosted).
 
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.1b`, `1,637,520 B`): `94119d7c8458c3f292050dafc57588f6a97658564db3da11d0c46c51c3aabb60`
+   - **Display `image.bin`** (`YOUmod v0.6.1`, `1,638,304 B`): `fdff4183e42477a7e90c3ba5f164ed28fc97ee7c35dbb85333e6368a959ec134`
    - **Power `Midi.bin`** (`P3.10 v2 12.49`, `98,272 B`): `e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58`
-4. Copy `image.bin` (or **BOTH** `Midi.bin` and `image.bin` if upgrading from `<= v0.6.01` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update → Update** (or full power-off → insert USB → power-on).
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
