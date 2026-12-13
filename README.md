@@ -96,16 +96,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.2e`
+## Download & Build YOUmod `v0.6.2f`
 
-*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (Power `12.51`) and `image.bin` (Display `v0.6.2e`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.2e` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.2f`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.2e` (Power `12.51` + Display `v0.6.2e`):**
-- **Smart Standby + `Start in low ready` Fix (Display `v0.6.2e` + Power `12.51`):** Fixed the root cause of machines with `Start in low ready = ON` staying in Low Ready indefinitely with no live countdown. With `Standby timer = ON` (e.g., `10 min smart`) and Time Slots OFF (or outside active slots), booting into Low Ready now immediately counts down `10 min → Coffee eco (steam off) → 20 min → Full standby (all off)`. Turn `Standby timer` OFF to hold Low Ready indefinitely.
-- **Smart Standby Progression Hardening (Power `12.51`):** Fixed a Power timer-reset bug where routine Display-to-Power link re-syncs or redundant standby-setting writes silently reset the idle countdown without waking Low Ready — blocking transitions to Coffee Eco and Full Standby. Also clears active Time Slot standby state on Power warm resets and starts a fresh countdown when lifting a `Full-on slot` cap.
-- **Self-Diagnosing Standby Screen & Coffee Eco Labels (Display `v0.6.2e`):** `Settings → Energy saving → Standby` now flags active Time Slot caps with an amber banner (`Capped: Full-on slot`, `Capped: Low ready slot`, or `Paused: Stay hot slot`), dims inactive Stage 2 & 3 rows, and displays live `Next: Coffee eco (Xm)` / `Next: Full sleep (Xm)` countdowns when uncapped. Also fixes the Screensaver Coffee column during Stage 2 to display `Coffee eco` (amber) instead of `Heating`.
+**What's new in `v0.6.2f` (Display `v0.6.2f`):**
+- **Profile Slide Tile Naming & Empty Classic Slot Cleanup:** Fixed a bug where classic/stock slots on `Profile slide` pages 2+ displayed Page 1 Quick Slot names instead of their own names, making tapped tiles appear to load the wrong profile into the Hero. Every tile now matches the Hero 100%, and empty unconfigured `0.0 bar` stock slots are collapsed out of `Profile slide`, `Carousel`, and the slot picker.
+- **Live Set Paddle Pressure During Paddle Bloom:** Restored the live set paddle pressure readout in the top-right stage header while blooming in Paddle mode (`Bloom X s` above live `X.X bar`), updating in real time as you position the physical paddle to your target extraction pressure before tapping `End bloom` (Manual bloom remains `0.0 bar`). Also moved the Live Shot `bar · ml/s` chart label clear of the `10` Y-axis numeral.
+- **Touch Safety Polish:** Paddle/Manual `Bloom` / `End bloom` now triggers on release instead of touch-down so brushing the screen cannot pause the pump, and added a `350 ms` arming delay on the Group thermal page's `Turn off coffee boiler?` confirmation to block accidental fast double-taps.
 
-**Included from `v0.6.2d`, `v0.6.2c`, `v0.6.2b` & `v0.6.2` — ExDos Flow Limiter, Profile Slide, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+**Included from `v0.6.2e`, `v0.6.2d`, `v0.6.2c`, `v0.6.2b` & `v0.6.2` — Smart Standby, ExDos Flow Limiter, Profile Slide, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+- **Smart Standby + `Start in low ready` Fix & Progression Hardening (`v0.6.2e` / Power `12.51`):** `Start in low ready = ON` + `Standby timer = ON` now counts down cleanly `Low ready → Coffee eco (steam off) → Full standby (all off)`; Power `12.51` prevents routine link re-syncs from resetting idle timers and clears standby state on warm reset; self-diagnosing `Standby` screen with amber cap banners & live next-stage countdowns; Screensaver `Coffee eco` amber label.
 - **Proactive Flow Limiter, Tuned ExDos Preinfusion & Adaptive Extraction Window (`v0.6.2d` / Power `12.50`):** Neutral tick-0 min-select flow limiter on pressure stages eliminates post-bloom ramp surges (plus Airbag v2 rescued-stage exit protection), tuned built-in `ExDos` preinfusion (`5.0 ml/s / > 4.0 bar / 12 s`), and adaptive `>= 1.0 bar` extraction window for coarse/turbo shots.
 - **`Profile slide`, Proportional Heating Bars & Standby Polish (`v0.6.2c`):** Third Home picker mode (`4 Quick slots` / `Profile slide` / `Carousel`) sliding all 4 quick tiles together across pages of 4 profiles; proportional yellow heating bars on Home; fixed `Purge duration` sheet; `50%` Standby dim + atomic frame wake brightness.
 - **Tear-Free Library Category Drag, Stage Gestures & Expandable Metrics Card (`v0.6.2b`):** Smooth VBLANK category-strip dragging, swipe-right-to-back and swipe-up-to-Home inside Stage Editor, and a tappable 2-line `Readjust: edit burr & roast` card on `Metrics` that re-scores Shot Coach inline.
@@ -124,9 +125,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.2e`, `1,638,336 B`): `40e6f20b011c30aeb403e5b8a89395feec0f794fa33207111f505da0ba70e2fb`
+   - **Display `image.bin`** (`YOUmod v0.6.2f`, `1,638,320 B`): `488d83f9f6f645e938123d1d09542e27cfc9ea6f7740518d3be18231fcda03a0`
    - **Power `Midi.bin`** (`P3.10 v2 12.51`, `98,224 B`): `ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954`
-4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Upgrading from `v0.6.2e`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

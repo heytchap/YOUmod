@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2e",
+  "latest": "v0.6.2f",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2f",
+      "date": "2026-12-13",
+      "scope": "DISPLAY ONLY from v0.6.2e (Display v0.6.2f); BOTH BOARDS from <= v0.6.2d or Stock (Power 12.51; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2f (D2.13 smooth2)",
+        "patch": "patches/v0.6.2f/display_v0.6.2f.ympatch",
+        "sha256": "488d83f9f6f645e938123d1d09542e27cfc9ea6f7740518d3be18231fcda03a0",
+        "size": 1638320
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.2f/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Profile Slide Tile Naming & Empty Classic Slot Cleanup (Display v0.6.2f): fixed a tile naming bug where classic/stock slots on Profile Slide pages 2+ displayed Page 1 Quick Slot names instead of their own names, making tapped tiles appear to load the wrong profile into the Hero. Every tile now matches the Hero 100%, and empty unconfigured 0.0 bar stock classic slots are collapsed out of Profile Slide, Carousel, and the slot picker.",
+        "Live Set Paddle Pressure During Paddle Bloom (Display v0.6.2f): restored the live set paddle pressure readout in the top-right stage header while blooming in Paddle mode (Bloom X s above live X.X bar), updating in real time as you position the physical paddle before releasing bloom (Manual bloom stays 0.0 bar). Also moved the Live Shot bar · ml/s chart label clear of the 10 Y-axis numeral.",
+        "Touch Safety Polish (Display v0.6.2f): Paddle/Manual Bloom and End bloom now trigger on release instead of touch-down so brushing the screen cannot accidentally pause the pump, and added a 350 ms arming delay on the Group thermal page's Turn off coffee boiler confirmation to block accidental fast double-taps.",
+        "Update Scope: DISPLAY ONLY from v0.6.2e (copy image.bin; Power 12.51 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.2d or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2f — DISPLAY ONLY from v0.6.2e / BOTH BOARDS from <= v0.6.2d or Stock\n================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.2f)   sha256 488d83f9f6f645e938123d1d09542e27cfc9ea6f7740518d3be18231fcda03a0\n  Midi.bin   (Power P3.10 v2 12.51)     sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n\nFlash instructions:\n  1. Upgrading from v0.6.2e: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.2d or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2f, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.2e",
       "date": "2026-12-13",
