@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.3",
+  "latest": "v0.6.3b",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.3b",
+      "date": "2026-12-13",
+      "scope": "DISPLAY ONLY from v0.6.2e through v0.6.3 (Display v0.6.3b); BOTH BOARDS from <= v0.6.2d or Stock (Power 12.51; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.3b (D2.13 smooth2)",
+        "patch": "patches/v0.6.3b/display_v0.6.3b.ympatch",
+        "sha256": "a2efc394c3f0d5a5603c1d4385a250c654e1637ff51e5bd70f28838751bab05d",
+        "size": 1597136
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.3b/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Unified Saved Profiles Drag-to-Reorder Fix (Display v0.6.3b): removed the invisible mid-screen boundary between Flow and Pressure profile slots that prevented cloned, Library-added, Summary-saved, or pressure-slot profiles from being dragged upward past the predefined profiles. Any profile (predefined, cloned, custom, or hidden while shown) can now be dragged smoothly all the way to the top or bottom of Saved.",
+        "Shot Coach Round-2 5-Fix Accuracy Pass (Display v0.6.3b): measures channeling/choke across the active extraction window on blooming profiles (Decent Blooming, Easy Blooming, Pre-Comp Bloom) instead of the 0-bar bloom pause; exempts clean fast Brew-by-Weight Turbo/Soup stops from false Short/aborted warnings (8.0 s floor); recommends Shorten brew ratio (-5g) for Bitter high-ratio shots across Light, Medium, and Dark roasts; skips profile-target warnings when you intentionally take over with the paddle mid-shot; and snapshots burr, roast, dose, and target yield per shot in Shot History with 100% compatibility with existing saved shots.",
+        "Includes everything from v0.6.3 (opt-in Poster UI style, Shot Coach Round-1 accuracy pass, unified Backflush/Hero storage, and >400 KB display flash headroom).",
+        "Update Scope: DISPLAY ONLY from v0.6.2e, v0.6.2f, v0.6.2g, v0.6.2h, or v0.6.3 (copy image.bin; Power 12.51 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.2d or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.3b — DISPLAY ONLY from v0.6.2e..v0.6.3 / BOTH BOARDS from <= v0.6.2d or Stock\n=========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.3b)  sha256 a2efc394c3f0d5a5603c1d4385a250c654e1637ff51e5bd70f28838751bab05d\n  Midi.bin   (Power P3.10 v2 12.51)    sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n\nFlash instructions:\n  1. Upgrading from v0.6.2e through v0.6.3: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.2d or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.3b, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.3",
       "date": "2026-12-13",

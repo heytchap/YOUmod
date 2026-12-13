@@ -96,11 +96,20 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.3`
+## Download & Build YOUmod `v0.6.3b`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.2e`, `v0.6.2f`, `v0.6.2g`, or `v0.6.2h` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.3`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.2e` through `v0.6.3` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.3b`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.3` (Display `v0.6.3`):**
+**What's new in `v0.6.3b` (Display `v0.6.3b`):**
+- **Unified Saved Profiles Drag-to-Reorder Fix:** Removed the invisible mid-screen Flow-vs-Pressure wall that prevented cloned, Library-added, Summary-saved, or pressure-slot profiles from being dragged upward past the predefined profiles. Any profile (predefined, cloned, custom, or hidden while shown) can now be dragged smoothly all the way to the top or bottom of `Saved`, clamping cleanly past the bottom footer rows.
+- **Shot Coach Round-2 5-Fix Accuracy Pass:**
+  - *Blooming profiles (`Decent Blooming`, `Easy Blooming`, `Pre-Comp Bloom`):* measures late channeling and choke across the active extraction window rather than the 0-bar bloom pause.
+  - *Fast Brew-by-Weight Turbo & Soup shots:* clean BBW stops no longer false-trigger `Short / aborted shot` (with the Turbo/Soup minimum lowered to `8.0 s`).
+  - *Bitter high-ratio taste advice:* recommends `Shorten brew ratio (-5g)` across Light, Medium, and Dark roasts before pressure/grind suggestions.
+  - *Mid-shot paddle takeover awareness:* skips profile-target pressure/stage warnings when you intentionally override a profile with the paddle mid-shot.
+  - *Per-shot History snapshot:* newly recorded shots snapshot your active burr, roast, dose, and target yield with full backwards compatibility for existing saved shot history.
+
+**Included from `v0.6.3` (Display `v0.6.3`):**
 - **Opt-In `Poster` UI Style (`Settings → Display → Theme & UI → UI style: YOUmod / Poster`):** Default stays `YOUmod` (existing layout untouched). Switch anytime to `Poster` for a Braun / Zune typographic instrument experience across Home (Profile Name hero with next-slot swipe peek, `1 2 3 4` quick-slot bar, smooth anti-aliased thin-vector Brew Temp & calibrated tick ruler, and smooth Play disc), unified Coffee / Group / Steam Braun tick dials, Live Shot, and Summary. Contradictory `YOUmod`-only Display options remain visible in place but lock cleanly while `Poster` is active, unlocking with your prior preferences intact if you switch back.
 - **Shot Coach 5-Fix Accuracy Pass:** Fixes false `Channeling sign` verdicts on healthy flat-plateau unimodal shots (requiring genuine late acceleration or breaking past the flow ceiling); keeps 6-bar declining espresso profiles with `3.0–3.5 ml/s` safety caps (`Mizen98 Decent`, `Pre-Comp Bloom`, `Gentle & Sweet`, `Modern 6-Bar Lever`) in the standard 6-bar espresso tier with channeling detection active; adds a flow floor on acute spike detection so normal tight-puck Ramp release doesn't false-alarm; ignores brief single-sample Ramp pressure crests for `Pressure high`; and hardens `High water loss` / OPV-weep alerts against `18 g → 22 g` basket swaps and low-pressure Filter/Soup brews.
 - **Unified Backflush & Hero Storage + Flash Headroom Expansion:** Unified backup storage so your shots-since-backflush counter, persisted Hero profile, and UI style coexist cleanly across reboots and upgrades without overwriting each other, plus >400 KB of reclaimed stock display flash (with Boot Guard SAFE mode preserved) for future upgrades.
@@ -128,9 +137,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.3`, `1,596,960 B`): `781725bf5fe2f43c3c2b0e285bd545dc54cdf46414fb6f39330fe457e110323a`
+   - **Display `image.bin`** (`YOUmod v0.6.3b`, `1,597,136 B`): `a2efc394c3f0d5a5603c1d4385a250c654e1637ff51e5bd70f28838751bab05d`
    - **Power `Midi.bin`** (`P3.10 v2 12.51`, `98,224 B`): `ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954`
-4. Upgrading from `v0.6.2e`, `v0.6.2f`, `v0.6.2g`, or `v0.6.2h`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Upgrading from `v0.6.2e` through `v0.6.3`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
