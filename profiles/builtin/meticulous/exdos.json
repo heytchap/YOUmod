@@ -13,18 +13,18 @@
   "stages": [
     {
       "mode": "flow",
-      "target": 10.0,
+      "target": 5.0,
       "ramp_s": 0.0,
       "limit": 0.0,
       "shape": "step",
       "exits": [
         {
           "kind": "pressure_over",
-          "value": 4.5
+          "value": 4.0
         },
         {
           "kind": "time",
-          "value": 20.0
+          "value": 12.0
         }
       ]
     },

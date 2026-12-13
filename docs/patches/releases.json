@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2c",
+  "latest": "v0.6.2d",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2d",
+      "date": "2026-12-12",
+      "scope": "BOTH BOARDS REQUIRED (Power P3.10 v2 12.50 + Display YOUmod v0.6.2d; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2d (D2.13 smooth2)",
+        "patch": "patches/v0.6.2d/display_v0.6.2d.ympatch",
+        "sha256": "38dd61def6a7fe7f6f02be5e0d7396668f8616c18bbeb6980cf963ab7a5a4ff2",
+        "size": 1638400
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.50",
+        "patch": "patches/v0.6.2d/power_12.50.ympatch",
+        "sha256": "ddb6c2df4a12e64cf15b1671ecd7761e7806f3c712159132c1932da5e2f94d2b",
+        "size": 98128
+      },
+      "highlights": [
+        "Proactive Flow Limiter on Pressure Stages (Power 12.50): fixed ramp flow surges when transitioning from a low-pressure bloom into a flow-limited pressure extraction stage (such as ExDos 6.0 bar / 4.0 ml/s). The flow limiter now acts proactively as a neutral min-select ceiling from tick 0 without integrator pre-windup, holding peak flow cleanly near the configured limit across fine and coarse grinds.",
+        "Airbag v2 Rescued-Stage Exit Protection (Power 12.50): keeps low-pressure and low-flow stage exits suppressed after Puck Airbag v2 enters its post-reset flow-capped hold so rescued cracked-puck shots finish cleanly.",
+        "Tuned Built-In ExDos Preinfusion (Power 12.50 + Display v0.6.2d): adjusted ExDos Stage 0 from 10.0 ml/s / > 4.5 bar / 20 s to 5.0 ml/s / > 4.0 bar / 12 s across both boards and the Preset Library so rotary-pump grouphead restriction does not trip the pressure exit in 1-2 s before the puck saturates.",
+        "Adaptive Low-Pressure Extraction Window (Display v0.6.2d): Summary and Shot Coach continue using >= 3.0 bar for normal espresso shots, and automatically drop the extraction window floor to >= 1.0 bar when a coarse or turbo shot spends less than half of its post-preinfusion extraction above 3.0 bar — reporting true steady extraction flow instead of brief ramp peaks.",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.50) and image.bin (Display v0.6.2d) to the USB root. ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2d — BOTH BOARDS REQUIRED (Power P3.10 v2 12.50 + Display YOUmod v0.6.2d; ScaleRunner v1.3.11 unchanged)\n===================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.50)     sha256 ddb6c2df4a12e64cf15b1671ecd7761e7806f3c712159132c1932da5e2f94d2b\n  image.bin  (Display YOUmod v0.6.2d)   sha256 38dd61def6a7fe7f6f02be5e0d7396668f8616c18bbeb6980cf963ab7a5a4ff2\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards (Power Midi.bin + Display image.bin) to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2d, Power P3.10 v2 (12.50).\n"
+    },
     {
       "version": "v0.6.2c",
       "date": "2026-12-12",

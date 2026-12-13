@@ -96,17 +96,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.2c`
+## Download & Build YOUmod `v0.6.2d`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.1`, `v0.6.2`, or `v0.6.2b` (`image.bin`, Power `12.49` unchanged); **BOTH BOARDS REQUIRED** from `<= v0.6.01` or Stock (`Midi.bin` + `image.bin`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (Power `12.50`) and `image.bin` (Display `v0.6.2d`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.2c` (community feedback & polish over `v0.6.2b`):**
-- **New Home Picker Mode — `Profile slide`:** Added as a third Home picker option alongside **4 Quick slots** and **Carousel** (`Settings → Display → Home picker`, or long-press the Home top bar to cycle). Page 1 shows your 4 pinned slots; swiping left or right slides all 4 tiles together as one unit across pages of 4 saved profiles, making the replacement 4 tiles your active `1–4` quick-action buttons.
-- **Proportional Heating Progress Bars on Home:** Restored proportional yellow progress fill over the subtle dark track for Coffee, Group, and Steam while heating; bars fill 100% green when Ready (or full red when Too hot).
-- **Purge Duration Setting Fix:** Fixed a dialog collision where tapping `Settings → Brewing → Purge duration` opened `"Turn off coffee boiler?"` instead of the `2 s – 10 s` purge duration slider.
-- **Standby Clock Readability & Wake Brightness Hardening:** Raised Standby / Screensaver dim level from `30%` to `50%` (capped at `30%` if normal Brightness is `30%`), refreshes brightness atomically on every presented frame across all screens to prevent staying dimmed after Standby wake, and fixed Standby's Steam-off status readout.
+**What's new in `v0.6.2d` (Power `12.50` + Display `v0.6.2d`):**
+- **Proactive Flow Limiter on Pressure Stages (Power `12.50`):** Fixed ramp flow surges when transitioning from a low-pressure bloom into a flow-limited pressure extraction stage (e.g., ExDos `6.0 bar` / `4.0 ml/s`). The flow limiter now acts proactively as a neutral min-select ceiling from tick 0 without integrator pre-windup, holding peak flow cleanly near the configured limit across both fine and coarse grinds. Also keeps low-pressure/low-flow stage exits suppressed after Puck Airbag v2 enters its post-reset flow-capped hold.
+- **Tuned Built-In `ExDos` Preinfusion (Power `12.50` + Display `v0.6.2d`):** Adjusted `ExDos` Stage 0 from `10.0 ml/s / > 4.5 bar / 20 s` to `5.0 ml/s / > 4.0 bar / 12 s` across both boards and the Preset Library so rotary-pump grouphead backpressure does not trip the pressure exit in `1–2 s` before the puck saturates.
+- **Adaptive Low-Pressure Extraction Window (Display `v0.6.2d`):** Shot Summary and Shot Coach keep the standard `>= 3.0 bar` extraction window on normal shots, and automatically drop the floor to `>= 1.0 bar` when a coarse or turbo shot spends less than half of its post-preinfusion extraction above `3.0 bar` — reporting true steady extraction flow instead of brief ramp peaks.
 
-**Included from `v0.6.2b` & `v0.6.2` — Hardware Polish, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+**Included from `v0.6.2c`, `v0.6.2b` & `v0.6.2` — Profile Slide, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+- **`Profile slide`, Proportional Heating Bars & Standby Polish (`v0.6.2c`):** Third Home picker mode (`4 Quick slots` / `Profile slide` / `Carousel`) sliding all 4 quick tiles together across pages of 4 profiles; proportional yellow heating bars on Home; fixed `Purge duration` sheet; `50%` Standby dim + atomic frame wake brightness.
 - **Tear-Free Library Category Drag, Stage Gestures & Expandable Metrics Card (`v0.6.2b`):** Smooth VBLANK category-strip dragging, swipe-right-to-back and swipe-up-to-Home inside Stage Editor, and a tappable 2-line `Readjust: edit burr & roast` card on `Metrics` that re-scores Shot Coach inline.
 - **Live Shot Hardware Flicker Eliminated:** Restored direct dual-buffer dirty-rect painting during live brewing for smooth, tear-free pressure and flow curves with zero screen flickering, plus an enlarged `Bloom` button for easier mid-shot taps.
 - **Coherent Braun / Rams Design System & Subpixel Anti-Aliasing:**
@@ -123,9 +123,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.2c`, `1,638,336 B`): `2c40f875c314272c1f63c0f513f23cc0593956435c95ff2bde3df770ab57072c`
-   - **Power `Midi.bin`** (`P3.10 v2 12.49`, `98,272 B`): `e58a3898a15cc74f83882faa96388d3d6e9255360913c7d4c4717bdece69bd58`
-4. Copy `image.bin` (or **BOTH** `Midi.bin` and `image.bin` if upgrading from `<= v0.6.01` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.6.2d`, `1,638,400 B`): `38dd61def6a7fe7f6f02be5e0d7396668f8616c18bbeb6980cf963ab7a5a4ff2`
+   - **Power `Midi.bin`** (`P3.10 v2 12.50`, `98,128 B`): `ddb6c2df4a12e64cf15b1671ecd7761e7806f3c712159132c1932da5e2f94d2b`
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
