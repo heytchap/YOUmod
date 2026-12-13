@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2h",
+  "latest": "v0.6.3",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.3",
+      "date": "2026-12-13",
+      "scope": "DISPLAY ONLY from v0.6.2e / v0.6.2f / v0.6.2g / v0.6.2h (Display v0.6.3); BOTH BOARDS from <= v0.6.2d or Stock (Power 12.51; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.3 (D2.13 smooth2)",
+        "patch": "patches/v0.6.3/display_v0.6.3.ympatch",
+        "sha256": "781725bf5fe2f43c3c2b0e285bd545dc54cdf46414fb6f39330fe457e110323a",
+        "size": 1596960
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.3/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Opt-In Poster UI Style (Settings -> Display -> Theme & UI -> UI style: YOUmod / Poster): default stays YOUmod (existing UI untouched). Switch to Poster for a Braun / Zune typographic instrument experience across Home (Profile Name hero with swipe peek, 1-2-3-4 quick-slot bar, smooth thin-vector Brew Temp & calibrated tick ruler), unified Coffee / Group / Steam Braun tick dials, Live Shot, and Summary. Contradictory YOUmod-only Display options visibly lock under Poster and restore cleanly when switching back.",
+        "Shot Coach 5-Fix Accuracy Pass (Display v0.6.3): fixes false Channeling sign on flat/tapering unimodal plateaus (requiring genuine late tail climb or breaking past the flow ceiling); keeps 6-bar declining espresso profiles with 3.0-3.5 ml/s safety caps (Mizen98 Decent, Pre-Comp Bloom, Gentle & Sweet, Modern 6-Bar Lever) in standard 6-bar espresso tier with channeling detection active; adds a flow floor on acute spike detection so normal tight-puck Ramp release doesn't false-alarm; ignores brief single-sample Ramp pressure crests for Pressure high; hardens High water loss / OPV-weep alerts against 18g-to-22g basket swaps and low-pressure Filter/Soup brews.",
+        "Unified Backflush & Hero Storage + Major Display Flash Headroom Expansion: shots-since-backflush counter, persisted Hero profile, and UI style now coexist cleanly across reboots and upgrades, and >400 KB of unused stock display flash has been reclaimed (Boot Guard SAFE mode preserved).",
+        "Update Scope: DISPLAY ONLY from v0.6.2e, v0.6.2f, v0.6.2g, or v0.6.2h (copy image.bin; Power 12.51 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.2d or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.3 — DISPLAY ONLY from v0.6.2e..v0.6.2h / BOTH BOARDS from <= v0.6.2d or Stock\n=========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.3)   sha256 781725bf5fe2f43c3c2b0e285bd545dc54cdf46414fb6f39330fe457e110323a\n  Midi.bin   (Power P3.10 v2 12.51)    sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n\nFlash instructions:\n  1. Upgrading from v0.6.2e, v0.6.2f, v0.6.2g, or v0.6.2h: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.2d or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.3, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.2h",
       "date": "2026-12-13",
