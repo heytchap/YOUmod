@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2f",
+  "latest": "v0.6.2g",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2g",
+      "date": "2026-12-13",
+      "scope": "DISPLAY ONLY from v0.6.2e / v0.6.2f (Display v0.6.2g); BOTH BOARDS from <= v0.6.2d or Stock (Power 12.51; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2g (D2.13 smooth2)",
+        "patch": "patches/v0.6.2g/display_v0.6.2g.ympatch",
+        "sha256": "f95d4b34f84590bbfdc9d948f39f4adaaa03d34f9940c870bc55d2b0681321a5",
+        "size": 1637808
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.2g/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Proportional Physical Thermal Gauges with Flush Target Markers (Display v0.6.2g): replaced full-width heating bars on Coffee, Group, and Steam detail screens (and the Home thermal strip) with practical fixed-scale physical gauges — 80.0 °C to 100.0 °C for Coffee & Group (matching the setpoint slider scale below) and 0.0 to 2.0 bar for Steam — with a flush white target marker inside the track.",
+        "Shot Coach Choked & Under-Yield Accuracy Fix (Display v0.6.2g): fixed a false-green 'Well balanced / TURBO / SOUP DIALED' verdict on choked low/medium-pressure profiles (e.g. Mizen98 Decent running 0.9 ml/s at high resistance R 4.9 and finishing all stages far short of target weight). Multi-stage timed profiles that finish under 80% of target scale weight now properly report Grind coarser (when high resistance) or Under target yield, and choked <= 1.0 ml/s / R >= 4.5 extractions are caught even without a scale.",
+        "Start in Low Ready Warm-Reboot & Startup Hardening (Display v0.6.2g): raised the active-steam-draw drop threshold so normal steam boiler PID ripple cannot suppress boot Low Ready on warm reboots, and kept retrying boot Low Ready every 2 s until the Power board stably confirms Low Ready.",
+        "Update Scope: DISPLAY ONLY from v0.6.2e or v0.6.2f (copy image.bin; Power 12.51 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.2d or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2g — DISPLAY ONLY from v0.6.2e / v0.6.2f / BOTH BOARDS from <= v0.6.2d or Stock\n==========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.2g)   sha256 f95d4b34f84590bbfdc9d948f39f4adaaa03d34f9940c870bc55d2b0681321a5\n  Midi.bin   (Power P3.10 v2 12.51)     sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n\nFlash instructions:\n  1. Upgrading from v0.6.2e or v0.6.2f: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.2d or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2g, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.2f",
       "date": "2026-12-13",
