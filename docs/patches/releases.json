@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2g",
+  "latest": "v0.6.2h",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2h",
+      "date": "2026-12-13",
+      "scope": "DISPLAY ONLY from v0.6.2e / v0.6.2f / v0.6.2g (Display v0.6.2h); BOTH BOARDS from <= v0.6.2d or Stock (Power 12.51; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2h (D2.13 smooth2)",
+        "patch": "patches/v0.6.2h/display_v0.6.2h.ympatch",
+        "sha256": "2c9eccce9f0c8444ced6d365d66f62c14bbadecdcd83777d478e74babfbb2236",
+        "size": 1638368
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.2h/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Hardware Backlight Wake & Active Brightness Fix (Display v0.6.2h): fixed the root cause of screens staying dimmed after waking from Standby or unexpectedly dropping brightness (~75% / ~50%) while scrolling menus (especially with Screensaver Off). YOUmod now controls the physical LED backlight hardware directly alongside display alpha, restoring full brightness immediately on wake and keeping stock dimming disarmed while the UI is active.",
+        "Persistent Last-Used Hero Profile & Hidden Profile Guard (Display v0.6.2h): your last-loaded or brewed Hero profile is now saved across Standby, warm reboots, firmware updates, and full power cycles instead of reverting to Slot 1 (Damian LRv3), and hidden profiles will no longer resurrect into the Hero position.",
+        "Update Scope: DISPLAY ONLY from v0.6.2e, v0.6.2f, or v0.6.2g (copy image.bin; Power 12.51 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.2d or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2h — DISPLAY ONLY from v0.6.2e / v0.6.2f / v0.6.2g / BOTH BOARDS from <= v0.6.2d or Stock\n====================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.2h)   sha256 2c9eccce9f0c8444ced6d365d66f62c14bbadecdcd83777d478e74babfbb2236\n  Midi.bin   (Power P3.10 v2 12.51)     sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n\nFlash instructions:\n  1. Upgrading from v0.6.2e, v0.6.2f, or v0.6.2g: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.2d or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to complete and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2h, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.2g",
       "date": "2026-12-13",

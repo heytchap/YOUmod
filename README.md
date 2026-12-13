@@ -96,16 +96,16 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.2g`
+## Download & Build YOUmod `v0.6.2h`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.2e` or `v0.6.2f` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.2g`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.2e`, `v0.6.2f`, or `v0.6.2g` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.2h`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.2g` (Display `v0.6.2g`):**
-- **Proportional Physical Thermal Gauges with Flush Target Markers:** Replaced the full-width heating bars on Coffee, Group, and Steam detail screens (and the Home thermal strip) with honest fixed-scale physical gauges — `80.0 °C – 100.0 °C` for Coffee & Group (matching the setpoint slider scale directly underneath) and `0.0 bar – 2.0 bar` for Steam. Each bar includes a flush white target marker inside the track: yellow Heating fills proportionally to actual value, green Ready stops cleanly at the target marker, and red Cooling visibly extends past it.
-- **Shot Coach Choked & Under-Yield Accuracy Fix:** Fixed a false-green *"Well balanced / TURBO / SOUP DIALED"* verdict on choked low/medium-pressure profiles (such as `Mizen98 Decent` running `0.9 ml/s` at high resistance `R 4.9` and finishing all stages far short of target weight). Multi-stage timed profiles that finish under `80%` of target scale yield now properly report **`Grind coarser`** (when high resistance) or **`Under target yield`**, and slow high-resistance extractions (`<= 1.0 ml/s` with `R >= 4.5` for `>= 25 s`) are caught as **`Grind coarser`** even without a scale connected.
-- **Start in Low Ready Warm-Reboot & Startup Hardening:** Raised the active-steam-draw drop threshold so normal steam boiler PID ripple cannot suppress boot Low Ready on warm reboots, and kept retrying boot Low Ready every `2 s` until the Power board stably confirms Low Ready.
+**What's new in `v0.6.2h` (Display `v0.6.2h`):**
+- **Hardware Backlight Wake & Active Brightness Fix:** Fixed the root cause of screens staying dimmed after waking from Standby or unexpectedly dropping brightness (~75% / ~50%) while scrolling menus (especially with Screensaver Off). YOUmod now drives the physical LED backlight hardware directly alongside display alpha, restoring full brightness immediately on wake and keeping stock dimming disarmed while active.
+- **Persistent Last-Used Hero Profile & Hidden Profile Guard:** Your last-loaded or brewed Hero profile now persists across Standby, warm reboots, firmware updates, and full power cycles instead of reverting to Slot 1 (`Damian LRv3`), and hidden profiles will no longer resurrect into the Hero position.
 
-**Included from `v0.6.2f`, `v0.6.2e`, `v0.6.2d`, `v0.6.2c`, `v0.6.2b` & `v0.6.2` — Profile Slide, Paddle Bloom, Smart Standby, ExDos Flow Limiter, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+**Included from `v0.6.2g`, `v0.6.2f`, `v0.6.2e`, `v0.6.2d`, `v0.6.2c`, `v0.6.2b` & `v0.6.2` — Thermal Gauges, Shot Coach, Profile Slide, Paddle Bloom, Smart Standby, ExDos Flow Limiter, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+- **Proportional Thermal Gauges, Shot Coach Choked/Under-Yield Fix & Start-in-Low-Ready Hardening (`v0.6.2g`):** Fixed-scale physical thermal gauges (`80.0–100.0 °C` Coffee/Group, `0.0–2.0 bar` Steam) with flush white target markers; fixed false-green Shot Coach verdicts on choked low/medium-pressure and timed under-yield shots (e.g. `Mizen98 Decent`); hardened `Start in low ready` against warm-reboot steam PID ripple and startup wipes.
 - **Profile Slide Tile Naming, Live Paddle Bloom Set Pressure & Touch Safety (`v0.6.2f`):** Fixed classic/stock tile naming on `Profile slide` pages 2+ so every tile matches the Hero 100%, collapsed empty `0.0 bar` stock slots out of `Profile slide` / `Carousel` / slot picker, restored live set paddle pressure readout (`X.X bar`) during Paddle bloom, nudged Live Shot `bar · ml/s` clear of `10`, switched `Bloom` / `End bloom` to release-trigger, and added a `350 ms` arming delay on the Group page boiler-off confirm.
 - **Smart Standby + `Start in low ready` Fix & Progression Hardening (`v0.6.2e` / Power `12.51`):** `Start in low ready = ON` + `Standby timer = ON` now counts down cleanly `Low ready → Coffee eco (steam off) → Full standby (all off)`; Power `12.51` prevents routine link re-syncs from resetting idle timers and clears standby state on warm reset; self-diagnosing `Standby` screen with amber cap banners & live next-stage countdowns; Screensaver `Coffee eco` amber label.
 - **Proactive Flow Limiter, Tuned ExDos Preinfusion & Adaptive Extraction Window (`v0.6.2d` / Power `12.50`):** Neutral tick-0 min-select flow limiter on pressure stages eliminates post-bloom ramp surges (plus Airbag v2 rescued-stage exit protection), tuned built-in `ExDos` preinfusion (`5.0 ml/s / > 4.0 bar / 12 s`), and adaptive `>= 1.0 bar` extraction window for coarse/turbo shots.
@@ -126,9 +126,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.2g`, `1,637,808 B`): `f95d4b34f84590bbfdc9d948f39f4adaaa03d34f9940c870bc55d2b0681321a5`
+   - **Display `image.bin`** (`YOUmod v0.6.2h`, `1,638,368 B`): `2c9eccce9f0c8444ced6d365d66f62c14bbadecdcd83777d478e74babfbb2236`
    - **Power `Midi.bin`** (`P3.10 v2 12.51`, `98,224 B`): `ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954`
-4. Upgrading from `v0.6.2e` or `v0.6.2f`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Upgrading from `v0.6.2e`, `v0.6.2f`, or `v0.6.2g`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
