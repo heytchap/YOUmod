@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.2d",
+  "latest": "v0.6.2e",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.2e",
+      "date": "2026-12-13",
+      "scope": "BOTH BOARDS REQUIRED (Power P3.10 v2 12.51 + Display YOUmod v0.6.2e; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.2e (D2.13 smooth2)",
+        "patch": "patches/v0.6.2e/display_v0.6.2e.ympatch",
+        "sha256": "40e6f20b011c30aeb403e5b8a89395feec0f794fa33207111f505da0ba70e2fb",
+        "size": 1638336
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.51",
+        "patch": "patches/v0.6.2e/power_12.51.ympatch",
+        "sha256": "ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954",
+        "size": 98224
+      },
+      "highlights": [
+        "Smart Standby + 'Start in low ready' Fix (Display v0.6.2e + Power 12.51): fixed the root cause of machines with Start in low ready ON staying in Low Ready indefinitely with no live countdown. With Standby timer ON (e.g. 10 min smart) and Time Slots OFF (or outside active slots), booting into Low Ready now immediately counts down to Coffee Eco (steam off) and then Full Standby (all off). Turn Standby timer OFF if you want to hold Low Ready indefinitely.",
+        "Smart Standby Progression Hardening (Power 12.51): fixed a Power timer-reset bug where routine Display-to-Power link re-syncs or redundant standby-setting sync writes silently reset the idle countdown without waking Low Ready, preventing progression to Coffee Eco and Full Standby. Also clears active Time Slot standby state cleanly on Power warm resets and starts a fresh countdown when lifting a Full-on slot cap.",
+        "Self-Diagnosing Standby Screen & Coffee Eco Labels (Display v0.6.2e): Settings -> Energy saving -> Standby now explicitly flags active Time Slot caps with an amber banner (Capped: Full-on slot, Capped: Low ready slot, or Paused: Stay hot slot), dims inactive Stage 2 & 3 rows, and shows live Next: Coffee eco (Xm) / Next: Full sleep (Xm) countdowns when uncapped. Also fixes Screensaver Coffee Eco label ('Coffee eco' in amber instead of 'Heating').",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.51) and image.bin (Display v0.6.2e) to the USB root. ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.2e — BOTH BOARDS REQUIRED (Power P3.10 v2 12.51 + Display YOUmod v0.6.2e; ScaleRunner v1.3.11 unchanged)\n===================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  Midi.bin   (Power P3.10 v2 12.51)     sha256 ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954\n  image.bin  (Display YOUmod v0.6.2e)   sha256 40e6f20b011c30aeb403e5b8a89395feec0f794fa33207111f505da0ba70e2fb\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards (Power Midi.bin + Display image.bin) to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.2e, Power P3.10 v2 (12.51).\n"
+    },
     {
       "version": "v0.6.2d",
       "date": "2026-12-12",

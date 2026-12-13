@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 46-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.2d`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.50)`** + optional ScaleRunner **`v1.3.11`**
+> **Current Firmware:** Display **`YOUmod v0.6.2e`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.51)`** + optional ScaleRunner **`v1.3.11`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.2d** and `Power` shows **P3.10 v2 (12.50)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.2e** and `Power` shows **P3.10 v2 (12.51)**.
 2. **Pick your look:** Visit **Settings → Display** to choose a theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -47,9 +47,9 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.2d**
+   - `Firmware`: **YOUmod v0.6.2e**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.50)**
+   - `Power`: **P3.10 v2 (12.51)**
 
 > **Safety & Stock Rollback:** All factory Sanremo protections (alarms, thermal cutoffs, pressure limits, watchdogs) remain active. If the display ever fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to factory firmware at any time, simply flash the official Sanremo `P3.10` (`Midi.bin`) and `D2.13` (`image.bin`) files from a FAT32 USB drive.
 
@@ -288,9 +288,9 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 | Setting | Options / Range | What It Does |
 | --- | --- | --- |
 | **Time slots** | Master ON/OFF + **Slots 1–6** | Schedule daily/weekly windows (`Full on`, `Low ready`, or `Standby off`). |
-| **Standby** | Timer `10–90 min` + **Smart standby** ON/OFF | With **Smart standby ON** *(default)*, steps down gently over 3 stages: Low ready (`85 °C` / `95 °C`) → Coffee eco (steam off) → Full standby (all off). Includes **Full-on slot** policy (`Low ready`, `Stay hot`, `Full sleep`). |
+| **Standby** | Timer `10–90 min` + **Smart standby** ON/OFF | With **Smart standby ON** *(default)*, steps down gently over 3 stages: Low ready (`85 °C` / `95 °C`) → Coffee eco (steam off) → Full standby (all off), showing live next-stage countdowns (or an amber banner when capped by an active Time Slot). Includes **Full-on slot** policy (`Low ready`, `Stay hot`, `Full sleep`). |
 | **Low ready now** | `ON` / `OFF` | Drop to eco warm mode (`85 °C` brew / `95 °C` steam) immediately. |
-| **Start in low ready** | `ON` / `OFF` | Boot into Low ready automatically and return to Low ready after idle; tap to heat when ready to brew. |
+| **Start in low ready** | `ON` / `OFF` | Boot into Low ready automatically and return to Low ready after idle; tap to heat when ready to brew. When **Standby timer** is ON (and outside capping Time Slots), Smart standby still counts down from Low ready → Coffee eco → Full standby (turn **Standby timer** OFF to hold Low ready indefinitely). |
 | **Coffee boiler / Steam boiler** | `ON` / `OFF` *(confirmed off)* | Independently enable or turn off either boiler (turning off asks for confirmation). |
 | **Turn off machine** | Confirmed action | Put the machine into Standby immediately (asks for confirmation). |
 

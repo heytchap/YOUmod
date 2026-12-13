@@ -96,16 +96,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.2d`
+## Download & Build YOUmod `v0.6.2e`
 
-*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (Power `12.50`) and `image.bin` (Display `v0.6.2d`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** — flash BOTH `Midi.bin` (Power `12.51`) and `image.bin` (Display `v0.6.2e`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.2d` (Power `12.50` + Display `v0.6.2d`):**
-- **Proactive Flow Limiter on Pressure Stages (Power `12.50`):** Fixed ramp flow surges when transitioning from a low-pressure bloom into a flow-limited pressure extraction stage (e.g., ExDos `6.0 bar` / `4.0 ml/s`). The flow limiter now acts proactively as a neutral min-select ceiling from tick 0 without integrator pre-windup, holding peak flow cleanly near the configured limit across both fine and coarse grinds. Also keeps low-pressure/low-flow stage exits suppressed after Puck Airbag v2 enters its post-reset flow-capped hold.
-- **Tuned Built-In `ExDos` Preinfusion (Power `12.50` + Display `v0.6.2d`):** Adjusted `ExDos` Stage 0 from `10.0 ml/s / > 4.5 bar / 20 s` to `5.0 ml/s / > 4.0 bar / 12 s` across both boards and the Preset Library so rotary-pump grouphead backpressure does not trip the pressure exit in `1–2 s` before the puck saturates.
-- **Adaptive Low-Pressure Extraction Window (Display `v0.6.2d`):** Shot Summary and Shot Coach keep the standard `>= 3.0 bar` extraction window on normal shots, and automatically drop the floor to `>= 1.0 bar` when a coarse or turbo shot spends less than half of its post-preinfusion extraction above `3.0 bar` — reporting true steady extraction flow instead of brief ramp peaks.
+**What's new in `v0.6.2e` (Power `12.51` + Display `v0.6.2e`):**
+- **Smart Standby + `Start in low ready` Fix (Display `v0.6.2e` + Power `12.51`):** Fixed the root cause of machines with `Start in low ready = ON` staying in Low Ready indefinitely with no live countdown. With `Standby timer = ON` (e.g., `10 min smart`) and Time Slots OFF (or outside active slots), booting into Low Ready now immediately counts down `10 min → Coffee eco (steam off) → 20 min → Full standby (all off)`. Turn `Standby timer` OFF to hold Low Ready indefinitely.
+- **Smart Standby Progression Hardening (Power `12.51`):** Fixed a Power timer-reset bug where routine Display-to-Power link re-syncs or redundant standby-setting writes silently reset the idle countdown without waking Low Ready — blocking transitions to Coffee Eco and Full Standby. Also clears active Time Slot standby state on Power warm resets and starts a fresh countdown when lifting a `Full-on slot` cap.
+- **Self-Diagnosing Standby Screen & Coffee Eco Labels (Display `v0.6.2e`):** `Settings → Energy saving → Standby` now flags active Time Slot caps with an amber banner (`Capped: Full-on slot`, `Capped: Low ready slot`, or `Paused: Stay hot slot`), dims inactive Stage 2 & 3 rows, and displays live `Next: Coffee eco (Xm)` / `Next: Full sleep (Xm)` countdowns when uncapped. Also fixes the Screensaver Coffee column during Stage 2 to display `Coffee eco` (amber) instead of `Heating`.
 
-**Included from `v0.6.2c`, `v0.6.2b` & `v0.6.2` — Profile Slide, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+**Included from `v0.6.2d`, `v0.6.2c`, `v0.6.2b` & `v0.6.2` — ExDos Flow Limiter, Profile Slide, Subdued Layout, Smooth AA Graphics, Flicker Fix & Safety:**
+- **Proactive Flow Limiter, Tuned ExDos Preinfusion & Adaptive Extraction Window (`v0.6.2d` / Power `12.50`):** Neutral tick-0 min-select flow limiter on pressure stages eliminates post-bloom ramp surges (plus Airbag v2 rescued-stage exit protection), tuned built-in `ExDos` preinfusion (`5.0 ml/s / > 4.0 bar / 12 s`), and adaptive `>= 1.0 bar` extraction window for coarse/turbo shots.
 - **`Profile slide`, Proportional Heating Bars & Standby Polish (`v0.6.2c`):** Third Home picker mode (`4 Quick slots` / `Profile slide` / `Carousel`) sliding all 4 quick tiles together across pages of 4 profiles; proportional yellow heating bars on Home; fixed `Purge duration` sheet; `50%` Standby dim + atomic frame wake brightness.
 - **Tear-Free Library Category Drag, Stage Gestures & Expandable Metrics Card (`v0.6.2b`):** Smooth VBLANK category-strip dragging, swipe-right-to-back and swipe-up-to-Home inside Stage Editor, and a tappable 2-line `Readjust: edit burr & roast` card on `Metrics` that re-scores Shot Coach inline.
 - **Live Shot Hardware Flicker Eliminated:** Restored direct dual-buffer dirty-rect painting during live brewing for smooth, tear-free pressure and flow curves with zero screen flickering, plus an enlarged `Bloom` button for easier mid-shot taps.
@@ -123,8 +124,8 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.2d`, `1,638,400 B`): `38dd61def6a7fe7f6f02be5e0d7396668f8616c18bbeb6980cf963ab7a5a4ff2`
-   - **Power `Midi.bin`** (`P3.10 v2 12.50`, `98,128 B`): `ddb6c2df4a12e64cf15b1671ecd7761e7806f3c712159132c1932da5e2f94d2b`
+   - **Display `image.bin`** (`YOUmod v0.6.2e`, `1,638,336 B`): `40e6f20b011c30aeb403e5b8a89395feec0f794fa33207111f505da0ba70e2fb`
+   - **Power `Midi.bin`** (`P3.10 v2 12.51`, `98,224 B`): `ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
