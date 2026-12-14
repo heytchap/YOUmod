@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4c",
+  "latest": "v0.6.4d",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4d",
+      "date": "2026-12-14",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.4d + Power 12.55; ScaleRunner v1.3.13 unchanged from v0.6.4c)",
+      "display": {
+        "label": "Display YOUmod v0.6.4d (D2.13 smooth2)",
+        "patch": "patches/v0.6.4d/display_v0.6.4d.ympatch",
+        "sha256": "bdabd251c4250783b0053c720eb7caaed2df9207a9f41ecb8caf72c48d10f6fa",
+        "size": 1597568
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.55",
+        "patch": "patches/v0.6.4d/power_12.55.ympatch",
+        "sha256": "765a1fcdee67c4c0dcab90d1e0f08288a6298d72ff84121763ed3db1976f8c0c",
+        "size": 97536
+      },
+      "highlights": [
+        "Live Heater-Aware \"Recovering\" Thermal Status & Group -1.0 C Ready Band (Power 12.55 + Display v0.6.4d): Power now reports live SSR heater activity (with a 3 s smoothing latch across the 2 s PID window) to the Display, and Group's ready floor now matches Coffee at -1.0 C so tiny post-shot group dips stay green Ready. Home, thermal detail, and screensaver now distinguish yellow Recovering (post-shot near target, PID coasting, or 110V yielded to Steam) from active Heating (cold warmup, Low Ready wake, or large upward temp jumps).",
+        "Cold-Boot Standby Backlight Flicker Fix (Display v0.6.4d): Eliminated a hardware backlight flicker that could appear on first power-on from the rear main switch into Standby (and disappeared only after cycling On -> Standby) by gating stock backlight overrides while YOUmod owns the display and keeping Standby dim intact during cold-boot settings restore.",
+        "Silky 60 fps Rotating-Drum Warmup Zoom & Glide (Display v0.6.4d): Replaced the slow temperature-coupled zoom with a crisp 420 ms VSync-locked cubic zoom transition (>= 84.0 C in / <= 81.5 C out hysteresis), 1/16 px sub-pixel anti-aliased ticks and target post, continuous coarse-to-precision tick/label alpha cross-fade (zero snap-pop), and smooth VSync-paced temperature scrolling.",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.55) and image.bin (Display v0.6.4d) to your FAT32 USB drive. ScaleRunner v1.3.13 is unchanged from v0.6.4c."
+      ],
+      "readme": "YOUmod v0.6.4d — BOTH BOARDS REQUIRED (Display v0.6.4d + Power P3.10 v2 12.55)\n==============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4d)  sha256 bdabd251c4250783b0053c720eb7caaed2df9207a9f41ecb8caf72c48d10f6fa\n  Midi.bin   (Power P3.10 v2 12.55)    sha256 765a1fcdee67c4c0dcab90d1e0f08288a6298d72ff84121763ed3db1976f8c0c\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4d, Power P3.10 v2 (12.55).\n"
+    },
     {
       "version": "v0.6.4c",
       "date": "2026-12-14",

@@ -96,11 +96,18 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4c`
+## Download & Build YOUmod `v0.6.4d`
 
-*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.54` and `image.bin` Display `v0.6.4c`). **ScaleRunner `v1.3.13`** (coexistence-hardened Auto-Tare + `350 g` Pour-Over BBW) is recommended for BLE scale users ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.55` and `image.bin` Display `v0.6.4d`). **ScaleRunner `v1.3.13`** is unchanged from `v0.6.4c` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4c` + ScaleRunner `v1.3.13` (Display `v0.6.4c` + Power `12.54`):**
+**What's new in `v0.6.4d` (Display `v0.6.4d` + Power `12.55`):**
+- **Live Heater-Aware `"Recovering"` Status & Group `-1.0 °C` Ready Band (Power `12.55` + Display `v0.6.4d`):**
+  - Power now streams live heater-relay activity (with a `3 s` smoothing latch across the `2 s` PID window) to the Display, and Group's ready floor now matches Coffee at **`-1.0 °C`** so minor post-shot group dips stay green **`Ready`**.
+  - Home, thermal detail, and screensaver now distinguish yellow **`Recovering`** (post-shot near target, PID coasting, or 110V yielded to Steam) from active **`Heating`** (cold boot, Low Ready wake, or large upward setpoint jumps).
+- **Cold-Boot Standby Backlight Flicker Fix (Display `v0.6.4d`):** Eliminated a hardware backlight flicker that could appear on first power-on from the rear main switch into Standby by preventing stock backlight resets from fighting YOUmod while Standby or Giant Clock screensaver is active.
+- **Silky 60 fps Rotating-Drum Warmup Zoom & Glide (Display `v0.6.4d`):** Replaced the slow temperature-coupled zoom with a crisp **`420 ms`** VSync-locked cubic zoom transition (`≥ 84.0 °C` in / `≤ 81.5 °C` out hysteresis), sub-pixel anti-aliased ticks and target post, continuous coarse→precision tick/label alpha cross-fade (zero snap-pop), and smooth VSync-paced temperature scrolling.
+
+**Included from `v0.6.4c` + ScaleRunner `v1.3.13` (Display `v0.6.4c` + Power `12.54`):**
 - **Unified Global Output vs Profile Output Weight Precedence (Power `12.54` + Display `v0.6.4c`):**
   - Profile target weight now resolves cleanly whether set in **`Shot parameters → Output weight`** OR as a **final-stage `Total weight` (or single-stage `Weight`) exit**, matching across Power, Home, Live Shot, Shot Coach/Summary, and ScaleRunner target sync.
   - Exact precedence enforced end-to-end: `Global output = OFF` (or `Pro mode = OFF`) → **Profile wins** regardless of `Override profiles`; `Global = ON` + `Override = OFF` → **Profile wins** (Global fallback); `Global = ON` + `Override = ON` → **Global wins** and suppresses `Total weight` exits across all stages.
@@ -167,8 +174,8 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4c`, `1,597,424 B`): `c7a29e4632a3d50f1c4ec93610565042db52cbc67d5e622212a66efe70c3c366`
-   - **Power `Midi.bin`** (`P3.10 v2 12.54`, `97,392 B`): `3487e526a52d1bfd572a93b7bfd652dcc1adf3ba25fc26a9c6487d786e1c75a3`
+   - **Display `image.bin`** (`YOUmod v0.6.4d`, `1,597,568 B`): `bdabd251c4250783b0053c720eb7caaed2df9207a9f41ecb8caf72c48d10f6fa`
+   - **Power `Midi.bin`** (`P3.10 v2 12.55`, `97,536 B`): `765a1fcdee67c4c0dcab90d1e0f08288a6298d72ff84121763ed3db1976f8c0c`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
