@@ -21,6 +21,10 @@
         {
           "kind": "pressure_over",
           "value": 1.0
+        },
+        {
+          "kind": "time",
+          "value": 10.0
         }
       ]
     },

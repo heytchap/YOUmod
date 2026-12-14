@@ -2,9 +2,9 @@
   "schema": "youmod.profile_index.v1",
   "version": "0.4.0",
   "counts": {
-    "builtin": 46,
+    "builtin": 47,
     "community": 0,
-    "total": 46
+    "total": 47
   },
   "profiles": [
     {
@@ -472,18 +472,18 @@
       "stages": [
         {
           "mode": "flow",
-          "target": 10.0,
+          "target": 5.0,
           "ramp_s": 0.0,
           "limit": 0.0,
           "shape": "step",
           "exits": [
             {
               "kind": "pressure_over",
-              "value": 4.5
+              "value": 4.0
             },
             {
               "kind": "time",
-              "value": 20.0
+              "value": 12.0
             }
           ]
         },
@@ -1184,6 +1184,10 @@
             {
               "kind": "pressure_over",
               "value": 1.0
+            },
+            {
+              "kind": "time",
+              "value": 10.0
             }
           ]
         },
@@ -2869,106 +2873,171 @@
       "author": "YOUmod original preset",
       "temp_c": 94.0,
       "pmax_bar": 2.0,
-      "max_vol_ml": 210,
-      "max_time_s": 150.0,
+      "max_vol_ml": 300,
+      "max_time_s": 270.0,
       "stages": [
         {
           "mode": "flow",
-          "target": 1.8,
+          "target": 2.5,
           "ramp_s": 0.0,
-          "limit": 0.8,
+          "limit": 0.5,
           "shape": "step",
           "exits": [
             {
-              "kind": "time",
-              "value": 12.0
-            }
-          ]
-        },
-        {
-          "mode": "duty",
-          "target": 0,
-          "ramp_s": 0.0,
-          "limit": 0.0,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 15.0
-            }
-          ]
-        },
-        {
-          "mode": "flow",
-          "target": 1.6,
-          "ramp_s": 0.0,
-          "limit": 0.8,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 16.0
-            }
-          ]
-        },
-        {
-          "mode": "duty",
-          "target": 0,
-          "ramp_s": 0.0,
-          "limit": 0.0,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 8.0
-            }
-          ]
-        },
-        {
-          "mode": "flow",
-          "target": 1.5,
-          "ramp_s": 0.0,
-          "limit": 0.8,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 18.0
-            }
-          ]
-        },
-        {
-          "mode": "duty",
-          "target": 0,
-          "ramp_s": 0.0,
-          "limit": 0.0,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 8.0
-            }
-          ]
-        },
-        {
-          "mode": "flow",
-          "target": 1.4,
-          "ramp_s": 0.0,
-          "limit": 0.8,
-          "shape": "step",
-          "exits": [
-            {
-              "kind": "time",
-              "value": 70.0
+              "kind": "volume",
+              "value": 45.0
             },
             {
-              "kind": "total_volume",
-              "value": 210.0
+              "kind": "time",
+              "value": 25.0
             }
           ]
+        },
+        {
+          "mode": "duty",
+          "target": 0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 35.0
+            }
+          ]
+        },
+        {
+          "mode": "pulse",
+          "target": 2.4,
+          "ramp_s": 4.5,
+          "limit": 0.4,
+          "shape": "pulse",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 195.0
+            },
+            {
+              "kind": "time",
+              "value": 130.0
+            }
+          ],
+          "pause_s": 3.0
+        },
+        {
+          "mode": "pulse",
+          "target": 2.0,
+          "ramp_s": 4.0,
+          "limit": 0.3,
+          "shape": "pulse",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 270.0
+            },
+            {
+              "kind": "time",
+              "value": 120.0
+            }
+          ],
+          "pause_s": 3.5
         }
       ],
       "file": "profiles/builtin/antigravity/filter-pour-over.json"
+    },
+    {
+      "schema": "youmod.profile.v1",
+      "id": "antigravity/4-6-sweet-filter",
+      "preset_index": 46,
+      "name": "4:6 Sweet Filter",
+      "category": "Antigravity",
+      "source": "builtin",
+      "author": "YOUmod original preset",
+      "temp_c": 93.0,
+      "pmax_bar": 2.0,
+      "max_vol_ml": 300,
+      "max_time_s": 270.0,
+      "stages": [
+        {
+          "mode": "flow",
+          "target": 2.2,
+          "ramp_s": 0.0,
+          "limit": 0.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "volume",
+              "value": 48.0
+            },
+            {
+              "kind": "time",
+              "value": 25.0
+            }
+          ]
+        },
+        {
+          "mode": "duty",
+          "target": 0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 30.0
+            }
+          ]
+        },
+        {
+          "mode": "flow",
+          "target": 2.0,
+          "ramp_s": 0.0,
+          "limit": 0.5,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "volume",
+              "value": 52.0
+            },
+            {
+              "kind": "time",
+              "value": 30.0
+            }
+          ]
+        },
+        {
+          "mode": "duty",
+          "target": 0,
+          "ramp_s": 0.0,
+          "limit": 0.0,
+          "shape": "step",
+          "exits": [
+            {
+              "kind": "time",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "mode": "pulse",
+          "target": 2.4,
+          "ramp_s": 5.0,
+          "limit": 0.4,
+          "shape": "pulse",
+          "exits": [
+            {
+              "kind": "total_volume",
+              "value": 270.0
+            },
+            {
+              "kind": "time",
+              "value": 160.0
+            }
+          ],
+          "pause_s": 4.5
+        }
+      ],
+      "file": "profiles/builtin/antigravity/4-6-sweet-filter.json"
     }
   ]
 }

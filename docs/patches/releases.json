@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.3c",
+  "latest": "v0.6.4",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,32 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4",
+      "date": "2026-12-14",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.4 + Power 12.53; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.4 (D2.13 smooth2)",
+        "patch": "patches/v0.6.4/display_v0.6.4.ympatch",
+        "sha256": "ebd8a27cbbc2265e06f8b9d5ec3af09c6010e4687790355d840fdce86d635e36",
+        "size": 1597344
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.53",
+        "patch": "patches/v0.6.4/power_12.53.ympatch",
+        "sha256": "cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e",
+        "size": 97072
+      },
+      "highlights": [
+        "True Pour-Over Zero-Pressure Pulse-Percolation Mode (Power 12.53 + Display v0.6.4): adds a native Pulse stage mode with configurable pour flow (ml/s), Pour (ON) duration, Pause (OFF) drawdown (0.5 s steps up to 60 s), and ultra-gentle max pressure ceiling (default 0.3 bar). Gentle laminar spinup prevents coffee-bed jetting; Tank mode holds silent gravity drawdown while Plumbed mode cleanly closes the inlet valve during bloom soak and every drawdown pause. Extends low-pressure filter runtime up to 300 s (5:00; espresso stays locked at 180 s) with 400 ml stop-volume and 350 g BBW headroom.",
+        "47-Preset On-Device Library & Full-Res Pulse Previews (Display v0.6.4): upgrades Preset #46 Filter Pour-Over to native Pulse mode and adds Preset #47 4:6 Sweet Filter (Kasuya 40%/60% stepped percolation), with crisp non-aliased pulse curves in Profile Overview and live Pulse pour / Drawdown readouts on Live Shot.",
+        "Dedicated Pour-Over Shot Coach & 1-Tap Taste Coaching (Display v0.6.4): detects Pulse and low-pressure filter pours automatically, bypassing espresso-only channeling/resistance rules to grade filter clarity (Well balanced / POUR-OVER DIALED, Bed stalled, Ran fast, Short / aborted) with dedicated 1-Tap Taste coaching (Sour, Thin, Bitter, Dry, Great).",
+        "Braun Rotating-Drum Temperature Dial on Brew Warmup & Readiness (Display v0.6.4): replaces the warmup bar with a smooth Braun-inspired rotating drum dial featuring a fixed Signal Red center hairline, auto-range zoom (10 deg coarse cold ramp -> 1 deg precision espresso drum), live target post with off-stage chevron, green Ready lock band, and smooth pixel-gliding updates in C and F across all themes.",
+        "Opt-in Stock Deep Standby (Power 12.53 + Display v0.6.4): new Deep standby toggle in Settings -> Energy saving -> Standby (default OFF so tap-to-wake, Wi-Fi wake, and Time Slots keep working identically out of the box). When enabled, the final standby stage enters native stock Deep Standby (screen off, heaters off, pulsing red LED; wake via steam/water tap or brew paddle).",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.53) and image.bin (Display v0.6.4) to your FAT32 USB drive. ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.4 — BOTH BOARDS REQUIRED (Display v0.6.4 + Power P3.10 v2 12.53)\n=============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4)   sha256 ebd8a27cbbc2265e06f8b9d5ec3af09c6010e4687790355d840fdce86d635e36\n  Midi.bin   (Power P3.10 v2 12.53)    sha256 cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4, Power P3.10 v2 (12.53).\n"
+    },
     {
       "version": "v0.6.3c",
       "date": "2026-12-13",

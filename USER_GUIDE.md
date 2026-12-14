@@ -2,9 +2,9 @@
 
 Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YOU** espresso machine.
 
-Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 46-preset library, and how to make your own profiles.
+Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.3c`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.52)`** + optional ScaleRunner **`v1.3.11`**
+> **Current Firmware:** Display **`YOUmod v0.6.4`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.53)`** + optional ScaleRunner **`v1.3.11`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -18,7 +18,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 - [3. Getting Around the Home Screen](#3-getting-around-the-home-screen)
 - [4. How to Brew a Shot](#4-how-to-brew-a-shot)
 - [5. After the Shot: Shot Summary, Shot Coach & Shot History](#5-after-the-shot-shot-summary-shot-coach--shot-history)
-- [6. Using the 46-Preset Library & Managing Profiles](#6-using-the-46-preset-library--managing-profiles)
+- [6. Using the 47-Preset Library & Managing Profiles](#6-using-the-47-preset-library--managing-profiles)
 - [7. How to Make or Edit Your Own Profile](#7-how-to-make-or-edit-your-own-profile)
 - [8. Pro Mode, Smart Brew & Brew-by-Weight](#8-pro-mode-smart-brew--brew-by-weight)
 - [9. Complete Settings Directory (Where Everything Lives)](#9-complete-settings-directory-where-everything-lives)
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.3c** and `Power` shows **P3.10 v2 (12.52)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.4** and `Power` shows **P3.10 v2 (12.53)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -47,9 +47,9 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.3c**
+   - `Firmware`: **YOUmod v0.6.4**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.52)**
+   - `Power`: **P3.10 v2 (12.53)**
 
 > **Safety & Stock Rollback:** All factory Sanremo protections (alarms, thermal cutoffs, pressure limits, watchdogs) remain active. If the display ever fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to factory firmware at any time, simply flash the official Sanremo `P3.10` (`Midi.bin`) and `D2.13` (`image.bin`) files from a FAT32 USB drive.
 
@@ -195,7 +195,7 @@ Tap **Library** on the top pivot to browse **46 curated espresso profiles** buil
 - Tap **`Save`** to add it to your Saved slots, or **`Try now → Confirm`** to brew it right away.
 - Tap **`...`** to **`Load on Home`**, **`Save to slot`**, or **`Edit stages`**.
 
-> **Want even more profiles?** Browse and preview all 46 built-in presets plus community-submitted recipes online in the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** — or submit your own!
+> **Want even more profiles?** Browse and preview all 47 built-in presets plus community-submitted recipes online in the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** — or submit your own!
 
 ---
 
@@ -288,7 +288,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 | Setting | Options / Range | What It Does |
 | --- | --- | --- |
 | **Time slots** | Master ON/OFF + **Slots 1–6** | Schedule daily/weekly windows (`Full on`, `Low ready`, or `Standby off`). |
-| **Standby** | Timer `10–90 min` + **Smart standby** ON/OFF | With **Smart standby ON** *(default)*, steps down gently over 3 stages: Low ready (`85 °C` / `95 °C`) → Coffee eco (steam off) → Full standby (all off), showing live next-stage countdowns (or an amber banner when capped by an active Time Slot). Includes **Full-on slot** policy (`Low ready`, `Stay hot`, `Full sleep`). |
+| **Standby** | Timer `10–90 min` + **Smart standby** + **Deep standby** ON/OFF | With **Smart standby ON** *(default)*, steps down gently over 3 stages: Low ready (`85 °C` / `95 °C`) → Coffee eco (steam off) → Full standby (all off), showing live next-stage countdowns (or an amber banner when capped by an active Time Slot). Includes **Full-on slot** policy (`Low ready`, `Stay hot`, `Full sleep`) and an opt-in **Deep standby** toggle *(default OFF)* that enters native stock screen-off sleep on the final stage (wake via steam/water tap or brew paddle; no touch or Time-Slot wake). |
 | **Low ready now** | `ON` / `OFF` | Drop to eco warm mode (`85 °C` brew / `95 °C` steam) immediately. |
 | **Start in low ready** | `ON` / `OFF` | Boot into Low ready automatically and return to Low ready after idle; tap to heat when ready to brew. When **Standby timer** is ON (and outside capping Time Slots), Smart standby still counts down from Low ready → Coffee eco → Full standby (turn **Standby timer** OFF to hold Low ready indefinitely). |
 | **Coffee boiler / Steam boiler** | `ON` / `OFF` *(confirmed off)* | Independently enable or turn off either boiler (turning off asks for confirmation). |

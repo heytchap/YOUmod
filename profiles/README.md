@@ -1,6 +1,6 @@
 # YOUmod Profile Library
 
-Browse and download all **46 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
+Browse and download all **45 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
 
 - **Interactive Web Browser & Curve Preview:** [heytchap.github.io/YOUmod/profiles.html](https://heytchap.github.io/YOUmod/profiles.html)
 - **Submit Your Own Profile:** [Open a Profile Submission Issue](../.github/ISSUE_TEMPLATE/submit_profile.yml) or open a Pull Request adding a `.json` file to [`community/`](community/).
@@ -45,7 +45,7 @@ Browse and download all **46 built-in on-machine presets** plus **community-subm
 | **Adaptive 6-Bar** | 93.0 °C | 8.0 bar | 112 ml | 4 | [`adaptive-6-bar.json`](builtin/decent/adaptive-6-bar.json) |
 | **A-Flow** | 93.0 °C | 8.5 bar | 112 ml | 4 | [`a-flow.json`](builtin/decent/a-flow.json) |
 
-### Antigravity (5)
+### Antigravity (6)
 
 | Profile | Temp | Max Pressure | Max Vol | Stages | File |
 | --- | :---: | :---: | :---: | :---: | --- |
@@ -53,7 +53,8 @@ Browse and download all **46 built-in on-machine presets** plus **community-subm
 | **Degassed Rescue** | 89.0 °C | 8.0 bar | 100 ml | 3 | [`degassed-rescue.json`](builtin/antigravity/degassed-rescue.json) |
 | **Pre-Comp Bloom** | 93.0 °C | 8.5 bar | 125 ml | 5 | [`pre-comp-bloom.json`](builtin/antigravity/pre-comp-bloom.json) |
 | **Flow Concentrate** | 88.0 °C | 8.5 bar | 90 ml | 2 | [`flow-concentrate.json`](builtin/antigravity/flow-concentrate.json) |
-| **Filter Pour-Over** | 94.0 °C | 2.0 bar | 210 ml | 7 | [`filter-pour-over.json`](builtin/antigravity/filter-pour-over.json) |
+| **Filter Pour-Over** | 94.0 °C | 2.0 bar | 300 ml | 4 | [`filter-pour-over.json`](builtin/antigravity/filter-pour-over.json) |
+| **4:6 Sweet Filter** | 93.0 °C | 2.0 bar | 300 ml | 5 | [`4-6-sweet-filter.json`](builtin/antigravity/4-6-sweet-filter.json) |
 
 ### Lever (10)
 

@@ -5,7 +5,7 @@
 
 **YOUmod** is an independent custom firmware and iOS companion app project for the **Sanremo YOU** espresso machine.
 
-Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow & pressure profiling, a 46-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
+Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmware, YOUmod adds native closed-loop flow, pressure & pulse-percolation profiling, a 47-preset library, on-device Shot Coach, Brew-by-Weight, Smart Standby + Time Slots, a completely redesigned high-contrast UI, and a native SwiftUI iOS companion app (`YOUmodApp`).
 
 > **Disclaimer:** YOUmod is an independent community project and is not affiliated with or endorsed by Sanremo Coffee Machines. Flashing modified firmware carries hardware risk — read the [Safety & Rollback](#safety--stock-rollback) section before flashing.
 
@@ -28,12 +28,12 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 ## Full-Scope Features & Upgrades (Over Stock `D2.13 / P3.10`)
 
 ### 1. Native Closed-Loop Flow & Pressure Profiling
-- Up to **12 stages per profile** with Pressure, Flow, or Duty control and flexible exit triggers (time, pressure, flow, volume, or weight).
+- Up to **12 stages per profile** with Pressure, Flow, Power (Duty), or **Pulse** (zero-pressure filter percolation) control and flexible exit triggers (time, pressure, flow, volume, or weight).
 - **Limiters & Per-Stage Temperature:** Set pressure caps on flow stages, flow caps on pressure stages, and live **Stage 2+ temperature targets** (auto-restored when the shot finishes).
 - **Rotary-Pump Control Upgrades:** Automatic Fast Fill, slip-compensated low-flow tracking, stiff-puck oscillation damping, smooth post-bloom & linear-ramp slew, zero-flow **Manual & Paddle Bloom**, and live `ml/s` flow even on Paddle, Manual, and Classic shots.
 
-### 2. 46-Preset Library & On-Device Physics Preview
-- **46 curated profiles** built right onto the machine across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo*) plus **28 personal slots** and a full on-screen 12-stage editor.
+### 2. 47-Preset Library & On-Device Physics Preview
+- **47 curated profiles** built right onto the machine across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo*) plus **28 personal slots** and a full on-screen 12-stage editor.
 - On-device physics simulator lets you preview and scrub the expected pressure + flow curve of any profile before you pull a shot.
 
 ### 3. Live Shot UI, Shot History & On-Device Shot Coach
@@ -51,7 +51,7 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - Modern touch gestures (swipe-back, swipe-row actions, hold-and-drag reorder), custom `0–60 min` screensaver with a taller `48×212` clock + boiler status card, and a **Low (ghost-touch filter)** sensitivity mode.
 
 ### 6. Smart Standby & Time Slots
-- Automatic 3-stage **Smart Standby:** *Low Ready* (`85 °C` brew/group, `95 °C` steam) → *Coffee Eco* → wakeable *Overnight Standby*.
+- Automatic 3-stage **Smart Standby:** *Low Ready* (`85 °C` brew/group, `95 °C` steam) → *Coffee Eco* → wakeable *Overnight Standby* (plus an opt-in **Deep standby** toggle for native stock screen-off sleep).
 - Configurable **Time Slot idle policies** (*Low ready*, *Stay hot*, or *Full sleep*) inside scheduled `Full on` windows.
 
 ### 7. iOS Companion App *(Coming Soon)*
@@ -61,7 +61,7 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - Every factory protection (`AL1–AL20` alarms, thermal cutoffs, pressure limits, watchdogs) remains 100% intact.
 - Built-in **Display Boot Guard** automatically falls back to stock **SAFE** mode after 3 failed boots, and you can flash back to official Sanremo `D2.13 / P3.10` via USB at any time.
 
-See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, or browse all **46 built-in presets + community profiles** in the **[Interactive Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** ([`profiles/`](profiles/)).
+See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, or browse all **47 built-in presets + community profiles** in the **[Interactive Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** ([`profiles/`](profiles/)).
 
 ---
 
@@ -77,7 +77,7 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU
 
 ## Profile Library (Built-in & Community)
 
-- **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to compare & preview Pressure + Flow curves and download any of the **46 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
+- **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to compare & preview Pressure + Flow curves and download any of the **47 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
 - **Upload Your Own Profile:** Use the **[Submit a Profile](../../issues/new?template=submit_profile.yml)** form (no Git required) or open a Pull Request adding a `.json` file to [`profiles/community/`](profiles/community/).
 
 ---
@@ -96,11 +96,21 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.3c`
+## Download & Build YOUmod `v0.6.4`
 
-*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.52` and `image.bin` Display `v0.6.3c`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.53` and `image.bin` Display `v0.6.4`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.3c` (Display `v0.6.3c` + Power `12.52`):**
+**What's new in `v0.6.4` (Display `v0.6.4` + Power `12.53`):**
+- **True Pour-Over Zero-Pressure Pulse-Percolation Mode (Power `12.53` + Display `v0.6.4`):**
+  - Native **`Pulse`** stage mode in the Stage Editor (`Pressure | Flow | Power | Pulse`): set Pour flow (`ml/s`), `Pour (ON)` duration, `Pause (OFF)` drawdown (`0.5 s` steps up to `60 s`), and ultra-gentle max pressure ceiling (default `0.3 bar`).
+  - Gentle laminar spinup eliminates coffee-bed jetting; Tank mode keeps silent gravity drawdown (zero back-suction), while Plumbed mode cleanly closes the inlet valve during bloom soak and every drawdown pause.
+  - Low-pressure filter profiles (`<= 3.0 bar`) extend smoothly up to **`300 s` (5:00)** (espresso stays locked at `180 s`), with **`400 ml`** stop-volume and **`350 g`** BBW output headroom.
+  - Upgraded Preset #46 **`Filter Pour-Over`** to native Pulse mode and added Preset #47 **`4:6 Sweet Filter`** (Kasuya 40%/60% stepped percolation) — **47 built-in presets** total, with full-resolution non-aliased pulse previews in Profile Overview and live `Pulse pour` / `Drawdown` indicators on Live Shot.
+- **Dedicated Pour-Over Shot Coach & 1-Tap Taste Coaching (Display `v0.6.4`):** Automatically recognizes Pulse and low-pressure filter brews, bypassing espresso-only channeling and resistance rules to deliver filter-specific grades (`Well balanced / POUR-OVER DIALED`, `Bed stalled`, `Ran fast`, `Short / aborted`) and dedicated 1-Tap Taste coaching (`Sour`, `Thin`, `Bitter`, `Dry`, `Great`).
+- **Braun Rotating-Drum Temperature Dial on Brew Warmup & Readiness (Display `v0.6.4`):** Smooth pixel-gliding rotating drum dial with a fixed Signal Red center hairline, auto-range zoom (`10°` coarse cold ramp → `1°` precision espresso drum), live target post with off-stage directional chevron, and crisp green `Ready` lock band across °C/°F and all themes (`Carbon`, `Graphite`, `Warm Stone`).
+- **Opt-In Stock Deep Standby (Power `12.53` + Display `v0.6.4`):** New **`Deep standby`** toggle in `Settings → Energy saving → Standby` (default **OFF** so tap-to-wake, Wi-Fi wake, and Time Slots keep working identically out of the box). When enabled, the final standby stage enters native stock Deep Standby (screen off, heaters off, pulsing red LED; wake via steam/water tap or brew paddle).
+
+**Included from `v0.6.3c` (Display `v0.6.3c` + Power `12.52`):**
 - **Auto-Backflush 3-Way Valve Vent Fix (Power `12.52`):** Fixed a Power-board issue where 1-Tap Auto-Backflush kept the group 3-way solenoid energized during each 5 s pause stage instead of venting to the drip tray. Each pause cycle now cleanly releases pressure and detergent into the drip tray while the pump stops; normal brewing is untouched.
 - **Poster UI v2 Polish Pass (Display `v0.6.3c`):**
   - Replaced jagged polyline numerals across Poster Home, Coffee/Group/Steam Thermal, Live Shot, and Summary with smooth 4-bit anti-aliased **Inter Light** numerals, anti-aliased the Play disc triangle, centered tick dial labels, and tucked Steam's `bar` unit cleanly under the decimal.
@@ -145,13 +155,13 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.3c`, `1,597,200 B`): `83fd61c051b19919d62fd65d309f50a76f57a5c62abff13ccd7dc3b0d8fa6034`
-   - **Power `Midi.bin`** (`P3.10 v2 12.52`, `98,256 B`): `e134744ca658d3cdf8e9899e0efd07f8aa2a01f44ee711567c58f08ebc9fb3c1`
+   - **Display `image.bin`** (`YOUmod v0.6.4`, `1,597,344 B`): `ebd8a27cbbc2265e06f8b9d5ec3af09c6010e4687790355d840fdce86d635e36`
+   - **Power `Midi.bin`** (`P3.10 v2 12.53`, `97,072 B`): `cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
-> Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 46-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
+> Plain-English walkthrough of your first 5 minutes after flashing, touch gestures, brewing flows, Shot Coach, the 47-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, complete Settings directory, and troubleshooting.
 
 ---
 
