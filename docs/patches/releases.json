@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4d",
+  "latest": "v0.6.4e",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4e",
+      "date": "2026-12-14",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.4e + Power 12.56; ScaleRunner v1.3.13 unchanged from v0.6.4c)",
+      "display": {
+        "label": "Display YOUmod v0.6.4e (D2.13 smooth2)",
+        "patch": "patches/v0.6.4e/display_v0.6.4e.ympatch",
+        "sha256": "6b34782e73da9cacc8cbd727c400b7c8aaa2b84ac0dcc8410f06c2dc26a71f46",
+        "size": 1597168
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.56",
+        "patch": "patches/v0.6.4e/power_12.56.ympatch",
+        "sha256": "b74d4e44daa62a7e5cc63037f3d2ec4168e9883ebb61b3aec222632c1a50711f",
+        "size": 97536
+      },
+      "highlights": [
+        "Decent Blooming Preset Polish (Power 12.56 + Display v0.6.4e): tightened Stage 1 (Fill) safety timeout from 25 s to 15 s across Power built-ins, the on-device Preset Library, and the public preset catalog so an overly coarse grind cannot dump 100 ml before blooming; updated Decent Blooming's on-device (i) About note to lead with \"Requires ultra-fine grind\" (~8-9b peak) and synced all 47 presets (including True Pour-Over) into the compressed About table.",
+        "Shot Coach Blooming & Early-Fill Accuracy (Display v0.6.4e): excluded pump-off bloom pauses and plumbed line-pressure soak shelves (<= 0.1 ml/s below 4.5 bar) from the active extraction window so 30 s blooms no longer drag Avg flow down or inflate Resistance; added early-fill blowout detection (>= 50% of shot water in a >= 10 s pressure-exit Fill now flags Grind finer with \"Fill used X% of water (Y s)\" instead of a false green Well balanced); and fixed pressure-exit Fill profiles no longer being misclassified as intentional long-soak profiles.",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.56) and image.bin (Display v0.6.4e) to your FAT32 USB drive. ScaleRunner v1.3.13 is unchanged from v0.6.4c."
+      ],
+      "readme": "YOUmod v0.6.4e — BOTH BOARDS REQUIRED (Display v0.6.4e + Power P3.10 v2 12.56)\n==============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4e)  sha256 6b34782e73da9cacc8cbd727c400b7c8aaa2b84ac0dcc8410f06c2dc26a71f46\n  Midi.bin   (Power P3.10 v2 12.56)    sha256 b74d4e44daa62a7e5cc63037f3d2ec4168e9883ebb61b3aec222632c1a50711f\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4e, Power P3.10 v2 (12.56).\n"
+    },
     {
       "version": "v0.6.4d",
       "date": "2026-12-14",

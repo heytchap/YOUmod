@@ -96,11 +96,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4d`
+## Download & Build YOUmod `v0.6.4e`
 
-*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.55` and `image.bin` Display `v0.6.4d`). **ScaleRunner `v1.3.13`** is unchanged from `v0.6.4c` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.56` and `image.bin` Display `v0.6.4e`). **ScaleRunner `v1.3.13`** is unchanged from `v0.6.4c` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4d` (Display `v0.6.4d` + Power `12.55`):**
+**What's new in `v0.6.4e` (Display `v0.6.4e` + Power `12.56`):**
+- **Decent Blooming Preset Polish (Power `12.56` + Display `v0.6.4e`):** Tightened Stage 1 (`Fill`) safety timeout from `25 s` → **`15 s`** so an overly coarse grind cannot dump 100 ml before entering bloom, updated the on-device `(i)` About blurb to lead with **`Requires ultra-fine grind`** (`~8–9 bar` post-bloom peak), and synced all 47 presets (including `True Pour-Over`) into the compressed About table.
+- **Shot Coach Blooming & Early-Fill Accuracy (Display `v0.6.4e`):**
+  - Excludes pump-off bloom pauses and plumbed line-pressure soak shelves (`≤ 0.1 ml/s` below `4.5 bar`) from the active extraction window so 30 s blooms no longer distort `Avg flow` or inflate `Resistance`.
+  - Adds **early-fill blowout detection**: when `≥ 50%` of total shot water pours during a `≥ 10 s` pressure-exit Fill stage, Shot Coach flags **`Grind finer`** (`"Fill used X% of water (Y s)"`) instead of a false green `Well balanced`.
+
+**Included from `v0.6.4d` (Display `v0.6.4d` + Power `12.55`):**
 - **Live Heater-Aware `"Recovering"` Status & Group `-1.0 °C` Ready Band (Power `12.55` + Display `v0.6.4d`):**
   - Power now streams live heater-relay activity (with a `3 s` smoothing latch across the `2 s` PID window) to the Display, and Group's ready floor now matches Coffee at **`-1.0 °C`** so minor post-shot group dips stay green **`Ready`**.
   - Home, thermal detail, and screensaver now distinguish yellow **`Recovering`** (post-shot near target, PID coasting, or 110V yielded to Steam) from active **`Heating`** (cold boot, Low Ready wake, or large upward setpoint jumps).
@@ -174,8 +180,8 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4d`, `1,597,568 B`): `bdabd251c4250783b0053c720eb7caaed2df9207a9f41ecb8caf72c48d10f6fa`
-   - **Power `Midi.bin`** (`P3.10 v2 12.55`, `97,536 B`): `765a1fcdee67c4c0dcab90d1e0f08288a6298d72ff84121763ed3db1976f8c0c`
+   - **Display `image.bin`** (`YOUmod v0.6.4e`, `1,597,168 B`): `6b34782e73da9cacc8cbd727c400b7c8aaa2b84ac0dcc8410f06c2dc26a71f46`
+   - **Power `Midi.bin`** (`P3.10 v2 12.56`, `97,536 B`): `b74d4e44daa62a7e5cc63037f3d2ec4168e9883ebb61b3aec222632c1a50711f`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
