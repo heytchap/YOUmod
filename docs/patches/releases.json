@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.3b",
+  "latest": "v0.6.3c",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.3c",
+      "date": "2026-12-13",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.3c + Power 12.52; ScaleRunner v1.3.11 unchanged)",
+      "display": {
+        "label": "Display YOUmod v0.6.3c (D2.13 smooth2)",
+        "patch": "patches/v0.6.3c/display_v0.6.3c.ympatch",
+        "sha256": "83fd61c051b19919d62fd65d309f50a76f57a5c62abff13ccd7dc3b0d8fa6034",
+        "size": 1597200
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.52",
+        "patch": "patches/v0.6.3c/power_12.52.ympatch",
+        "sha256": "e134744ca658d3cdf8e9899e0efd07f8aa2a01f44ee711567c58f08ebc9fb3c1",
+        "size": 98256
+      },
+      "highlights": [
+        "Auto-Backflush 3-Way Valve Vent Fix (Power P3.10 v2 12.52): fixes an issue where the 1-Tap Auto-Backflush cycle kept the group 3-way solenoid energized through each 5 s pause stage instead of venting to the drip tray. Each pause stage now cleanly releases pressure and detergent into the drip tray while the pump stops; normal brewing is untouched.",
+        "Poster UI v2 Polish Pass (Display v0.6.3c): replaces jagged polyline numerals across Poster Home, Coffee/Group/Steam Thermal, Live Shot, and Summary with smooth 4-bit anti-aliased Inter Light numerals; unlocks Home bar (Icons / Text) under Poster with crisp 4-icon navigation or full on-screen brew / profiles / history / settings text (zero offscreen rolloff); fixes horizontal Hero profile swipes so stepping between Quick Slots 1-4 never accidentally triggers Profile Overview/Editor on lift; anti-aliases the Play disc triangle, centers tick dial labels, and tucks Steam's bar unit cleanly under the decimal.",
+        "Shot Coach Burr x Roast x Shot-Type Consistency Pass (Display v0.6.3c): scales tight/loose puck checks dynamically to burr, roast, and profile style; accepts textbook Conical + Dark roast ristrettos (~0.9 ml/s @ 8.5 bar) as Well balanced while still catching < 0.8 ml/s chokes; makes untargeted over-yield alerts roast-aware (1:2.3 Dark up to 1:3.8 Super-Light); and hardens Taste Coach across Soup/Filter/Turbo and Unimodal + Light roasts (never recommending grinding finer for Thin Soup/Turbo, lowering pressure on <= 4 bar Soup, or dropping brew temperature on Unimodal + Light Bitter/Dry shots).",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.52) and image.bin (Display v0.6.3c) to your FAT32 USB drive. ScaleRunner v1.3.11 is unchanged."
+      ],
+      "readme": "YOUmod v0.6.3c — BOTH BOARDS REQUIRED (Display v0.6.3c + Power P3.10 v2 12.52)\n==============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.3c)  sha256 83fd61c051b19919d62fd65d309f50a76f57a5c62abff13ccd7dc3b0d8fa6034\n  Midi.bin   (Power P3.10 v2 12.52)    sha256 e134744ca658d3cdf8e9899e0efd07f8aa2a01f44ee711567c58f08ebc9fb3c1\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.3c, Power P3.10 v2 (12.52).\n"
+    },
     {
       "version": "v0.6.3b",
       "date": "2026-12-13",

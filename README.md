@@ -96,11 +96,19 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.3b`
+## Download & Build YOUmod `v0.6.3c`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.2e` through `v0.6.3` (flash `image.bin`; Power `12.51` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.2d` or Stock (flash BOTH `Midi.bin` Power `12.51` and `image.bin` Display `v0.6.3b`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.52` and `image.bin` Display `v0.6.3c`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.3b` (Display `v0.6.3b`):**
+**What's new in `v0.6.3c` (Display `v0.6.3c` + Power `12.52`):**
+- **Auto-Backflush 3-Way Valve Vent Fix (Power `12.52`):** Fixed a Power-board issue where 1-Tap Auto-Backflush kept the group 3-way solenoid energized during each 5 s pause stage instead of venting to the drip tray. Each pause cycle now cleanly releases pressure and detergent into the drip tray while the pump stops; normal brewing is untouched.
+- **Poster UI v2 Polish Pass (Display `v0.6.3c`):**
+  - Replaced jagged polyline numerals across Poster Home, Coffee/Group/Steam Thermal, Live Shot, and Summary with smooth 4-bit anti-aliased **Inter Light** numerals, anti-aliased the Play disc triangle, centered tick dial labels, and tucked Steam's `bar` unit cleanly under the decimal.
+  - Unlocked **`Home bar: Icons / Text`** under Poster (`Settings → Display → Home bar`) with either crisp 4-icon navigation or full on-screen `brew · profiles · history · settings` text (zero offscreen `settings` rolloff).
+  - Fixed horizontal Hero profile swipes so stepping between Quick Slots `1–4` on Poster Home never accidentally opens Profile Overview/Editor on finger lift.
+- **Shot Coach Burr × Roast × Shot-Type Consistency Pass (Display `v0.6.3c`):** Dynamic burr/roast/style tight & loose puck thresholds, textbook Conical + Dark ristretto support (`~0.9 ml/s @ 8.5 bar`), roast-aware untargeted over-yield alerts (`1:2.3` Dark up to `1:3.8` Super-Light), and Style × Burr × Roast Taste Coach hardening across Soup/Filter/Turbo and Unimodal + Light roasts.
+
+**Included from `v0.6.3b` (Display `v0.6.3b`):**
 - **Unified Saved Profiles Drag-to-Reorder Fix:** Removed the invisible mid-screen Flow-vs-Pressure wall that prevented cloned, Library-added, Summary-saved, or pressure-slot profiles from being dragged upward past the predefined profiles. Any profile (predefined, cloned, custom, or hidden while shown) can now be dragged smoothly all the way to the top or bottom of `Saved`, clamping cleanly past the bottom footer rows.
 - **Shot Coach Round-2 5-Fix Accuracy Pass:**
   - *Blooming profiles (`Decent Blooming`, `Easy Blooming`, `Pre-Comp Bloom`):* measures late channeling and choke across the active extraction window rather than the 0-bar bloom pause.
@@ -137,9 +145,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.3b`, `1,597,136 B`): `a2efc394c3f0d5a5603c1d4385a250c654e1637ff51e5bd70f28838751bab05d`
-   - **Power `Midi.bin`** (`P3.10 v2 12.51`, `98,224 B`): `ad201f7936a2060f70362964c6a1c4e46296e62db2a99f72e43f4713f8e77954`
-4. Upgrading from `v0.6.2e` through `v0.6.3`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.2d` or Stock: copy **BOTH** `Midi.bin` and `image.bin`. Flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.6.3c`, `1,597,200 B`): `83fd61c051b19919d62fd65d309f50a76f57a5c62abff13ccd7dc3b0d8fa6034`
+   - **Power `Midi.bin`** (`P3.10 v2 12.52`, `98,256 B`): `e134744ca658d3cdf8e9899e0efd07f8aa2a01f44ee711567c58f08ebc9fb3c1`
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
