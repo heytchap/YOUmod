@@ -96,11 +96,19 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4b`
+## Download & Build YOUmod `v0.6.4c`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4` (copy `image.bin`; Power `12.53` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.3c` or Stock (flash BOTH `Midi.bin` Power `12.53` and `image.bin` Display `v0.6.4b`). **ScaleRunner `v1.3.12`** (Auto-Tare at Brew Start fix) is recommended for BLE scale users ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.54` and `image.bin` Display `v0.6.4c`). **ScaleRunner `v1.3.13`** (coexistence-hardened Auto-Tare + `350 g` Pour-Over BBW) is recommended for BLE scale users ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4b` + ScaleRunner `v1.3.12` (Display `v0.6.4b` + Power `12.53` unchanged):**
+**What's new in `v0.6.4c` + ScaleRunner `v1.3.13` (Display `v0.6.4c` + Power `12.54`):**
+- **Unified Global Output vs Profile Output Weight Precedence (Power `12.54` + Display `v0.6.4c`):**
+  - Profile target weight now resolves cleanly whether set in **`Shot parameters → Output weight`** OR as a **final-stage `Total weight` (or single-stage `Weight`) exit**, matching across Power, Home, Live Shot, Shot Coach/Summary, and ScaleRunner target sync.
+  - Exact precedence enforced end-to-end: `Global output = OFF` (or `Pro mode = OFF`) → **Profile wins** regardless of `Override profiles`; `Global = ON` + `Override = OFF` → **Profile wins** (Global fallback); `Global = ON` + `Override = ON` → **Global wins** and suppresses `Total weight` exits across all stages.
+  - Added a live explanatory subtitle under `Settings → Brewing → Pro mode → Override profiles` (`Global overrides profile` / `Profile wins over global` / `Profile wins · global off`) and fixed Home tiles to ignore stored Global output when `Pro mode` is OFF.
+- **Pour-Over / Filter BBW Target Sync up to `350 g` (Power `12.54` + ScaleRunner `v1.3.13`):** Lifted the `120 g` target-reporting cap so Pour-Over / Filter profiles up to `350 g` sync live to ScaleRunner (keeping `0.1 g` precision up to `150 g` and `1 g` steps from `151–350 g`).
+- **Coexistence-Hardened Auto-Tare at Brew Start (ScaleRunner `v1.3.13`, ESP32-S3 + Python):** Gives NimBLE a `60 ms` radio-quiet head start on ESP32-S3's shared 2.4 GHz antenna before blasting shot-start `/api/doses` + `keyTea/246` Wi-Fi bursts (eliminating the Global-OFF auto-tare collision race), measures pre-drip retry timing post-HTTP with up to `2×` pre-drip retries (`450 ms` & `900 ms` before first drops) plus an immediate `20 ms` BLE write retry, and raises ScaleRunner manual Target Override to `350 g`.
+
+**Included from `v0.6.4b` + ScaleRunner `v1.3.12` (Display `v0.6.4b` + Power `12.53`):**
 - **Opt-In `Original` Boxed-Card UI Style (Display `v0.6.4b`):** Third UI style in `Settings → Display → Theme & UI → UI style` (**`YOUmod`** / **`Poster`** / **`Original`**). Selecting **`Original`** restores the classic `v0.4`/`v0.5` boxed-card aesthetic across Home (3 bordered boiler cards, bordered Hero curve card, 2×2 bordered Saved Profiles mini-curve tiles, bordered `Purge | Manual` footer), Live Shot, Library, Profile Overview, and Stage Editor, plus original `v0.4.0` controls (**Tap Hero → Brew**, **Hold Hero → Edit**, **Tap Saved tile → Load & Brew**, **Hold tile → Swap slot**), while keeping every `v0.6.4` feature (True Pour-Over Pulse mode, 47 presets, Pour-Over Shot Coach, Braun Drum Warmup Dial, Deep Standby). Incompatible Home layout rows lock cleanly (`Locked by Original UI`) and restore intact if you switch back.
 - **ScaleRunner `v1.3.12` — Auto-Tare at Brew Start Fix (ESP32-S3 + Python `youmod_scalerunner.py`):** Cuts shot-start auto-tare latency from `3–4 s` down to `< 0.5 s` via `500 ms` idle polling while Auto-Tare + scale are live, fixes dropped BLE tare writes on mutex contention or `WRITE`-only characteristics (automatic `WRITE_NR` / `WRITE` fallback), adds a 1× pre-drip retry at `450 ms` before first drops, fixes Decent Scale repeat tares (incrementing counter `1..255` + heartbeat `0x01` + live XOR), brings full Auto-Tare parity to `youmod_scalerunner.py`, and adds `tare_attempts` / `tare_ok` / `tare_fail` counters to `/status.json` and `/api/diagnostics`.
 
@@ -159,9 +167,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4b`, `1,597,408 B`): `e23aa5072ff811c9809e9816cbec2173ea2953f59264e7dca7a6f0058ff2f0b9`
-   - **Power `Midi.bin`** (`P3.10 v2 12.53`, `97,072 B`): `cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e`
-4. Upgrading from `v0.6.4`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.3c` or Stock: copy **BOTH** `Midi.bin` and `image.bin` to the USB root, then flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.6.4c`, `1,597,424 B`): `c7a29e4632a3d50f1c4ec93610565042db52cbc67d5e622212a66efe70c3c366`
+   - **Power `Midi.bin`** (`P3.10 v2 12.54`, `97,392 B`): `3487e526a52d1bfd572a93b7bfd652dcc1adf3ba25fc26a9c6487d786e1c75a3`
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.12).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.13).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -574,7 +574,7 @@ class ScaleRunner:
         self.tare_attempts = 0
         self.tare_ok = 0
         self.tare_fail = 0
-        self._auto_tare_pending = False
+        self._auto_tare_retries = 0
         self._auto_tare_t0 = 0.0
         self.last_stop = "--"
         self.last_settled_g: Optional[float] = None
@@ -648,7 +648,7 @@ class ScaleRunner:
             with open(self.cfg_path, "r", encoding="utf-8") as f:
                 c = json.load(f)
             self.enabled = bool(c.get("enabled", True))
-            self.override_g = max(0.0, min(200.0, float(c.get("override_g", 0.0))))
+            self.override_g = max(0.0, min(350.0, float(c.get("override_g", 0.0))))
             self.lead_s = max(0.0, min(3.0, float(c.get("lead_s", 0.7))))
             self.auto_tune_lead = bool(c.get("auto_tune_lead", False))
             self.auto_tare = bool(c.get("auto_tare", False))
@@ -699,7 +699,7 @@ class ScaleRunner:
             if enabled is not None:
                 self.enabled = bool(enabled)
             if override_g is not None:
-                self.override_g = max(0.0, min(200.0, float(override_g)))
+                self.override_g = max(0.0, min(350.0, float(override_g)))
             if lead_s is not None:
                 self.lead_s = max(0.0, min(3.0, float(lead_s)))
             if auto_tune_lead is not None:
@@ -807,7 +807,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.12",
+                "version": "1.3.13",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -888,7 +888,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.12",
+            "version": "1.3.13",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
             "bbw": {
@@ -966,7 +966,7 @@ class ScaleRunner:
 
     def _poll_you_doses_meta(self) -> bool:
         """Sync target, dose, loss, compliance C, and firmware versions from /api/doses keyTea.
-        Returns True if a 24000..25200 target packet was decoded."""
+        Returns True if a 24000..25700 target packet was decoded."""
         ok, body = self.http.get("/api/doses")
         if not ok:
             return False
@@ -979,9 +979,12 @@ class ScaleRunner:
         with self.lock:
             if 20000 <= kt <= 20120:
                 self.you_dose_g = (kt - 20000) / 2.0
-            elif 24000 <= kt <= 25200:
+            elif 24000 <= kt <= 25500:
                 tg = (kt - 24000) / 10.0
                 self.you_target_g = tg if tg >= 5.0 else 0.0
+                got_tgt = True
+            elif 25501 <= kt <= 25700:
+                self.you_target_g = float(kt - 25350)
                 got_tgt = True
             elif 26000 <= kt <= 26120:
                 self._doses_loss_seen = True
@@ -1283,12 +1286,13 @@ class ScaleRunner:
                         self._shot_w0 = live_g
                     elif self.auto_tare and self._shot_w0 < -0.5 and abs(live_g) < 0.5:
                         self._shot_w0 = live_g
-                if self._auto_tare_pending:
+                if self._auto_tare_retries > 0:
                     dt_t = now - self._auto_tare_t0
-                    if abs(live_g) < 0.5 or dt_t > 1.6 or (self._rt_v_valid and self.v_in_ml >= 15.0):
-                        self._auto_tare_pending = False
+                    if abs(live_g) < 0.5 or dt_shot > 1.8 or (self._rt_v_valid and self.v_in_ml >= 15.0):
+                        self._auto_tare_retries = 0
                     elif dt_t >= 0.45:
-                        self._auto_tare_pending = False
+                        self._auto_tare_retries -= 1
+                        self._auto_tare_t0 = now
                         self.tare_evt.set()
                 raw_rel = max(0.0, live_g - self._shot_w0)
                 # Bump/nudge spike guard: always reject >+12 g 100 ms jump even before first drip!
@@ -1582,13 +1586,14 @@ class ScaleRunner:
                 )
                 if ev == "started":
                     pw_idx = 6  # abort any in-flight post-shot weight sync immediately on new shot!
-                    # Auto-tare at brew start if enabled and scale is live (parity with ESP32 ScaleRunner v1.3.12)
+                    # Auto-tare at brew start if enabled and scale is live (parity with ESP32 ScaleRunner v1.3.13)
                     with self.lock:
                         do_auto_tare = self.auto_tare and self._scale_is_live_locked(now)
-                        self._auto_tare_pending = do_auto_tare
+                        self._auto_tare_retries = 2 if do_auto_tare else 0
                         self._auto_tare_t0 = now
                     if do_auto_tare:
                         self.request_tare()
+                        self.stop_evt.wait(0.06)
                     # Per-profile target sync at shot start (Power 12.37+ exposes running shot's 24000+eff on /api/doses)
                     with self.lock:
                         need_start_sync = self.override_g < 5.0
@@ -1596,6 +1601,8 @@ class ScaleRunner:
                     if need_start_sync:
                         shot_tgt_synced = self._poll_you_doses_meta()
                     with self.lock:
+                        if self._auto_tare_retries > 0:
+                            self._auto_tare_t0 = time.monotonic()
                         eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
                         arm_start = (eff_t >= 5.0 and self.enabled and self._shot_has_w0 and
                                      self.you_pwr_ver >= 154 and not was_armed_246)
@@ -1616,7 +1623,7 @@ class ScaleRunner:
                             last_sent_pg = -1
                 elif ev == "ended":
                     with self.lock:
-                        self._auto_tare_pending = False
+                        self._auto_tare_retries = 0
                         print(
                             f"[{time.strftime('%H:%M:%S')}] Shot ended (rel={self.rel_g:.1f}g, mode={self.weight_mode}, stopped={self.shot_stopped}, verified={self.stop_verified}, trace={len(self._trace_cur)} pts)",
                             flush=True,
@@ -2469,21 +2476,24 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.12" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.13" and diag["calibration"]["hub_flow_gain"] == 0.96
 
-    # Test N (v1.3.12): auto_tare config + pre-drip retry + negative-drift recovery
+    # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
     r_at.update_config(auto_tare=True)
     assert r_at.snapshot()["auto_tare"] is True
     r_at.set_scale_connected(True, "LUNAR-TEST", "Lunar 2021")
     r_at.update_weight(-2.5, now=100.0)
     r_at.ingest_you_runtime(100.0, True, True, 1, 1)
-    r_at._auto_tare_pending = True
+    r_at._auto_tare_retries = 2
     r_at._auto_tare_t0 = 100.0
     r_at.step_bbw_sample(100.5, -2.5, scale_live=True)
-    assert r_at.tare_evt.is_set(), "auto_tare 450ms pre-drip retry did not fire!"
+    assert r_at.tare_evt.is_set() and r_at._auto_tare_retries == 1, "auto_tare 1st 450ms pre-drip retry did not fire!"
     r_at.tare_evt.clear()
-    r_at.step_bbw_sample(100.7, 0.0, scale_live=True)
+    r_at.step_bbw_sample(101.0, -2.5, scale_live=True)
+    assert r_at.tare_evt.is_set() and r_at._auto_tare_retries == 0, "auto_tare 2nd 450ms pre-drip retry did not fire!"
+    r_at.tare_evt.clear()
+    r_at.step_bbw_sample(101.2, 0.0, scale_live=True)
     assert abs(r_at._shot_w0) < 0.1, f"auto_tare negative-drift recovery failed: w0={r_at._shot_w0}"
 
     # Test M (v1.3.10, Rule-10 hardware reproducer): 2.5 s post-shot ph=3 tail bounce MUST NOT restart phantom shot
@@ -2496,7 +2506,7 @@ def run_self_test() -> int:
     assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
     assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
 
-    print(f"PASS acaia_bbw_bridge v1.3.12 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare v1.3.12 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.13 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry v1.3.13 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 

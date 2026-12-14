@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4b",
+  "latest": "v0.6.4c",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4c",
+      "date": "2026-12-14",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.4c + Power 12.54; ScaleRunner v1.3.13 recommended for Auto-Tare & Pour-Over >120 g BBW)",
+      "display": {
+        "label": "Display YOUmod v0.6.4c (D2.13 smooth2)",
+        "patch": "patches/v0.6.4c/display_v0.6.4c.ympatch",
+        "sha256": "c7a29e4632a3d50f1c4ec93610565042db52cbc67d5e622212a66efe70c3c366",
+        "size": 1597424
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.54",
+        "patch": "patches/v0.6.4c/power_12.54.ympatch",
+        "sha256": "3487e526a52d1bfd572a93b7bfd652dcc1adf3ba25fc26a9c6487d786e1c75a3",
+        "size": 97392
+      },
+      "highlights": [
+        "Unified Global Output vs Profile Output Weight Precedence (Power 12.54 + Display v0.6.4c): profile target weight now resolves cleanly whether set in Shot parameters -> Output weight OR as a final-stage Total weight (or single-stage Weight) exit across Power, Home, Live Shot, Shot Coach/Summary, and ScaleRunner target sync. Exact precedence enforced end-to-end: when Global output is OFF (or Pro mode is OFF), Profile wins regardless of Override profiles; when Global output is ON and Override profiles is OFF, Profile wins (Global is fallback); when Global output is ON and Override profiles is ON, Global wins and suppresses Total weight exits across all stages. Added a clear live subtitle under Override profiles (Global overrides profile / Profile wins over global / Profile wins · global off) and gated Home tiles on Pro mode ON.",
+        "Pour-Over / Filter BBW Target Sync up to 350 g (Power 12.54 + ScaleRunner v1.3.13): lifted the 120 g target-reporting cap so Pour-Over / Filter profiles up to 350 g sync live to ScaleRunner (keeping 0.1 g precision up to 150 g and 1 g steps from 151..350 g).",
+        "Coexistence-Hardened Auto-Tare at Brew Start (ScaleRunner v1.3.13, ESP32-S3 + Python): gives NimBLE a 60 ms radio-quiet head start on ESP32-S3's shared 2.4 GHz antenna before blasting shot-start /api/doses + keyTea/246 Wi-Fi bursts (eliminating the Global-OFF auto-tare collision race), measures pre-drip retry timing post-HTTP with up to 2x retries (450 ms & 900 ms before first drops) plus a 20 ms BLE write retry, and raises manual Target Override ceiling to 350 g.",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.54) and image.bin (Display v0.6.4c) to your FAT32 USB drive. ScaleRunner v1.3.13 is available on the ScaleRunner page."
+      ],
+      "readme": "YOUmod v0.6.4c — BOTH BOARDS REQUIRED (Display v0.6.4c + Power P3.10 v2 12.54)\n==============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4c)  sha256 c7a29e4632a3d50f1c4ec93610565042db52cbc67d5e622212a66efe70c3c366\n  Midi.bin   (Power P3.10 v2 12.54)    sha256 3487e526a52d1bfd572a93b7bfd652dcc1adf3ba25fc26a9c6487d786e1c75a3\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4c, Power P3.10 v2 (12.54).\n"
+    },
     {
       "version": "v0.6.4b",
       "date": "2026-12-14",
