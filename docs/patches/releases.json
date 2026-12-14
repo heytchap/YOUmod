@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4",
+  "latest": "v0.6.4b",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4b",
+      "date": "2026-12-14",
+      "scope": "DISPLAY ONLY from v0.6.4 (Display v0.6.4b); BOTH BOARDS REQUIRED from <= v0.6.3c or Stock (Power 12.53 unchanged from v0.6.4; ScaleRunner v1.3.12 recommended for Auto-Tare users)",
+      "display": {
+        "label": "Display YOUmod v0.6.4b (D2.13 smooth2)",
+        "patch": "patches/v0.6.4b/display_v0.6.4b.ympatch",
+        "sha256": "e23aa5072ff811c9809e9816cbec2173ea2953f59264e7dca7a6f0058ff2f0b9",
+        "size": 1597408
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.53",
+        "patch": "patches/v0.6.4b/power_12.53.ympatch",
+        "sha256": "cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e",
+        "size": 97072
+      },
+      "highlights": [
+        "Opt-In Original Boxed-Card UI Style (Display v0.6.4b): adds a 3rd UI style in Settings -> Display -> Theme & UI -> UI style (YOUmod / Poster / Original). Selecting Original restores the classic v0.4/v0.5 boxed-card aesthetic across Home (3 bordered boiler cards, bordered Hero curve card, 2x2 bordered Saved Profiles mini-curve tiles, bordered Purge | Manual footer), Live Shot, Library, Profile Overview, and Stage Editor, plus original v0.4.0 gestures (Tap Hero -> Brew, Hold Hero -> Edit, Tap Saved tile -> Load & Brew, Hold tile -> Swap slot) while keeping every v0.6.4 upgrade (Pulse Pour-Over, 47 presets, Braun Drum Warmup Dial, Deep Standby). Incompatible Home layout rows lock cleanly and restore intact if you switch back.",
+        "ScaleRunner v1.3.12 — Auto-Tare at Brew Start Fix (ESP32-S3 + Python youmod_scalerunner.py): cuts shot-start auto-tare delay from 3-4 s down to < 0.5 s via 500 ms idle polling when Auto-Tare + scale are live, fixes dropped BLE tare writes on mutex contention or WRITE-only characteristics (automatic WRITE_NR / WRITE fallback), adds a 1x pre-drip retry at 450 ms before first drops, fixes Decent Scale repeat tares (incrementing counter 1..255 + heartbeat 0x01 + live XOR), brings full Auto-Tare parity to youmod_scalerunner.py, and exposes tare_attempts / tare_ok / tare_fail in /status.json and /api/diagnostics.",
+        "Includes everything from v0.6.4 (True Pour-Over Pulse-Percolation Mode on Power 12.53, 47-preset library, Pour-Over Shot Coach, Braun Rotating-Drum Warmup Dial, and Opt-in Stock Deep Standby).",
+        "Update Scope: DISPLAY ONLY from v0.6.4 (copy image.bin; Power 12.53 is unchanged). BOTH BOARDS REQUIRED from <= v0.6.3c or Stock (copy both Midi.bin and image.bin). ScaleRunner v1.3.12 is available on the ScaleRunner page."
+      ],
+      "readme": "YOUmod v0.6.4b — DISPLAY ONLY from v0.6.4 / BOTH BOARDS from <= v0.6.3c or Stock\n================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4b)  sha256 e23aa5072ff811c9809e9816cbec2173ea2953f59264e7dca7a6f0058ff2f0b9\n  Midi.bin   (Power P3.10 v2 12.53)    sha256 cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e\n\nFlash instructions:\n  1. Upgrading from v0.6.4: copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Upgrading from <= v0.6.3c or Stock: copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4b, Power P3.10 v2 (12.53).\n"
+    },
     {
       "version": "v0.6.4",
       "date": "2026-12-14",

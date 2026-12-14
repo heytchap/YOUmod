@@ -96,11 +96,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4`
+## Download & Build YOUmod `v0.6.4b`
 
-*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.53` and `image.bin` Display `v0.6.4`). **ScaleRunner `v1.3.11`** is unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4` (copy `image.bin`; Power `12.53` is unchanged). **BOTH BOARDS REQUIRED** from `<= v0.6.3c` or Stock (flash BOTH `Midi.bin` Power `12.53` and `image.bin` Display `v0.6.4b`). **ScaleRunner `v1.3.12`** (Auto-Tare at Brew Start fix) is recommended for BLE scale users ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4` (Display `v0.6.4` + Power `12.53`):**
+**What's new in `v0.6.4b` + ScaleRunner `v1.3.12` (Display `v0.6.4b` + Power `12.53` unchanged):**
+- **Opt-In `Original` Boxed-Card UI Style (Display `v0.6.4b`):** Third UI style in `Settings → Display → Theme & UI → UI style` (**`YOUmod`** / **`Poster`** / **`Original`**). Selecting **`Original`** restores the classic `v0.4`/`v0.5` boxed-card aesthetic across Home (3 bordered boiler cards, bordered Hero curve card, 2×2 bordered Saved Profiles mini-curve tiles, bordered `Purge | Manual` footer), Live Shot, Library, Profile Overview, and Stage Editor, plus original `v0.4.0` controls (**Tap Hero → Brew**, **Hold Hero → Edit**, **Tap Saved tile → Load & Brew**, **Hold tile → Swap slot**), while keeping every `v0.6.4` feature (True Pour-Over Pulse mode, 47 presets, Pour-Over Shot Coach, Braun Drum Warmup Dial, Deep Standby). Incompatible Home layout rows lock cleanly (`Locked by Original UI`) and restore intact if you switch back.
+- **ScaleRunner `v1.3.12` — Auto-Tare at Brew Start Fix (ESP32-S3 + Python `youmod_scalerunner.py`):** Cuts shot-start auto-tare latency from `3–4 s` down to `< 0.5 s` via `500 ms` idle polling while Auto-Tare + scale are live, fixes dropped BLE tare writes on mutex contention or `WRITE`-only characteristics (automatic `WRITE_NR` / `WRITE` fallback), adds a 1× pre-drip retry at `450 ms` before first drops, fixes Decent Scale repeat tares (incrementing counter `1..255` + heartbeat `0x01` + live XOR), brings full Auto-Tare parity to `youmod_scalerunner.py`, and adds `tare_attempts` / `tare_ok` / `tare_fail` counters to `/status.json` and `/api/diagnostics`.
+
+**Included from `v0.6.4` (Display `v0.6.4` + Power `12.53`):**
 - **True Pour-Over Zero-Pressure Pulse-Percolation Mode (Power `12.53` + Display `v0.6.4`):**
   - Native **`Pulse`** stage mode in the Stage Editor (`Pressure | Flow | Power | Pulse`): set Pour flow (`ml/s`), `Pour (ON)` duration, `Pause (OFF)` drawdown (`0.5 s` steps up to `60 s`), and ultra-gentle max pressure ceiling (default `0.3 bar`).
   - Gentle laminar spinup eliminates coffee-bed jetting; Tank mode keeps silent gravity drawdown (zero back-suction), while Plumbed mode cleanly closes the inlet valve during bloom soak and every drawdown pause.
@@ -155,9 +159,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4`, `1,597,344 B`): `ebd8a27cbbc2265e06f8b9d5ec3af09c6010e4687790355d840fdce86d635e36`
+   - **Display `image.bin`** (`YOUmod v0.6.4b`, `1,597,408 B`): `e23aa5072ff811c9809e9816cbec2173ea2953f59264e7dca7a6f0058ff2f0b9`
    - **Power `Midi.bin`** (`P3.10 v2 12.53`, `97,072 B`): `cbd48bc75da0294d71f4ff8eb97335592acc48f76577214373d82c747848df5e`
-4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Upgrading from `v0.6.4`: copy `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB). Upgrading from `<= v0.6.3c` or Stock: copy **BOTH** `Midi.bin` and `image.bin` to the USB root, then flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

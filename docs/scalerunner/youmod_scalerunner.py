@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.11).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.12).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -354,7 +354,7 @@ def detect_scale_protocol(char_uuids: Set[str], dev_name: str = "") -> Optional[
         led_on = bytes([0x03, 0x0A, 0x01, 0x01, 0x00, 0x00, 0x09])
         return ScaleProtocol(
             "Decent", DECENT_WRITE, DECENT_NOTIFY,
-            [led_on], led_on, 5.0, bytes([0x03, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x0C]),
+            [led_on], led_on, 5.0, bytes([0x03, 0x0F, 0x01, 0x00, 0x00, 0x01, 0x0C]),
             lambda _b, d: parse_decent_packet(d),
         )
     if FELICITA_CHAR in uuids:
@@ -537,6 +537,7 @@ class ScaleRunner:
         self.override_g = 0.0
         self.lead_s = 0.7
         self.auto_tune_lead = False
+        self.auto_tare = False
         self.paired_mac = ""
         self.paired_name = ""
         self.learned_loss_ml = 0.0
@@ -570,6 +571,11 @@ class ScaleRunner:
         self.stop_path = ""
         self.stop_status = ""
         self.stops = 0
+        self.tare_attempts = 0
+        self.tare_ok = 0
+        self.tare_fail = 0
+        self._auto_tare_pending = False
+        self._auto_tare_t0 = 0.0
         self.last_stop = "--"
         self.last_settled_g: Optional[float] = None
         self.last_overshoot_g: Optional[float] = None
@@ -645,6 +651,7 @@ class ScaleRunner:
             self.override_g = max(0.0, min(200.0, float(c.get("override_g", 0.0))))
             self.lead_s = max(0.0, min(3.0, float(c.get("lead_s", 0.7))))
             self.auto_tune_lead = bool(c.get("auto_tune_lead", False))
+            self.auto_tare = bool(c.get("auto_tare", False))
             self.paired_mac = str(c.get("paired_mac", "") or "").strip()
             self.paired_name = str(c.get("paired_name", "") or "").strip()
             ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
@@ -667,6 +674,7 @@ class ScaleRunner:
                         "override_g": round(self.override_g, 1),
                         "lead_s": round(self.lead_s, 2),
                         "auto_tune_lead": self.auto_tune_lead,
+                        "auto_tare": self.auto_tare,
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
                         "learned_loss_ml": round(self.learned_loss_ml, 1),
@@ -685,6 +693,7 @@ class ScaleRunner:
         override_g: Optional[float] = None,
         lead_s: Optional[float] = None,
         auto_tune_lead: Optional[bool] = None,
+        auto_tare: Optional[bool] = None,
     ) -> dict:
         with self.lock:
             if enabled is not None:
@@ -695,9 +704,11 @@ class ScaleRunner:
                 self.lead_s = max(0.0, min(3.0, float(lead_s)))
             if auto_tune_lead is not None:
                 self.auto_tune_lead = bool(auto_tune_lead)
+            if auto_tare is not None:
+                self.auto_tare = bool(auto_tare)
             self._save_cfg()
         print(
-            f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s auto_tune={self.auto_tune_lead}",
+            f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s auto_tune={self.auto_tune_lead} auto_tare={self.auto_tare}",
             flush=True,
         )
         return self.snapshot()
@@ -796,7 +807,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.11",
+                "version": "1.3.12",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -831,6 +842,10 @@ class ScaleRunner:
                 "target_source": "Override" if self.override_g >= 5.0 else "Synced from YOU",
                 "lead_s": round(self.lead_s, 2),
                 "auto_tune_lead": self.auto_tune_lead,
+                "auto_tare": self.auto_tare,
+                "tare_attempts": self.tare_attempts,
+                "tare_ok": self.tare_ok,
+                "tare_fail": self.tare_fail,
                 "last_settled_g": self.last_settled_g,
                 "last_overshoot_g": self.last_overshoot_g,
                 "suggested_lead_s": self.suggested_lead_s,
@@ -873,13 +888,17 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.11",
+            "version": "1.3.12",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
             "bbw": {
                 "enabled": snap["enabled"],
                 "lead_s": snap["lead_s"],
                 "auto_tune_lead": snap["auto_tune_lead"],
+                "auto_tare": snap["auto_tare"],
+                "tare_attempts": snap["tare_attempts"],
+                "tare_ok": snap["tare_ok"],
+                "tare_fail": snap["tare_fail"],
                 "active_target_g": snap["active_target_g"],
                 "weight_mode": snap["weight_mode"],
             },
@@ -1259,8 +1278,18 @@ class ScaleRunner:
                     use_live = True
 
             if use_live and live_g is not None:
-                if dt_shot <= 3.0 and live_g < self._shot_w0:
-                    self._shot_w0 = live_g
+                if dt_shot <= 3.0:
+                    if live_g < self._shot_w0:
+                        self._shot_w0 = live_g
+                    elif self.auto_tare and self._shot_w0 < -0.5 and abs(live_g) < 0.5:
+                        self._shot_w0 = live_g
+                if self._auto_tare_pending:
+                    dt_t = now - self._auto_tare_t0
+                    if abs(live_g) < 0.5 or dt_t > 1.6 or (self._rt_v_valid and self.v_in_ml >= 15.0):
+                        self._auto_tare_pending = False
+                    elif dt_t >= 0.45:
+                        self._auto_tare_pending = False
+                        self.tare_evt.set()
                 raw_rel = max(0.0, live_g - self._shot_w0)
                 # Bump/nudge spike guard: always reject >+12 g 100 ms jump even before first drip!
                 spike_up = raw_rel > self._live_prev_rel + 12.0
@@ -1531,7 +1560,8 @@ class ScaleRunner:
                 sa = self.shot_active
                 mod_act = self.model_active
                 verifying = self._stop_verifying
-            poll_dt = 0.25 if (sa or verifying) else 0.75
+                at_fast = self.auto_tare and self._scale_is_live_locked(now)
+            poll_dt = 0.25 if (sa or verifying) else (0.50 if at_fast else 0.75)
             if now - last_state_poll >= poll_dt:
                 last_state_poll = now
                 online, brewing, gs, ph, you_tg, you_dose, you_loss, you_c, vol_ml, p_bar = self._poll_you_state(
@@ -1552,6 +1582,13 @@ class ScaleRunner:
                 )
                 if ev == "started":
                     pw_idx = 6  # abort any in-flight post-shot weight sync immediately on new shot!
+                    # Auto-tare at brew start if enabled and scale is live (parity with ESP32 ScaleRunner v1.3.12)
+                    with self.lock:
+                        do_auto_tare = self.auto_tare and self._scale_is_live_locked(now)
+                        self._auto_tare_pending = do_auto_tare
+                        self._auto_tare_t0 = now
+                    if do_auto_tare:
+                        self.request_tare()
                     # Per-profile target sync at shot start (Power 12.37+ exposes running shot's 24000+eff on /api/doses)
                     with self.lock:
                         need_start_sync = self.override_g < 5.0
@@ -1579,6 +1616,7 @@ class ScaleRunner:
                             last_sent_pg = -1
                 elif ev == "ended":
                     with self.lock:
+                        self._auto_tare_pending = False
                         print(
                             f"[{time.strftime('%H:%M:%S')}] Shot ended (rel={self.rel_g:.1f}g, mode={self.weight_mode}, stopped={self.shot_stopped}, verified={self.stop_verified}, trace={len(self._trace_cur)} pts)",
                             flush=True,
@@ -1939,6 +1977,7 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                         override_g=req.get("override_g"),
                         lead_s=req.get("lead_s"),
                         auto_tune_lead=req.get("auto_tune_lead"),
+                        auto_tare=req.get("auto_tare"),
                     )
                     self._send_json(200, {"ok": True, "status": st})
                 except Exception as exc:
@@ -2430,7 +2469,22 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.11" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.12" and diag["calibration"]["hub_flow_gain"] == 0.96
+
+    # Test N (v1.3.12): auto_tare config + pre-drip retry + negative-drift recovery
+    r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
+    r_at.update_config(auto_tare=True)
+    assert r_at.snapshot()["auto_tare"] is True
+    r_at.set_scale_connected(True, "LUNAR-TEST", "Lunar 2021")
+    r_at.update_weight(-2.5, now=100.0)
+    r_at.ingest_you_runtime(100.0, True, True, 1, 1)
+    r_at._auto_tare_pending = True
+    r_at._auto_tare_t0 = 100.0
+    r_at.step_bbw_sample(100.5, -2.5, scale_live=True)
+    assert r_at.tare_evt.is_set(), "auto_tare 450ms pre-drip retry did not fire!"
+    r_at.tare_evt.clear()
+    r_at.step_bbw_sample(100.7, 0.0, scale_live=True)
+    assert abs(r_at._shot_w0) < 0.1, f"auto_tare negative-drift recovery failed: w0={r_at._shot_w0}"
 
     # Test M (v1.3.10, Rule-10 hardware reproducer): 2.5 s post-shot ph=3 tail bounce MUST NOT restart phantom shot
     # (15:16:31 log), while genuine ph=1 back-to-back shot STILL starts immediately!
@@ -2442,7 +2496,7 @@ def run_self_test() -> int:
     assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
     assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
 
-    print(f"PASS acaia_bbw_bridge v1.3.11 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.12 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare v1.3.12 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 
@@ -2595,8 +2649,9 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                     last_hb = time.monotonic()
                     conn_t0 = last_hb
                     hb_fails = 0
+                    tare_seq = 0
                     while client.is_connected:
-                        await asyncio.sleep(0.15)
+                        await asyncio.sleep(0.05)
                         # Silent-stream watchdog: if connected > 15 s without weight updates, reconnect & re-handshake cleanly
                         now_ble = time.monotonic()
                         with runner.lock:
@@ -2632,11 +2687,30 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                         if runner.tare_evt.is_set():
                             runner.tare_evt.clear()
                             if sp.wr_uuid and sp.tare_pkt:
+                                pkt = sp.tare_pkt
+                                if sp.proto == "Decent":
+                                    tare_seq = (tare_seq % 255) + 1
+                                    pkt = bytes([0x03, 0x0F, tare_seq, 0x00, 0x00, 0x01, 0x03 ^ 0x0F ^ tare_seq ^ 0x01])
+                                ok_t = False
                                 try:
-                                    await client.write_gatt_char(sp.wr_uuid, sp.tare_pkt, response=False)
-                                    print(f"[{time.strftime('%H:%M:%S')}] Sent BLE tare to {dev_name} [{sp.proto}]", flush=True)
+                                    await client.write_gatt_char(sp.wr_uuid, pkt, response=False)
+                                    ok_t = True
                                 except Exception:
-                                    pass
+                                    try:
+                                        await client.write_gatt_char(sp.wr_uuid, pkt, response=True)
+                                        ok_t = True
+                                    except Exception:
+                                        ok_t = False
+                                with runner.lock:
+                                    runner.tare_attempts += 1
+                                    if ok_t:
+                                        runner.tare_ok += 1
+                                    else:
+                                        runner.tare_fail += 1
+                                if ok_t:
+                                    print(f"[{time.strftime('%H:%M:%S')}] Sent BLE tare to {dev_name} [{sp.proto}]", flush=True)
+                                else:
+                                    print(f"[{time.strftime('%H:%M:%S')}] BLE tare FAILED for {dev_name} [{sp.proto}]", flush=True)
                         hb_iv = 0.5 if hb_fails > 0 else sp.heartbeat_s
                         if sp.wr_uuid and sp.heartbeat_pkt and sp.heartbeat_s > 0 and (time.monotonic() - last_hb >= hb_iv):
                             last_hb = time.monotonic()
