@@ -11,17 +11,17 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 
 ---
 
-## YOUmod `v0.4.0` in Action *(Real Firmware Captures)*
+## YOUmod `v0.6.4` in Action *(Real Firmware Captures)*
 
-| 1. Pro+ Homescreen & 4 Themes | 2. Homescreen → Live Shot | 3. Shot → Post-Shot Coach |
+| 1. Home, Carousel, Themes & Thermal | 2. Warmup Drum → Live Shot | 3. 3-Page Summary & Shot Coach |
 | :---: | :---: | :---: |
-| ![Pro+ Home and 4 Themes](docs/media/04_pro_plus_home.gif) | ![Homescreen to Live Shot](docs/media/01_home_to_shot.gif) | ![Live Shot to Shot Coach](docs/media/02_shot_to_coach.gif) |
-| **Pro+** home layout with hero chart + 2×2 saved profile charts across *Dark, White, Light Grey, Grey* | Real-time `bar` & `ml/s` curves, stage progress, Ghost Curve overlay | Updated Shot Summary + **Shot Coach** showing both *Well balanced* and *Grind finer* feedback |
+| ![YOUmod Home, Carousel, Themes and Thermal](docs/media/04_pro_plus_home.gif) | ![Braun Warmup Drum to Live Shot](docs/media/01_home_to_shot.gif) | ![3-Page Summary and Shot Coach](docs/media/02_shot_to_coach.gif) |
+| Default **YOUmod** Home with 4 Quick Slots & swipeable **Carousel**, *Carbon / Graphite / Warm Chalk* themes, and unified Coffee/Group/Steam controls | Braun rotating-drum warmup dial gliding across the red hairline into **Ready**, then real-time `bar`, `ml/s`, and Brew-by-Weight (`g`) curves | 3-page **Shot · Coach · Metrics** summary with 1-tap taste pills, showing both *Well balanced* and *Grind finer* diagnoses |
 
-| 4. Profiles → 45-Preset Library | 5. Profiles → Stage Editor |
+| 4. Profiles → 47-Preset Library | 5. Profiles → 4-Mode Stage Editor |
 | :---: | :---: |
-| ![Profiles to Preset Library](docs/media/03_profiles_to_library.gif) | ![Profile and Stage Editor](docs/media/05_profile_editor.gif) |
-| 5-category library (*Meticulous, Decent, Antigravity, Lever, Turbo*) + live physics preview | From Profiles → Overview, swipe stage rows (*Copy / Edit / Delete*), inspect Stage Detail & exits, and adjust sliders |
+| ![Profiles to 47-Preset Library](docs/media/03_profiles_to_library.gif) | ![Profile and 4-Mode Stage Editor](docs/media/05_profile_editor.gif) |
+| **47 curated profiles** across 5 categories (*Meticulous, Decent, Antigravity, Lever, Turbo* + Pour-Over) with live physics curve scrubbing | Configure **Pressure / Flow / Power / Pulse** targets, Step/Linear ramps, limiters, Stage temp, exit triggers, and fine value sliders |
 
 ---
 
