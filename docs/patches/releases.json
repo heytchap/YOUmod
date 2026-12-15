@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4e",
+  "latest": "v0.6.4f",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4f",
+      "date": "2026-12-15",
+      "scope": "BOTH BOARDS REQUIRED (Display v0.6.4f + Power 12.57; ScaleRunner v1.3.14 adds Varia AKU 11-protocol BLE support)",
+      "display": {
+        "label": "Display YOUmod v0.6.4f (D2.13 smooth2)",
+        "patch": "patches/v0.6.4f/display_v0.6.4f.ympatch",
+        "sha256": "e34bba2d7a343e5e0d5d622dfb00b822f8fa8104d80d836e97d0ab2915950982",
+        "size": 1597600
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.57",
+        "patch": "patches/v0.6.4f/power_12.57.ympatch",
+        "sha256": "e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4",
+        "size": 97584
+      },
+      "highlights": [
+        "Eliminate Dimmed LED 100% Brightness Flash (Power 12.57): fixed random full-brightness LED bar flashes at dimmed levels (e.g. 50% / 75%) when stopping steam or saving settings via touchscreen by tightening stall blanking to 3 ms, immediately latching pending OFF bytes on phase-2 stalls, and hardening the pre-init dimmed LED gate.",
+        "Accurate Group Warmup ETA & Live Countdown (Display v0.6.4f): aligned the Warmup prompt Group threshold to -1.0 C (matching Home Ready detection) and separated Coffee vs Group ETA modeling (~35 s/C stock E61 grouphead braking rate with a live second-by-second countdown and adaptive climb speed once Group rises >= 0.3 C).",
+        "ScaleRunner v1.3.14 — Varia AKU BLE Scale Support (11 Protocols Total): adds native Varia AKU (Mini / Micro / Pro / Plus) weight decoding and Auto-Tare across ESP32-S3 ScaleRunner and Python youmod_scalerunner.py (available on the ScaleRunner page).",
+        "Update Scope: BOTH BOARDS REQUIRED — copy BOTH Midi.bin (Power 12.57) and image.bin (Display v0.6.4f) to your FAT32 USB drive."
+      ],
+      "readme": "YOUmod v0.6.4f — BOTH BOARDS REQUIRED (Display v0.6.4f + Power P3.10 v2 12.57)\n==============================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4f)  sha256 e34bba2d7a343e5e0d5d622dfb00b822f8fa8104d80d836e97d0ab2915950982\n  Midi.bin   (Power P3.10 v2 12.57)    sha256 e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4f, Power P3.10 v2 (12.57).\n"
+    },
     {
       "version": "v0.6.4e",
       "date": "2026-12-14",
