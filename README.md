@@ -96,11 +96,14 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4f`
+## Download & Build YOUmod `v0.6.4g`
 
-*Update scope: **BOTH BOARDS REQUIRED** from any previous YOUmod release or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4f`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f` (flash `image.bin` Display `v0.6.4g`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4g`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4f` + ScaleRunner `v1.3.14` (Display `v0.6.4f` + Power `12.57`):**
+**What's new in `v0.6.4g` (Display `v0.6.4g`):**
+- **Boot & Warmup `"Heating"` vs `"Recovering"` Fix (Display `v0.6.4g`):** Fixed Display showing `"Recovering"` instead of `"Heating"` right after booting/updating on a warm machine before reaching Ready (or when more than `3.0 °C` below target). Cold boot, warm update reboot, Standby wake, Low Ready wake, and large upward setpoint jumps now always show **`Heating`**, reserving **`Recovering`** strictly for post-Ready / post-shot dips within `3.0 °C` of target.
+
+**Included from `v0.6.4f` + ScaleRunner `v1.3.14` (Display `v0.6.4f` + Power `12.57`):**
 - **Dimmed LED 100% Brightness Flash Fix (Power `12.57`):** Eliminated random full-brightness LED bar flashes at dimmed levels (e.g. `50%` / `75%`) when stopping steam or saving settings on the touchscreen by tightening stall blanking to `3 ms`, latching pending OFF states immediately when stalled mid-shift, and hardening the pre-init dimmed LED gate.
 - **Accurate Group Warmup ETA & Live Countdown (Display `v0.6.4f`):** Aligned the Warmup prompt Group threshold cleanly to `-1.0 °C` (matching Home Ready detection) and separated Coffee vs Group warmup ETA modeling — when the E61 brass grouphead is the bottleneck, Warmup now shows a realistic `~35 s/°C` estimate with a live second-by-second countdown and adapts to measured Group climb speed once Group rises `≥ 0.3 °C`.
 - **Varia AKU BLE Scale Support — 11 Protocols Total (ScaleRunner `v1.3.14`, ESP32-S3 + Python):** Added native **Varia AKU** (Mini / Micro / Pro / Plus) weight decoding and Auto-Tare at brew start across both ESP32-S3 ScaleRunner and `youmod_scalerunner.py`.
@@ -185,7 +188,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4f`, `1,597,600 B`): `e34bba2d7a343e5e0d5d622dfb00b822f8fa8104d80d836e97d0ab2915950982`
+   - **Display `image.bin`** (`YOUmod v0.6.4g`, `1,597,600 B`): `b9e1d5de43eaa7131e2fd06804e444ba17af4c2505f632fd06b94c5ed7df707a`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
