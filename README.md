@@ -96,11 +96,14 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4g`
+## Download & Build YOUmod `v0.6.4h`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f` (flash `image.bin` Display `v0.6.4g`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4g`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f` or `v0.6.4g` (flash `image.bin` Display `v0.6.4h`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4h`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4g` (Display `v0.6.4g`):**
+**What's new in `v0.6.4h` (Display `v0.6.4h`):**
+- **Profile Overview Pinned `Brew temp` & `Target weight` Bar (Display `v0.6.4h`):** Placed **`BREW TEMP`** and **`TARGET WEIGHT`** side-by-side in a pinned 2-column strip directly below the simulation chart and **above Stage 1** — always visible without scrolling, even on 12-stage profiles (across `YOUmod`, `Poster`, and `Original` UI styles). Tapping `Target weight` opens a dedicated 1-tap stepper (`0.5 g` steps up to `99 g` for espresso, `5 g` steps up to `350 g` for filter/pour-over; shows `Global` when falling back to Global BBW or `Off`), while safety caps (`Stop volume · Max time · Max pressure`) move into a clean **`Shot limits`** footer and give the scrollable stage list `+28 px` more vertical room.
+
+**Included from `v0.6.4g` (Display `v0.6.4g`):**
 - **Boot & Warmup `"Heating"` vs `"Recovering"` Fix (Display `v0.6.4g`):** Fixed Display showing `"Recovering"` instead of `"Heating"` right after booting/updating on a warm machine before reaching Ready (or when more than `3.0 °C` below target). Cold boot, warm update reboot, Standby wake, Low Ready wake, and large upward setpoint jumps now always show **`Heating`**, reserving **`Recovering`** strictly for post-Ready / post-shot dips within `3.0 °C` of target.
 
 **Included from `v0.6.4f` + ScaleRunner `v1.3.14` (Display `v0.6.4f` + Power `12.57`):**
@@ -188,7 +191,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4g`, `1,597,600 B`): `b9e1d5de43eaa7131e2fd06804e444ba17af4c2505f632fd06b94c5ed7df707a`
+   - **Display `image.bin`** (`YOUmod v0.6.4h`, `1,597,184 B`): `8b500b00c9e8f82017a13ca0cd092fcc77f9c53e2dec79d3a513bd21a6cecfa4`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
