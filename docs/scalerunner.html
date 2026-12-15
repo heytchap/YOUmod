@@ -267,7 +267,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">10-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.3.13 &middot; 10 BLE Scales</span>
+    <span class="badge">v1.3.14 &middot; 11 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -282,9 +282,9 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. 10-Protocol Instant-Stop BLE ScaleRunner (v1.3.13)</h3>
+      <h3>1. 11-Protocol Instant-Stop BLE ScaleRunner (v1.3.14)</h3>
       <ul>
-        <li>Supports <strong>10 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
+        <li>Supports <strong>11 BLE scale families</strong> at <strong>10 Hz</strong>: <strong>Acaia</strong> (Lunar Classic/2021, Pearl, Pyxis, Cinco), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Varia AKU</strong> (Mini/Micro/Pro/Plus), <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
         <li><strong>Coexistence-Hardened Auto-Tare &amp; 350 g Pour-Over BBW (v1.3.13):</strong> Gives NimBLE a <code>60 ms</code> radio-quiet head start on ESP32-S3's shared 2.4 GHz antenna before firing shot-start HTTP sync, resets retry timing post-HTTP with up to <code>2&times;</code> pre-drip retries (<code>450 ms</code> &amp; <code>900 ms</code> before first drops) plus BLE write retry, decodes extended Power <code>12.54</code> targets up to <strong><code>350 g</code></strong> (covering Pour-Over &amp; final-stage weight exits), and raises manual Target Override to <code>350 g</code>. Includes all <code>v1.3.12</code> auto-tare fixes (<code>500 ms</code> idle polling, mutex/<code>WRITE</code> fallback, Decent counter+XOR, Python parity, and <code>tare_attempts/ok/fail</code> diagnostics).</li>
         <li><strong>Primary WebSocket Instant-Stop &amp; Hardened Telemetry (v1.3.11+):</strong> Fires WebSocket <code>:81</code> stop first on Attempt 1 (<code>~200 ms</code> stop latency on Display-started shots), maintains <code>500 ms</code> polling for <code>5 s</code> post-shot so the <code>2.5 s</code> tail-bounce guard always catches ESP32 phase echoes, widens startup TDM sync to <code>45 s</code>, disables legacy unauthenticated VUSB/ArduinoOTA routes by default, formats Display <code>v0.6.x</code> cleanly, sends settled post-shot cup weight after a <code>3.5 s</code> drip settle, and offers 1-click secret-scrubbed diagnostics (<code>GET /api/diagnostics</code>).</li>
         <li><strong>Live Wi-Fi Placement Diagnostics &amp; Self-Tuning Drip Lead:</strong> Live <code>1 s</code> Wi-Fi RSSI readout with red <code>&lt; -75 dBm</code> warning banner, optional <strong>High Wi-Fi TX Power (<code>+15 dBm</code>)</strong> toggle, High Water-Loss warning, Auto-Tare on Brew Start, Self-Tuning Drip Lead, and 10 Hz shot trace at <code>GET /last_shot_trace</code>.</li>
@@ -294,7 +294,7 @@
       <h3>2. Two Ways to Run It (ESP32-S3 or Linux / Meticulous)</h3>
       <ul>
         <li><strong>Option A &mdash; Seeed XIAO ESP32-S3 (Standalone):</strong> Plug into the YOU's USB-A port for 5V power, flash in 1 click from Chrome/Edge, and manage scales via the live Scan/Pair/Tare web UI at <code>http://youmod-ota.local/</code>.</li>
-        <li><strong>Option B &mdash; Linux / Raspberry Pi / macOS / Meticulous:</strong> Run <code>youmod_scalerunner.py</code> on any Bluetooth-equipped host (including Meticulous / Raspberry Pi <code>systemd</code>) with the same 10-protocol engine and local JSON API on <code>127.0.0.1:8766</code>.</li>
+        <li><strong>Option B &mdash; Linux / Raspberry Pi / macOS / Meticulous:</strong> Run <code>youmod_scalerunner.py</code> on any Bluetooth-equipped host (including Meticulous / Raspberry Pi <code>systemd</code>) with the same 11-protocol engine and local JSON API on <code>127.0.0.1:8766</code>.</li>
         <li><strong>Installed on YOU:</strong> Automatically reads your live YOUmod Display &amp; Power versions (e.g. <code>YOUmod v0.4.18+</code> / <code>P12.28</code>) and lights the YOU's green Scale icon.</li>
       </ul>
     </div>
@@ -318,7 +318,7 @@
 
     <div class="flash-box">
       <esp-web-install-button manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.13 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary">Install YOUmod ScaleRunner v1.3.14 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -343,7 +343,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,078,208 B) SHA-256: 4c7cbe081c15f67e0c389c6451261cc76a1f9d5bf262ab043cc0758beea9e203<br>
+        firmware.bin (1,078,528 B) SHA-256: 98a4d807e5891ada2fed202240fc02408acfa6929bbe40ca2c43c11bb1f3a505<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
         boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
@@ -365,7 +365,7 @@
   <div class="card">
     <h2><span class="step-num">3</span> Using Instant-Stop Brew-by-Weight</h2>
     <ul>
-      <li>Turn on any of the <strong>10 supported BLE scales</strong> (Acaia, Bookoo, Felicita, Decent, Timemore, DiFluid, Eureka, Skale 2, Hiroia) &mdash; ScaleRunner auto-connects, or use the live <strong>Scan &amp; Pair</strong> UI to pin a specific scale MAC address.</li>
+      <li>Turn on any of the <strong>11 supported BLE scales</strong> (Acaia, Bookoo, Felicita, Decent, Timemore, DiFluid, Varia AKU, Eureka, Skale 2, Hiroia) &mdash; ScaleRunner auto-connects, or use the live <strong>Scan &amp; Pair</strong> UI to pin a specific scale MAC address.</li>
       <li><strong>Target Override (<code>0.0</code> = Auto-Sync):</strong> Leave at <code>0.0</code> to automatically pull your <code>Pro Mode &rarr; Global output</code> target from the Sanremo YOU, or enter a fixed gram target (e.g. <code>36.0</code>).</li>
       <li><strong>Drip Lead Seconds (default <code>0.7 s</code>):</strong> Compensates for post-stop drip (<code>weight + flow &times; lead_s &ge; target</code>). Increase by <code>0.1 s</code> if shots finish slightly heavy, decrease if light.</li>
       <li><strong>Safe Volumetric Fallback (YOUmod v0.4.16+):</strong> If your scale ever disconnects mid-shot, YOUmod Power <code>12.27+</code> immediately falls back to your configured volumetric limit instead of over-extracting.</li>
@@ -377,7 +377,7 @@
     <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
     <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 10-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
-      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.13)</a>
+      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.3.14)</a>
     </div>
     <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
@@ -447,7 +447,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py (129,247 B) SHA-256: ceae96e1cfe2ae0140cf9df396b89e78d551286b8e06b8f895e7b38b1f04d3dc<br>
+      youmod_scalerunner.py (135,692 B) SHA-256: 836bd5bd5da7a2c0402eaf490a463d906cd1ee6b14c9b92b279210985b372e90<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.13).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.14).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -75,10 +75,16 @@ KNOWN_SCALE_PREFIXES: List[Tuple[str, Tuple[str, ...]]] = [
     ("Decent", ("DECENT SCALE", "DECENT")),
     ("Timemore", ("TIMEMORE",)),
     ("DiFluid", ("MICROBALANCE", "DIFLUID")),
+    ("Varia AKU", ("VARIA", "AKU")),
     ("Eureka", ("CFS-9002", "EUREKA", "PRECISA", "LSJ-001")),
     ("Skale 2", ("SKALE",)),
     ("Hiroia", ("JIMMY", "HIROIA")),
 ]
+
+
+def is_varia_aku_name(name: str) -> bool:
+    upper = (name or "").upper()
+    return ("VARIA" in upper) or ("AKU" in upper)
 
 
 def guess_proto_from_name(name: str) -> str:
@@ -88,6 +94,8 @@ def guess_proto_from_name(name: str) -> str:
     for proto_hint, prefixes in KNOWN_SCALE_PREFIXES:
         if any(upper.startswith(p) for p in prefixes):
             return proto_hint
+    if is_varia_aku_name(upper):
+        return "Varia AKU"
     return ""
 
 
@@ -292,6 +300,15 @@ def parse_skale2_packet(data: bytes) -> Optional[float]:
     return raw / 10.0
 
 
+def parse_varia_aku_packet(data: bytes) -> Optional[float]:
+    """Decode Varia AKU (Pro/Micro/Mini/Plus) weight packet (d[1]==0x01, sign bit 0x10 in d[3], 20-bit BE / 100)."""
+    if len(data) < 6 or data[1] != 0x01:
+        return None
+    sign = -1.0 if (data[3] & 0x10) else 1.0
+    raw = ((data[3] & 0x0F) << 16) | (data[4] << 8) | data[5]
+    return sign * (raw / 100.0)
+
+
 def parse_hiroia_packet(data: bytes) -> Optional[float]:
     """Decode Hiroia Jimmy weight packet (24-bit signed BE at [4:7] / 10)."""
     if len(data) < 7:
@@ -393,6 +410,12 @@ def detect_scale_protocol(char_uuids: Set[str], dev_name: str = "") -> Optional[
             "Eureka", EUREKA_WRITE_2 if EUREKA_WRITE_2 in uuids else None, EUREKA_NOTIFY_2,
             [], None, 0.0, bytes([0xAA, 0x02, 0x31, 0x31]),
             lambda _b, d: parse_eureka_packet(d),
+        )
+    if EUREKA_NOTIFY_1 in uuids and is_varia_aku_name(dev_name):
+        return ScaleProtocol(
+            "Varia AKU", EUREKA_WRITE_1 if EUREKA_WRITE_1 in uuids else None, EUREKA_NOTIFY_1,
+            [], None, 0.0, bytes([0xFA, 0x82, 0x01, 0x01, 0x82]),
+            lambda _b, d: parse_varia_aku_packet(d),
         )
     if EUREKA_NOTIFY_1 in uuids:
         return ScaleProtocol(
@@ -807,7 +830,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.13",
+                "version": "1.3.14",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -888,7 +911,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.13",
+            "version": "1.3.14",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
             "bbw": {
@@ -2091,13 +2114,25 @@ def run_self_test() -> int:
     assert abs((parse_hiroia_packet(hi_pos) or 0.0) - 36.5) < 1e-6
     assert abs((parse_hiroia_packet(hi_neg) or 0.0) - (-12.5)) < 1e-6
 
+    # Varia AKU (Pro/Micro/Mini/Plus): d[1]==0x01, sign bit 0x10 in d[3], 20-bit BE / 100
+    ak_pos = bytes([0xFA, 0x01, 0x00, 0x00, 0x0E, 0x42])  # +36.50 g
+    ak_neg = bytes([0xFA, 0x01, 0x00, 0x10, 0x00, 0x7D])  # -1.25 g
+    assert abs((parse_varia_aku_packet(ak_pos) or 0.0) - 36.50) < 1e-6
+    assert abs((parse_varia_aku_packet(ak_neg) or 0.0) - (-1.25)) < 1e-6
+    assert parse_varia_aku_packet(bytes([0xFA, 0x02, 0x00, 0x00, 0x0E, 0x42])) is None
+
     # Protocol UUID auto-detection check
     assert detect_scale_protocol({FELICITA_CHAR}).proto == "Felicita"
     assert detect_scale_protocol({BOOKOO_NOTIFY, BOOKOO_WRITE}).proto == "Bookoo"
     assert detect_scale_protocol({DECENT_NOTIFY, DECENT_WRITE}).proto == "Decent"
     assert detect_scale_protocol({ACAIA_PYXIS_WRITE, ACAIA_PYXIS_NOTIFY}).proto == "Lunar 2021"
+    assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "AKU MINI").proto == "Varia AKU"
+    assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "Varia AKU Pro").proto == "Varia AKU"
+    assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "CFS-9002").proto == "Eureka"
     assert guess_proto_from_name("FELICITA") == "Felicita"
     assert guess_proto_from_name("BOOKOO_SC 1234") == "Bookoo"
+    assert guess_proto_from_name("AKU MINI") == "Varia AKU"
+    assert guess_proto_from_name("Varia AKU") == "Varia AKU"
 
     # Instant-Stop BBW prediction unit test (target 36.0 g, lead 0.7 s, 2.0 g/s -> stops ~34.6 g)
     r = ScaleRunner("127.0.0.1", "/tmp/sr_selftest_cfg.json")
@@ -2476,7 +2511,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.13" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.14" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2506,7 +2541,7 @@ def run_self_test() -> int:
     assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
     assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
 
-    print(f"PASS acaia_bbw_bridge v1.3.13 self-test (all 10 scale protocols + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry v1.3.13 + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.14 self-test (all 11 scale protocols incl. Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 
