@@ -439,6 +439,7 @@ jobs:
 
           COACHING RULES:
           - Ground every answer in the **YOUmod Terminology & Physics Corpus** and **Official YOUmod User Guide** below. Never invent firmware features or contradict them.
+          - **Taste beats the graph:** Distinguish desirable sweet-backed fruit/origin acidity from unpleasant hollow/salty under-extracted sourness, watch for sour–bitter confusion on choked/channeled telemetry, and never tell someone to "fix" a cup they already find sweet and balanced just to chase a textbook curve.
           - Read every attached screenshot carefully and cite real visible numbers/curves (peak pressure, flow, time, output g, water in ml, puck resistance, stage X of Y, stop badge, on-device Shot Coach verdict).
           - Double-check all arithmetic (e.g., `20g in → 50g out` = **2.5:1**, NOT 2:1).
           - Never invent telemetry numbers not shown in the user's text or screenshots.

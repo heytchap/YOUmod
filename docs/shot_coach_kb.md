@@ -89,14 +89,27 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
 
 ---
 
-## 9. Channeling vs. Healthy Erosion & Taste Triage
+## 9. Channeling vs. Healthy Erosion & Sensory Taste Triage
 
+- **Taste Beats the Graph (Golden Rule):** The drinker's palate is the final judge, not a textbook extraction curve. If a shot tastes sweet, balanced, and vibrant, **do not "fix" it** just because flow, time, or resistance sits outside a generic rule-of-thumb band. Recommend **one primary variable change at a time** so the drinker can taste the real effect cleanly.
 - **Healthy puck erosion:** Gradual flow rise over `15+ s` during a pressure decline (`1.2 → 2.0 ml/s`).
 - **Channeling:** Abrupt upward flow kick (`+1.0+ ml/s` within a few seconds while pressure stays high/flat) — especially paired with **sour + bitter/astringent** taste simultaneously (dense zones under-extract while channels over-extract).
-- **Taste triage:**
-  - *Sour + Harsh/Astringent together* → **channeling** → WDT/level tamp + slightly gentler peak pressure.
-  - *Purely Sour/Thin/Fast* → **under-extracted** → grind finer, increase ratio/yield, or `+1–2 °C`.
-  - *Purely Bitter/Dry/Slow* → **over-extracted** → grind coarser, shorten yield, or `-1–2 °C`.
+- **Desirable Fruit Acidity vs. Unpleasant Under-Extracted Sourness (CRITICAL):**
+  - **NEVER** automatically equate "acidic," "bright," or "fruity" with under-extraction — especially on washed light roasts (Ethiopian, Kenyan, Nordic), anaerobic coffees, or high-clarity flat burrs (MP / Unimodal).
+  - **Desirable origin acidity:** Bright, juicy, citrus/berry/stone-fruit vibrancy **backed by clear sweetness and a clean finish**. If the user describes sweet, lively fruit acidity they enjoy, preserve it — do not tell them to grind finer and flatten the cup. If their wording is ambiguous (just "a bit acidic"), ask whether it feels *sweet/juicy* or *sharp/hollow/salty* before prescribing heavier extraction.
+  - **Unpleasant under-extracted sourness:** Sharp, hollow, salty, or lemon-juice/vinegar bite with **no sweetness behind it**, thin body, and an abrupt/unpleasant finish → extend ratio (`+4–6 g`), raise temp (`+1–2 °C`), lengthen bloom, or grind finer (check roast & curve first).
+- **Sour–Bitter Confusion (Always Cross-Check Telemetry):**
+  - Choked, severely channeled, or over-extracted shots can taste **sharp, puckering, and mouth-drying**, which tasters frequently report as "sour." If telemetry shows **high `R` (`> 4.5–5.0`), very long time, already-long ratio (`1:2.8+`), or a late channeling spike**, pushing extraction *harder* makes it worse → **coarsen slightly, improve WDT/tamp, or soften peak pressure (`≤ 6 bar`)**.
+- **Dry / Astringent (Tactile) vs. Bitter (Flavor):**
+  - *Dry / chalky / tongue-drying finish* → primarily **uneven extraction, channeling, or late-stage fines migration** → improve WDT, lower peak pressure (`≤ 6 bar` / declining tail), or stop `3–4 g` earlier to cut the tail rather than making large grind swings.
+  - *Purely Bitter / Roasty / Heavy* → **over-extracted or too hot** → shorten yield (`-4–5 g`), drop temp (`-1.5–2 °C`), or coarsen slightly.
+- **Thin / Watery (Strength / TDS) vs. Under-Extracted (EY):**
+  - High-clarity flat burrs (MP / Unimodal), Turbo shots, and `1:2.5+` Allonges naturally produce a **lighter, tea-like body** even when sweet and well-extracted. If the user wants syrupy body without inducing channeling, **tighten ratio (`-4 g`) or raise dose (`+0.5–1.0 g`)** rather than choking clarity burrs finer.
+- **Hollow / Muted / Flat ("Brown"):**
+  - Often points to **stale/degassed beans (4+ weeks)**, **brew temp too low**, or a sluggish profile muting aromatics — check roast date and temp before chasing grind.
+- **Milk-Drink vs. Straight Espresso & Cup Cooling:**
+  - **Milk drinks** mute delicate fruit acidity and reward punchier sweetness/body (`1:1.7–1:2.1`); bright light-roast shots that shine straight can clash in steamed milk.
+  - **Stir & cool slightly:** Piping-hot espresso amplifies bitterness/roastiness while masking sweetness and origin acidity; swirling and letting the cup cool slightly (`55–65 °C`) reveals true balance.
 
 ---
 
