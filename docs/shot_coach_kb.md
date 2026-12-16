@@ -1,0 +1,105 @@
+# YOUmod Shot Coach — Terminology, Hardware & Extraction Physics Corpus
+
+Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + YOUmod).  
+*All guidance aligns 1:1 with YOUmod's on-device Shot Coach and user-facing features.*
+
+---
+
+## 1. Reading YOUmod Screenshots & Telemetry First
+
+- **Always read visible screenshot numbers first** — never guess or invent telemetry. Cite peak pressure (`bar`), flow (`ml/s`), time (`s`), output weight (`g`), water in (`ml`), puck resistance (`R = bar / (ml/s)`), and the on-device Shot Coach verdict when shown.
+- **Stage Progress & Stop Reason Badge (Live Shot / Summary):**
+  - Top-right **`Stage X of Y`** shows which stage was active when the shot ended.
+  - Top-left stop badge shows why the shot stopped: **`• Weight`** (Brew-by-Weight scale target hit), **`• Volume`** (global Stop Volume hit), **`• Time`** (global Max Time hit), **`• Done`** (final stage exited normally), or manual stop.
+  - *Unreachable stages:* If a shot ended in `Stage 3 of 5` by `• Weight`, Stage 3's exit trigger (e.g., pressure threshold or time) was not met before Target Weight ended the shot. Explain which exit condition prevented advancing rather than blindly blaming grind.
+- **Normal Sanremo YOU Water Retention (`Water in ml − Yield g`):**
+  - **Double shot (18–20 g):** `~35–48 ml` retained in puck + group headspace (`~2.0× dose + ~8–10 ml` headspace). Do **not** flag `75–85 ml` water-in for a `36–40 g` yield as a leak or channeling — that is normal on the YOU.
+  - **Single shot (9–12 g):** `~24–30 ml` retained.
+  - **Possible OPV drain weep / worn group gasket:** Only suspect if measured water loss exceeds **`~85–90 ml`** under brew pressure (`≥ 6 bar`) without a basket size change. If the user just changed baskets (e.g., 18 g → 22 g), suggest resetting **Learned loss** in Pro mode.
+
+---
+
+## 2. Smart Brew Interventions (NOT Pump Failures or Tank Air-Locks!)
+
+- **`Airbag v2` (Reset):**
+  - **What it looks like:** A sudden drop to **`0 bar / 0 ml/s` for ~2 seconds** mid-shot, followed by a gentle re-ramp to `≤ 6 bar` and a flat flow-lock to finish the shot.
+  - **What it actually is:** **NOT a pump stall, hardware bug, or water-line/tank air-lock.** Smart Brew → **Airbag v2** detected an abrupt **puck channel / fracture** (puck resistance collapsing >38% faster than normal erosion combined with a flow surge `≥ +0.8 ml/s`), paused the pump for ~2 s so the puck could relax and self-seal, then finished safely at reduced pressure.
+  - **How to fix it:** Address the mid-shot puck fracture: improve puck prep (thorough WDT, level tamp), slightly soften peak pressure or ramp speed, or check grind evenness/dose for the basket. If the user prefers no 2 s zero-bar cut, suggest switching to standard **Puck airbag (v1)** (clamps flow without dropping to 0 bar) or disabling Airbag v2 under `Settings → Brewing → Smart Brew`.
+- **`Puck airbag` (v1):** Flat flow clamp mid-pressure-stage after a channeling surge, with no 0 bar pause.
+- **`Auto-dial-in`:** Automatically trims peak pressure (`65–95%`) on overly coarse/loose pucks (`R < 1.4`) to salvage the shot. If active (Scale < 100%), advise grinding finer on the next pull.
+- **Pump Calibration (`Settings → Brewing → Smart Brew → Pump calibration`):** Recommend the 18-second blind-basket calibration (with **Use calibration** turned ON) whenever a user reports pressure/flow oscillation, wobbly low-flow tracking, or mismatched target curves.
+
+---
+
+## 3. Plumbed-In vs. Tank Physics (Sanremo YOU)
+
+- On a **plumbed-in** Sanremo YOU, the rotary pump **cannot pull pressure below incoming water-line pressure**.
+- If a plumbed user's inline pressure reducer is at `2.0+ bar` and they run a profile with `0.8–1.0 bar` stages (*Cremina Lever*, *Slayer Real*, *80's Espresso*, *Filter Pour-Over*), the machine will overshoot to line pressure — or Stage 1 preinfusion may exit in `1–2 s` right at `t = 0` because line pressure already exceeds the stage's pressure exit trigger.
+- **Fix for plumbed users:** Set the inline pressure reducer to **`1.2–1.5 bar`** (safe for the YOU's rotary pump) and leave **`Settings → Machine & water → Line pressure`** set to **`Auto (Sensor)`**.
+- **Pour-Over / Filter (`0.8 bar` / zero-pressure percolation):** Works best in **Tank** mode.
+
+---
+
+## 4. Extraction Parameters, Target Weight & Stop Volume Hierarchy
+
+- **`Extraction parameters → Target weight`** IS the active per-profile **Brew-by-Weight (BBW)** stop target (when a Bluetooth scale / ScaleRunner / ESP32-S3 is linked). **NEVER** tell users to inflate Target weight to `50–80 g` as a workaround, or their shots will stop cutting off at their intended yield.
+- **`Stop volume (ml)` & `Max time (s)`** are global safety caps. Because the YOU retains `~35–45 ml` in headspace + puck, `Stop volume` must always sit generously above `Target weight + ~45 ml` (e.g., `100–120 ml` for a `36–45 g` double; `140+ ml` for a `50 g` turbo/lever). If a BBW shot stops under-yield, check whether `Stop volume` or a stage's `Max time` cut the shot short before Target weight.
+- **Pro Mode Global Override:** When `Settings → Brewing → Pro mode → Global overrides profile` is ON, the global output weight overrides individual profile Target weights; when OFF, each profile's own Target weight wins.
+
+---
+
+## 5. Profile Authoring & Stage Mechanics
+
+- **Programming a Bloom Stage:** Use a **`Flow` stage set to `0.0 ml/s`** — stops the pump while keeping the brew valve closed so pressure holds/decays naturally on the puck (unlike `Pressure 0 bar`).
+- **`Step` vs. `Linear` Ramps:** `Linear` ramps in YOUmod **always start smoothly from the live measured pressure/flow at stage entry** and interpolate linearly to the new target over `Ramp (s)` — working both **upward and downward**. If a user sees a sudden dip or flat ceiling at stage start, it is NOT because Linear ramps start at 0 — check tight stage **`Max pressure` / `Max flow` limiters** or a preceding `0.0 ml/s` bloom stage.
+- **Per-Stage Temperature:** Brew temperature defaults to Global Coffee temp unless per-profile temp is set; Stage 2+ `Stage temp` adjusts target temperature mid-shot and auto-restores after the shot.
+- **Manual Paddle Override:** Moving the physical paddle mid-shot overrides the profile's programmed curve.
+- **Ghost Curve Workflow:** When a user pulls a great shot, encourage pinning it as a **Ghost Curve** (`Summary → More` or long-press in Shot History) to compare future pulls visually.
+- **Preview Simulator Note:** On `<= v0.6.4l`, single-shot or bloom **Preview** simulations could cut off early (~11 s) because the preview simulator did not account for puck/headspace absorption (real shots ran normally). This was fixed in **`YOUmod v0.6.4m`**.
+
+---
+
+## 6. Grinder Burr Geometry Physics (Matches YOUmod's 5 Burr Settings)
+
+Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `Summary → Metrics → Readjust`) so the on-device Shot Coach adapts too:
+
+- **Conical** (e.g., Niche Zero, Mazzer Kony, Weber Key): Higher fines, syrupy body, naturally higher `R` (up to `~5.0–5.5` can still extract well) and slower normal flow (`1.4–2.0 ml/s`). Shines at `1:1.8–1:2.2` on medium/dark roasts.
+- **Flat Classic** (e.g., Eureka, Mazzer Super Jolly): Balanced fines/clarity, standard `R ≈ 2.2–4.5`, `1:2.0–1:2.3`.
+- **Flat Hybrid** (e.g., SSP HU, Lagom Mizen, Philos I189D): Moderate fines, clean sweetness, `1:2.2–1:2.5`, versatile across light-medium to medium-dark.
+- **Flat MP / Multipurpose** (e.g., SSP MP, Mizen Omni): Low fines, high clarity, lower resistance and faster normal flow (`2.0–3.2 ml/s` is normal — do NOT falsely call `2.8 ml/s` a gusher!). Favors longer ratios (`1:2.3–1:3.0`), `6–7 bar` or declining profiles, Blooming, and Turbo.
+- **Flat Unimodal** (e.g., SSP Lab Sweet / ULF, EG-1 ULF): Ultra-low fines, very low `R ≈ 1.0–2.5`, fast flow (`2.5–4.5 ml/s`). Shines on Turbo (`6 bar`), Soup (`≤ 3 bar`), Blooming, and `1:2.5–1:3.5` light roasts; flat `9 bar` profiles easily channel.
+
+---
+
+## 7. Roast Level Physics (Matches YOUmod's 6 Roast Settings)
+
+- **Super Light / Light (Nordic, washed high-altitude):** Dense, low solubility → **`93–96 °C`**, longer ratios **`1:2.5–1:3.2`**, longer preinfusion/bloom (*Decent Blooming*, *Londinium*, *Slayer*, *Turbo*), often lower peak pressure (`6–7 bar`). If sour/sharp at `1:2.0`, extend ratio (`1:2.5–1:3.0`) or raise temp before blindly grinding finer into choking/channeling.
+- **Medium-Light / Medium:** Balanced solubility → **`91–94 °C`**, **`1:2.0–1:2.5`**.
+- **Medium-Dark / Dark (Traditional Italian):** Porous, high solubility → **`88–91 °C`**, shorter ratios **`1:1.5–1:2.0`**. If bitter/dry/ashy, drop temp (`-2 °C`) and shorten yield (`1:2.2 → 1:1.7`).
+
+---
+
+## 8. All 4 YOUmod Extraction Archetypes (Never Grade One by Another's Rules)
+
+- **Standard / Lever / Blooming (`7–9 bar` peak):** Healthy `R ≈ 2.2–4.5`, flow `1.4–2.5 ml/s`, total `25–45 s` (or `50–65 s` when a 15–30 s bloom pause is included — bloom time is NOT choking).
+  - *Blooming early-fill blowout:* *Decent Blooming* and similar bloom profiles require a **very fine grind** (`~8–9 bar` post-bloom). If Stage 1 (`Fill`) floods half the cup before bloom or hits the `15 s` fill timeout without reaching `4 bar`, the grind is far too coarse — grind noticeably finer.
+- **Turbo (`≤ 6.5 bar`, coarse grind, fast flow `3.0–5.0 ml/s`):** Healthy `R ≈ 0.8–2.2`, total `12–22 s`. Do NOT call a `16 s / 4.0 ml/s` Turbo shot "too fast" unless it tastes sour/thin or exceeds `~5 ml/s`. Conversely, if a Turbo shot chokes (`< 1.0 ml/s` and lands far under Target Weight, e.g., `19 g / 36 g`), advise grinding coarser.
+- **Soup / Ultra-Low Pressure (`≤ 3.5 bar`):** Healthy `R ≈ 0.4–1.5`, gentle low-pressure percolation; ignore high-pressure channeling heuristics below `4 bar`.
+- **True Pour-Over / Filter (`Pulse` mode or `≤ 3.0 bar`, `150–300 g` yield):** Goal is **near-zero pressure (`< 0.6 bar`)** and steady percolation (`~1.5–2.5 ml/s`, `90–180 s`). If pressure climbs `≥ 1.0 bar`, the filter bed is clogging → **grind coarser**. If it drains too fast (`< 75 s` for `150+ ml` or `> 2.8 ml/s`), **grind finer**. Best run in Tank mode.
+
+---
+
+## 9. Channeling vs. Healthy Erosion & Taste Triage
+
+- **Healthy puck erosion:** Gradual flow rise over `15+ s` during a pressure decline (`1.2 → 2.0 ml/s`).
+- **Channeling:** Abrupt upward flow kick (`+1.0+ ml/s` within a few seconds while pressure stays high/flat) — especially paired with **sour + bitter/astringent** taste simultaneously (dense zones under-extract while channels over-extract).
+- **Taste triage:**
+  - *Sour + Harsh/Astringent together* → **channeling** → WDT/level tamp + slightly gentler peak pressure.
+  - *Purely Sour/Thin/Fast* → **under-extracted** → grind finer, increase ratio/yield, or `+1–2 °C`.
+  - *Purely Bitter/Dry/Slow* → **over-extracted** → grind coarser, shorten yield, or `-1–2 °C`.
+
+---
+
+## 10. Hardware Safety Guardrails (Hard Refusals)
+
+- **NEVER** recommend modifying factory safety hardware (OPV spring/valve, safety thermostat, bypassing `AL1–AL20` alarms, or running the steam boiler above **`2.0 bar` / `135 °C`**). Firmly refuse any request to bypass factory pressure or thermal protections.
