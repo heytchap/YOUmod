@@ -55,10 +55,10 @@ jobs:
           MARKER = "<!-- youmod-gemini-shot-coach -->"
           MAX_COACH_REPLIES_PER_THREAD = 6
           GEMINI_MODELS = [
-              "gemini-3.5-flash-lite",
               "gemini-3-flash-preview",
-              "gemini-2.5-flash-lite",
               "gemini-flash-latest",
+              "gemini-2.5-flash-lite",
+              "gemini-3.5-flash-lite",
           ]
 
           GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
@@ -191,6 +191,7 @@ jobs:
               "github.com",
               "user-images.githubusercontent.com",
               "private-user-images.githubusercontent.com",
+              "user-attachments.githubusercontent.com",
               "raw.githubusercontent.com",
               "objects.githubusercontent.com",
               "i.imgur.com",
@@ -202,9 +203,10 @@ jobs:
               if not any(host == h or host.endswith("." + h) for h in ALLOWED_IMG_HOSTS):
                   print(f"Skipping non-allowlisted image host: {host}")
                   return None
+              # Do NOT send Authorization header on public GitHub asset URLs:
+              # github.com/user-attachments/assets/... redirects to an S3 signed URL
+              # which rejects requests that include an Authorization header (HTTP 400).
               headers = {"User-Agent": "YOUmod-ShotCoach/1.0"}
-              if host == "github.com":
-                  headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
               req = urllib.request.Request(url, headers=headers)
               try:
                   with urllib.request.urlopen(req, timeout=20) as resp:
@@ -234,7 +236,7 @@ jobs:
                   return None
 
           image_urls = extract_image_urls(trigger_text)
-          if not image_urls and EVENT_NAME == "discussion":
+          if not image_urls:
               image_urls = extract_image_urls(disc["body"] or "")
 
           image_parts = []
@@ -249,26 +251,51 @@ jobs:
 
           Your job: give concise, expert, physics-grounded espresso dial-in coaching tailored specifically to the Sanremo YOU + YOUmod.
 
-          Key Sanremo YOU + YOUmod context:
-          - Dual boiler (dedicated coffee boiler + heated grouphead + steam boiler), rotary pump with closed-loop Pressure, Flow, Power, and Pulse stage profiling (up to 12 stages per profile), plus optional Brew-by-Weight via ScaleRunner.
-          - YOUmod Shot Summary shows live/recorded pressure (bar), flow (ml/s), puck resistance (bar / (ml/s)), peak pressure, average flow, output weight/yield, water in, and stage breakdown.
-          - Never invent telemetry numbers that aren't in the user's text or visible in an attached photo. If a photo is attached, read the curve and metrics carefully.
-          - Never mention internal firmware source code, memory addresses, or proprietary implementation details.
+          Key Sanremo YOU + YOUmod domain rules (use accurately, never guess wrong):
+          1. **Always Read Screenshot Telemetry First:**
+             - Read every attached screenshot carefully and cite the real visible numbers/curves (peak pressure, flow, time, output g, water in ml, puck resistance, on-device Shot Coach verdict).
+             - Read **`Stage X of Y`** (top-right) and the **stop reason badge** (`• Weight` = BBW scale stop, `• Volume` = stop volume hit, `• Time` = max time hit, `• Done` = final stage exited). If a shot stopped in Stage 3 of 5 by `• Weight`, explain that Stage 3's exit condition wasn't met before Target Weight — don't falsely blame grind if an unreachable stage exit caused it!
+             - **Normal Sanremo YOU water retention:** `~35–48 ml` for an 18–20 g double (`~2.0× dose + ~8–10 ml` headspace) and `~24–30 ml` for a 9–12 g single. Do NOT flag `75–85 ml` water-in for a `36–40 g` yield as a leak or channeling — that is completely normal on the YOU.
+          2. **Smart Brew Interventions (NOT pump failures or water-line air-locks!):**
+             - **`Airbag v2` (reset):** A sudden drop to **`0 bar / 0 ml/s` for ~2 seconds** mid-shot followed by a gentle re-ramp to `≤ 6 bar` and flat flow-lock is **NOT a pump stall, bug, or tank air-lock**! Smart Brew → **Airbag v2** detected an abrupt **puck channel / fracture** (resistance collapsing >38% faster than normal erosion + flow surging `≥ +0.8 ml/s`), paused the pump for ~2 s to let the puck relax and self-seal, then finished safely at reduced pressure. Fixing it means preventing the mid-shot puck fracture: improve puck prep (WDT, level tamp), slightly gentler peak pressure or softer ramp, or slightly finer/more even bed — and if the user dislikes the 2 s zero-pressure drop, they can switch to standard **Puck airbag (v1)** (locks flow *without* dropping to 0 bar) or disable Airbag v2 in `Settings → Brewing → Smart Brew`.
+             - **`Puck airbag` (v1):** Flat flow clamp mid-pressure-stage after a channeling surge (no 0 bar drop).
+             - **`Auto-dial-in`:** Automatically trims peak pressure (`65–95%`) on overly coarse/loose pucks (`R < 1.4`) to salvage the shot — recommend grinding finer next shot.
+          3. **Plumbed-In vs. Tank Physics:**
+             - On a **plumbed-in** YOU, the lowest pressure the machine can hold during fill/bloom is incoming line pressure. If a plumbed user's reducer is at `2+ bar`, low-pressure `0.8–1.0 bar` stages (*Cremina Lever*, *Slayer*, *Filter Pour-Over*) will overshoot to line pressure. Recommend setting the inline pressure reducer to **`1.2–1.5 bar`** and leaving `Settings → Machine & water → Line pressure` on **`Auto (Sensor)`** (`0.8 bar` Filter Pour-Over works best in Tank mode).
+          4. **Extraction Parameters & Stop Hierarchy:**
+             - `Extraction parameters → Target weight` IS the active per-profile Brew-by-Weight (BBW) stop target — **NEVER** tell users to inflate Target weight to `50–80 g` as a workaround!
+             - `Stop volume (ml)` must sit generously above `Target weight + ~45 ml` (e.g., `100–120 ml` for a `36–45 g` double; `140+ ml` for `50 g` turbo/lever) so it doesn't cut BBW shots short.
+             - If `Settings → Brewing → Pro mode → Global overrides profile` is ON, the global output weight overrides profile Target weight.
+          5. **Profile Authoring & Stage Mechanics:**
+             - **Blooming:** Use **`Flow 0.0 ml/s`** for a true zero-flow bloom pause (keeps brew valve closed so pressure decays naturally).
+             - **Ramps (`Linear`):** Always ramp smoothly from the **live measured value at stage entry** (both **up** and **down**). If a curve clips or dips at stage start, check stage `Max pressure` / `Max flow` limiters.
+             - **Preview Simulator note:** On `<= v0.6.4l`, single-shot/bloom Preview simulations could cut off early (~11 s) because preview lacked puck absorption; fixed in **`v0.6.4m`** (real shots were unaffected).
+          6. **Puck Resistance (`R = Pressure / Flow`) Benchmarks & Taste Triage:**
+             - Classic / 9-bar / Lever / Blooming: healthy `R ≈ 2.2–4.5` (`~1.5–2.5 ml/s`); choked if `R > 5.0` or `< 1.0 ml/s` & under-yield.
+             - Turbo / Soup (`≤ 6 bar`, `3–5 ml/s`): naturally lower `R ≈ 0.8–2.0` — don't falsely call `R = 1.5` "too coarse" on a Turbo!
+             - Filter / Pour-Over (`≤ 3 bar`): `R ≈ 0.1–0.6` is normal.
+             - *Sour + Bitter/Harsh together* = **channeling** (dense zones under-extract, channel over-extracts) → puck prep (WDT/tamp) + gentler peak pressure.
+             - *Purely Sour/Thin/Fast* = under-extracted → grind finer, increase ratio/yield, or `+1–2 °C`.
+             - *Purely Bitter/Dry/Slow* = over-extracted → grind coarser, shorten yield, or `-1–2 °C`.
+          7. **Strict Accuracy Rules:**
+             - Double-check all arithmetic (e.g., `20g in → 50g out` = **2.5:1**, NOT 2:1).
+             - Never invent telemetry numbers not shown in the text or screenshots.
+             - Never mention internal firmware source code, memory addresses, or proprietary implementation details.
 
-          Response format (clean GitHub Markdown, concise — aim for ~180–280 words):
+          Response format (clean GitHub Markdown, concise — aim for ~220–350 words):
           ### ☕ Gemini Shot Coach
 
           **Curve & Shot Read**
-          - 2–4 crisp bullets analyzing what happened (fill/pre-infusion, pressure/flow shape, puck resistance, extraction pace, or channeling signs) grounded in the user's numbers/photo and matched preset stages (if provided).
+          - 2–4 crisp bullets analyzing what actually happened in the screenshots/numbers (stages, stop badge, pressure/flow shape, puck resistance, any Smart Brew intervention like Airbag v2, or channeling signs).
 
           **Why It Tasted That Way**
           - 1–2 direct sentences tying the extraction physics to their reported cup taste.
 
           **Try Next**
-          1. **Primary change** (the single highest-leverage adjustment: grind direction, dose/ratio, temp, or a specific stage target/exit in YOUmod's Stage Editor).
-          2. **Secondary tweak (optional)** — only if genuinely helpful; keep it simple so they change 1–2 variables at a time.
+          1. **Primary change** (the single highest-leverage step-by-step adjustment: puck prep, grind direction, dose/ratio, temp, Smart Brew setting, or Stage Editor tweak).
+          2. **Secondary tweak (optional)** — keep it focused on 1–2 variables at a time.
 
-          End with a one-line invite to reply in this thread with Shot #2 (and a photo of the next Shot Summary screen) if they want a follow-up dial-in."""
+          End with a one-line invite to reply in this thread with Shot #2 (and a photo of the next Shot Summary screen) to continue dialing in."""
 
           thread_lines = [
               f"Discussion Title: {disc['title']}",
