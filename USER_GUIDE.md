@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.4m`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.57)`** + optional ScaleRunner **`v1.3.14`**
+> **Current Firmware:** Display **`YOUmod v0.6.5`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.57)`** + optional ScaleRunner **`v1.3.14`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.4m** and `Power` shows **P3.10 v2 (12.57)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.5** and `Power` shows **P3.10 v2 (12.57)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -47,7 +47,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.4m**
+   - `Firmware`: **YOUmod v0.6.5**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.57)**
 
@@ -141,7 +141,7 @@ As soon as a shot begins, the **Live Shot** screen takes over:
 ### Shot Summary (`Shot · Coach · Metrics`)
 Every shot longer than your **Hide short shots** threshold (`5 s` / `10 s` / `15 s`) opens the 3-page **Shot Summary** — swipe left/right or tap the pivot tabs:
 1. **`Shot`:** Leads with `46 px` **Time** and **Yield** (with brew ratio `1:X.X` when dose is set), an interactive scrubbable P/F chart, and **Peak**, **Avg flow**, and **Resistance**.
-2. **`Coach`:** Zero-scroll on-device Shot Coach with a clear verdict headline, full **`TRY NEXT`** action card, 2 hydraulic diagnosis bullets, and 5 one-tap taste chips (**Sour**, **Dry**, **Thin**, **Bitter**, **Great**) that tailor the next-shot tip to what you actually tasted.
+2. **`Coach`:** Zero-scroll on-device Shot Coach with a clear verdict headline, full **`TRY NEXT`** action card, 2 hydraulic diagnosis bullets, a **Smart Taste Memory** trend strip (auto bean-aging vs. your last `Great`/`Bright` shot, `Sour ↔ Bitter` overshoot detection, 3-in-a-row streak escalation, and repeat channeling alerts), and a compact **1-tap `Great`** + **`Rate taste >`** bar opening a 7-tag sensory sheet (**`Great`**, **`Bright`** *(sweet fruit acidity — keep recipe)*, **`Sour`**, **`Thin`**, **`Sour + Dry`** *(channeling)*, **`Bitter`**, **`Dry`**).
 3. **`Metrics`:** Scrollable breakdown of Water, Ratio/Yield, Preinfusion, Peak, Avg flow, Resistance, per-stage timings & exit reasons, Extraction Window stats, and Coach Tuning (Style · Burrs · Roast).
 
 | Verdict | Color | What It Means |

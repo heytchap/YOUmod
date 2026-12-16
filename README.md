@@ -97,11 +97,19 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4m`
+## Download & Build YOUmod `v0.6.5`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4l` (flash `image.bin` Display `v0.6.4m`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4m`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4m` (flash `image.bin` Display `v0.6.5`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4m` (Display `v0.6.4m`):**
+**What's new in `v0.6.5` (Display `v0.6.5`):**
+- **Smart Cross-Shot Taste Memory & 7-Tag Taste Sheet (Display `v0.6.5`):**
+  - **Auto Bean-Aging Anchor:** Shot Coach now scans Shot History for your most recent **`Great`** or **`Bright`** shot on the same profile (zero manual Ghost Curve setup required) and automatically flags grind drift / bean aging (`BEANS AGING (VS GREAT)` / `SLOWER THAN GREAT`).
+  - **Multi-Shot Dial-In Memory:** Detects consecutive **`Sour <-> Bitter`** overshoots (*"Split your last change halfway back"*), escalates **`3rd Sour/Bitter in a row`** streaks, and flags recurring puck breakdown (**`Repeat channeling`**) on a dedicated Trend strip right on `Coach`.
+  - **Compact 1-Row Taste Bar + Full 7-Tag Sheet (`YOUmod`, `Poster`, `Original`):** Replaces the 2-row 5-chip grid with 1-tap **`Great`** + **`Rate taste >`**, opening a crisp non-scrolling 7-tag sheet ordered by color (`Great`, `Bright`, `Sour`, `Thin`, `Sour + Dry`, `Bitter`, `Dry`) — distinguishing desirable sweet fruit acidity (**`Bright`**) from unpleasant under-extracted **`Sour`** and channeling (**`Sour + Dry`**), 100% backwards-compatible with existing Shot History with color-coded History tags.
+- **Preheat Stuck & Live ETA Countdown Fix (Display `v0.6.5`):** Fixed the 100 ms signature-poll clock clobbering `t_draw` (which froze 500 ms Preheat ETA and 150 ms Cool/Warm Flush countdowns when temps paused), synced active `wait_temp` to live boiler target so a power-on fallback never strands Preheat above target, closed the power-on `Start in low ready` eco-wake race with auto-re-wake, and capped slow-soak Group ETA by remaining degrees so small 1–2 °C gaps never pin `About 5 min`.
+- **Full-Width Standby `Wake machine` Button (Display `v0.6.5`):** Replaced the small `64×64` `ON` circle (`80×86 px` tap-only box) on Standby with a bold full-width **`232×64` `Wake machine`** button backed by the entire bottom third (`272×128 px`, accepting tap, hold, or release) while keeping the clock area safe from accidental wipes.
+
+**Included from `v0.6.4m` (Display `v0.6.4m`):**
 - **Accurate Profile Preview Simulator — Puck Absorption & Per-Stage Weight (Display `v0.6.4m`):** Fixed the on-device physics simulator counting simulated cup weight from `t = 0 s` with `0 ml` of headspace/puck wetting, which caused single-shot & bloom profiles (e.g. `18 g` Single Bloom) to cut off prematurely inside Stage 1 (`~11 s`). Now models realistic headspace + puck absorption before first drops (`24 ml` for single/small targets `≤ 24 g`, `32 ml` for doubles, `30 ml` for filter/pour-over) and separates per-stage **Weight** from cumulative **Total weight** exit checks across Overview, Home sparklines, Library, and Live Shot previews.
 
 **Included from `v0.6.4l` (Display `v0.6.4l`):**
@@ -208,7 +216,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4m`, `1,597,200 B`): `0bf3a5efb50fc52526d336482cb6ec618a6e1ef336bcef0a557111fc5cef398d`
+   - **Display `image.bin`** (`YOUmod v0.6.5`, `1,597,760 B`): `eb69fc8d553fec236536921c5e6e7f4e68f8ce06edf0b4e5b033ceaf16cbc85c`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

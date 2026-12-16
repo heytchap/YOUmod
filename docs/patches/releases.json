@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4m",
+  "latest": "v0.6.5",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.5",
+      "date": "2026-12-16",
+      "scope": "DISPLAY ONLY from v0.6.4f–v0.6.4m (Display v0.6.5; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock",
+      "display": {
+        "label": "Display YOUmod v0.6.5 (D2.13 smooth2)",
+        "patch": "patches/v0.6.5/display_v0.6.5.ympatch",
+        "sha256": "eb69fc8d553fec236536921c5e6e7f4e68f8ce06edf0b4e5b033ceaf16cbc85c",
+        "size": 1597760
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.57",
+        "patch": "patches/v0.6.5/power_12.57.ympatch",
+        "sha256": "e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4",
+        "size": 97584
+      },
+      "highlights": [
+        "Smart Cross-Shot Taste Memory & 7-Tag Taste Sheet (Display v0.6.5): Shot Coach now automatically anchors Bean Aging & Grind Drift against your most recent Great or Bright shot on the same profile (zero manual Ghost Curve setup required), detects Sour <-> Bitter dial-in overshoots (split halfway back), escalates 3-in-a-row streaks, and flags repeat channeling on a dedicated Trend strip. Replaced the 2-row 5-chip grid with a compact 1-tap Great + Rate taste > bar opening a clean 7-tag non-scrolling sheet (Great, Bright, Sour, Thin, Sour + Dry, Bitter, Dry) across YOUmod, Poster, and Original UIs — 100% backwards-compatible with existing Shot History and color-coded in History.",
+        "Preheat Stuck & Live ETA Countdown Fix (Display v0.6.5): fixed s->t_draw being overwritten every 100 ms in hm_tick() (which froze the 500 ms ETA and 150 ms Flush countdowns when temps paused), synced active wait_temp to live 0x012 so a power-on fallback never strands Preheat above target, closed the power-on Start in low ready eco-wake race with automatic re-wake, and capped slow-soak Group ETA by remaining degrees so small 1-2 C gaps never pin About 5 min.",
+        "Full-Width Standby Wake Machine Button (Display v0.6.5): replaced the small 64x64 ON circle (80x86 px tap-only box) on Standby with a bold full-width 232x64 Wake machine button backed by the entire bottom third (272x128 px, accepting tap, hold, or release) while keeping the clock area safe from accidental wipes.",
+        "Update Scope: DISPLAY ONLY from v0.6.4f–v0.6.4m (copy image.bin; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock (copy BOTH Midi.bin and image.bin). ScaleRunner v1.3.14 (Varia AKU, 11 protocols) is unchanged from v0.6.4f."
+      ],
+      "readme": "YOUmod v0.6.5 — DISPLAY ONLY from v0.6.4f-m (Display v0.6.5; Power P3.10 v2 12.57 unchanged)\n=============================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.5)   sha256 eb69fc8d553fec236536921c5e6e7f4e68f8ce06edf0b4e5b033ceaf16cbc85c\n  Midi.bin   (Power P3.10 v2 12.57)    sha256 e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4\n\nFlash instructions:\n  1. Copy image.bin (and Midi.bin if coming from <= v0.6.4e or Stock) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.5, Power P3.10 v2 (12.57).\n"
+    },
     {
       "version": "v0.6.4m",
       "date": "2026-12-16",
