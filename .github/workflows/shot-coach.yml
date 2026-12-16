@@ -1,0 +1,351 @@
+name: Gemini Shot Coach
+
+on:
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
+
+permissions:
+  discussions: write
+  contents: read
+
+concurrency:
+  group: shot-coach-${{ github.event.discussion.number }}
+  cancel-in-progress: false
+
+jobs:
+  coach:
+    if: >-
+      github.event.discussion.category.slug == 'shot-coach' &&
+      (
+        github.event_name == 'discussion' ||
+        (
+          github.event.comment.user.login != 'github-actions[bot]' &&
+          !contains(github.event.comment.body, '<!-- youmod-gemini-shot-coach -->')
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Gemini Shot Coach
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_SHOTCOACH_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          DISCUSSION_NUMBER: ${{ github.event.discussion.number }}
+          TRIGGER_COMMENT_ID: ${{ github.event.comment.node_id }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          MARKER = "<!-- youmod-gemini-shot-coach -->"
+          MAX_COACH_REPLIES_PER_THREAD = 6
+          GEMINI_MODEL = "gemini-2.5-flash"
+
+          GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
+          GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+          REPO_OWNER = os.environ["REPO_OWNER"]
+          REPO_NAME = os.environ["REPO_NAME"]
+          DISCUSSION_NUMBER = int(os.environ["DISCUSSION_NUMBER"])
+          EVENT_NAME = os.environ["EVENT_NAME"]
+          TRIGGER_COMMENT_ID = os.environ.get("TRIGGER_COMMENT_ID", "").strip()
+
+          if not GEMINI_API_KEY:
+              print("ERROR: GEMINI_SHOTCOACH_API_KEY secret is missing or empty.", file=sys.stderr)
+              sys.exit(1)
+
+          def gh_graphql(query, variables=None):
+              payload = json.dumps({"query": query, "variables": variables or {}}).encode("utf-8")
+              req = urllib.request.Request(
+                  "https://api.github.com/graphql",
+                  data=payload,
+                  headers={
+                      "Authorization": f"Bearer {GITHUB_TOKEN}",
+                      "Content-Type": "application/json",
+                      "User-Agent": "YOUmod-ShotCoach/1.0",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+              if "errors" in data:
+                  raise RuntimeError(f"GitHub GraphQL error: {data['errors']}")
+              return data["data"]
+
+          # 1. Fetch full discussion thread
+          q = """
+          query($owner: String!, $name: String!, $number: Int!) {
+            repository(owner: $owner, name: $name) {
+              discussion(number: $number) {
+                id
+                number
+                title
+                body
+                author { login }
+                category { slug name }
+                comments(first: 40) {
+                  nodes {
+                    id
+                    body
+                    createdAt
+                    author { login }
+                    replies(first: 20) {
+                      nodes {
+                        id
+                        body
+                        createdAt
+                        author { login }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          """
+          disc = gh_graphql(q, {"owner": REPO_OWNER, "name": REPO_NAME, "number": DISCUSSION_NUMBER})["repository"]["discussion"]
+          if not disc or disc["category"]["slug"] != "shot-coach":
+              print("Not in shot-coach category; skipping.")
+              sys.exit(0)
+
+          # Flatten chronological comments + replies
+          all_comments = []
+          for c in disc["comments"]["nodes"]:
+              all_comments.append({"id": c["id"], "author": (c["author"] or {}).get("login", "user"), "body": c["body"] or "", "parent_id": None})
+              for r in c["replies"]["nodes"]:
+                  all_comments.append({"id": r["id"], "author": (r["author"] or {}).get("login", "user"), "body": r["body"] or "", "parent_id": c["id"]})
+
+          coach_count = sum(1 for c in all_comments if MARKER in c["body"])
+          if EVENT_NAME == "discussion" and coach_count > 0:
+              print("Already coached initial post; skipping.")
+              sys.exit(0)
+          if coach_count >= MAX_COACH_REPLIES_PER_THREAD:
+              print(f"Reached max coach replies ({MAX_COACH_REPLIES_PER_THREAD}) for thread #{DISCUSSION_NUMBER}; skipping.")
+              sys.exit(0)
+
+          # Double-check triggering comment isn't a coach reply
+          trigger_text = disc["body"] or ""
+          if EVENT_NAME == "discussion_comment" and TRIGGER_COMMENT_ID:
+              for c in all_comments:
+                  if c["id"] == TRIGGER_COMMENT_ID:
+                      if MARKER in c["body"] or c["author"] in ("github-actions", "github-actions[bot]"):
+                          print("Trigger comment is from coach; skipping.")
+                          sys.exit(0)
+                      trigger_text = c["body"]
+                      break
+
+          # 2. Look up matching preset in docs/profiles.json
+          matched_profile = None
+          try:
+              with open("docs/profiles.json", "r", encoding="utf-8") as f:
+                  pindex = json.load(f)
+              search_blob = (disc["title"] + "\n" + (disc["body"] or "") + "\n" + trigger_text).lower()
+              best_score = 0
+              for p in pindex.get("profiles", []):
+                  pid = (p.get("id") or "").lower()
+                  pname = (p.get("name") or "").lower()
+                  cat = (p.get("category") or "").lower()
+                  score = 0
+                  if pid and pid in search_blob:
+                      score = len(pid) + 20
+                  elif pname and len(pname) >= 4 and pname in search_blob:
+                      score = len(pname) + (10 if cat and cat in search_blob else 0)
+                  if score > best_score:
+                      best_score = score
+                      matched_profile = p
+          except Exception as e:
+              print(f"Profile lookup warning: {e}")
+
+          # 3. Extract and download up to 3 attached images from latest user text (and initial post if first run)
+          def extract_image_urls(md):
+              urls = []
+              for m in re.finditer(r"!\[[^\]]*\]\((https://[^)\s]+)\)", md):
+                  urls.append(m.group(1))
+              for m in re.finditer(r'<img[^>]+src=["\'](https://[^"\']+)["\']', md, re.IGNORECASE):
+                  urls.append(m.group(1))
+              seen = []
+              for u in urls:
+                  if u not in seen:
+                      seen.append(u)
+              return seen[:3]
+
+          ALLOWED_IMG_HOSTS = (
+              "github.com",
+              "user-images.githubusercontent.com",
+              "private-user-images.githubusercontent.com",
+              "raw.githubusercontent.com",
+              "objects.githubusercontent.com",
+              "i.imgur.com",
+          )
+
+          def fetch_image_part(url):
+              parsed = urllib.parse.urlparse(url)
+              host = (parsed.hostname or "").lower()
+              if not any(host == h or host.endswith("." + h) for h in ALLOWED_IMG_HOSTS):
+                  print(f"Skipping non-allowlisted image host: {host}")
+                  return None
+              headers = {"User-Agent": "YOUmod-ShotCoach/1.0"}
+              if host == "github.com":
+                  headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                      data = resp.read(6 * 1024 * 1024 + 1)
+                  if len(data) > 6 * 1024 * 1024:
+                      print(f"Skipping oversized image: {url}")
+                      return None
+                  if not ctype.startswith("image/"):
+                      if data[:8] == b"\x89PNG\r\n\x1a\n":
+                          ctype = "image/png"
+                      elif data[:3] == b"\xff\xd8\xff":
+                          ctype = "image/jpeg"
+                      elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+                          ctype = "image/webp"
+                      else:
+                          print(f"Skipping non-image content ({ctype}): {url}")
+                          return None
+                  return {
+                      "inline_data": {
+                          "mime_type": ctype,
+                          "data": base64.b64encode(data).decode("ascii"),
+                      }
+                  }
+              except Exception as e:
+                  print(f"Image fetch failed for {url}: {e}")
+                  return None
+
+          image_urls = extract_image_urls(trigger_text)
+          if not image_urls and EVENT_NAME == "discussion":
+              image_urls = extract_image_urls(disc["body"] or "")
+
+          image_parts = []
+          for u in image_urls:
+              part = fetch_image_part(u)
+              if part:
+                  image_parts.append(part)
+          print(f"Attached images loaded: {len(image_parts)} / {len(image_urls)}")
+
+          # 4. Build Gemini request
+          system_instruction = """You are **Gemini Shot Coach** for **YOUmod** (custom firmware for the Sanremo YOU dual-boiler rotary-pump espresso machine).
+
+          Your job: give concise, expert, physics-grounded espresso dial-in coaching tailored specifically to the Sanremo YOU + YOUmod.
+
+          Key Sanremo YOU + YOUmod context:
+          - Dual boiler (dedicated coffee boiler + heated grouphead + steam boiler), rotary pump with closed-loop Pressure, Flow, Power, and Pulse stage profiling (up to 12 stages per profile), plus optional Brew-by-Weight via ScaleRunner.
+          - YOUmod Shot Summary shows live/recorded pressure (bar), flow (ml/s), puck resistance (bar / (ml/s)), peak pressure, average flow, output weight/yield, water in, and stage breakdown.
+          - Never invent telemetry numbers that aren't in the user's text or visible in an attached photo. If a photo is attached, read the curve and metrics carefully.
+          - Never mention internal firmware source code, memory addresses, or proprietary implementation details.
+
+          Response format (clean GitHub Markdown, concise — aim for ~180–280 words):
+          ### ☕ Gemini Shot Coach
+
+          **Curve & Shot Read**
+          - 2–4 crisp bullets analyzing what happened (fill/pre-infusion, pressure/flow shape, puck resistance, extraction pace, or channeling signs) grounded in the user's numbers/photo and matched preset stages (if provided).
+
+          **Why It Tasted That Way**
+          - 1–2 direct sentences tying the extraction physics to their reported cup taste.
+
+          **Try Next**
+          1. **Primary change** (the single highest-leverage adjustment: grind direction, dose/ratio, temp, or a specific stage target/exit in YOUmod's Stage Editor).
+          2. **Secondary tweak (optional)** — only if genuinely helpful; keep it simple so they change 1–2 variables at a time.
+
+          End with a one-line invite to reply in this thread with Shot #2 (and a photo of the next Shot Summary screen) if they want a follow-up dial-in."""
+
+          thread_lines = [
+              f"Discussion Title: {disc['title']}",
+              f"Author: @{ (disc['author'] or {}).get('login', 'user') }",
+              "--- INITIAL POST ---",
+              (disc["body"] or "")[:6000],
+          ]
+          if all_comments:
+              thread_lines.append("--- FOLLOW-UP COMMENTS ---")
+              for c in all_comments[-10:]:
+                  role = "Gemini Shot Coach" if MARKER in c["body"] else f"@{c['author']}"
+                  thread_lines.append(f"[{role}]:\n{c['body'][:3000]}\n")
+
+          if matched_profile:
+              compact_profile = {
+                  "name": matched_profile.get("name"),
+                  "category": matched_profile.get("category"),
+                  "temp_c": matched_profile.get("temp_c"),
+                  "pmax_bar": matched_profile.get("pmax_bar"),
+                  "max_vol_ml": matched_profile.get("max_vol_ml"),
+                  "max_time_s": matched_profile.get("max_time_s"),
+                  "stages": matched_profile.get("stages", []),
+              }
+              thread_lines.append("--- MATCHED YOUMOD PRESET (from docs/profiles.json) ---")
+              thread_lines.append(json.dumps(compact_profile, indent=2))
+              print(f"Matched preset: {matched_profile.get('category')} / {matched_profile.get('name')}")
+          else:
+              print("No built-in preset matched (custom/manual/unspecified).")
+
+          user_parts = [{"text": "\n".join(thread_lines)}] + image_parts
+
+          gemini_body = {
+              "system_instruction": {"parts": [{"text": system_instruction}]},
+              "contents": [{"role": "user", "parts": user_parts}],
+              "generationConfig": {
+                  "temperature": 0.4,
+                  "maxOutputTokens": 1200,
+              },
+          }
+
+          gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={urllib.parse.quote(GEMINI_API_KEY)}"
+          req = urllib.request.Request(
+              gemini_url,
+              data=json.dumps(gemini_body).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  gdata = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as e:
+              err_body = e.read().decode("utf-8", errors="replace")
+              print(f"Gemini API HTTP {e.code}: {err_body}", file=sys.stderr)
+              sys.exit(1)
+
+          candidates = gdata.get("candidates") or []
+          if not candidates:
+              print(f"No Gemini candidates returned: {json.dumps(gdata)[:500]}", file=sys.stderr)
+              sys.exit(1)
+
+          reply_text = "".join(
+              p.get("text", "")
+              for p in (candidates[0].get("content") or {}).get("parts", [])
+          ).strip()
+
+          if not reply_text:
+              print("Empty Gemini response.", file=sys.stderr)
+              sys.exit(1)
+
+          final_body = (
+              f"{MARKER}\n"
+              f"{reply_text}\n\n"
+              f"---\n"
+              f"*Automated dial-in coaching by **Gemini Shot Coach** (`{GEMINI_MODEL}`) · Reply in this thread with your next shot to continue dialing in.*"
+          )
+
+          # 5. Post comment to GitHub Discussion
+          m = """
+          mutation($discussionId: ID!, $body: String!) {
+            addDiscussionComment(input: {discussionId: $discussionId, body: $body}) {
+              comment { url }
+            }
+          }
+          """
+          res = gh_graphql(m, {"discussionId": disc["id"], "body": final_body})
+          print("Posted Shot Coach reply:", res["addDiscussionComment"]["comment"]["url"])
+          PY

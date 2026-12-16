@@ -1,0 +1,69 @@
+title: "[Shot]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ☕ Welcome to the YOUmod AI Shot Coach
+        Share your shot details (and optionally drop a **photo of your YOUmod Shot Summary screen** or a Visualizer link below).
+        **Gemini Shot Coach** will automatically review your curve, match it against your YOUmod preset, and reply with concrete dial-in steps in ~15 seconds.
+
+        *Tip: Reply in this same thread with Shot #2 after making an adjustment for multi-step dial-in!*
+
+  - type: input
+    id: profile
+    attributes:
+      label: Profile Used
+      description: Preset name & category (or Manual / Paddle / Custom)
+      placeholder: "e.g., Meticulous / Substance, Antigravity / Mizen98 Decent, Lever / Londinium"
+    validations:
+      required: true
+
+  - type: input
+    id: recipe
+    attributes:
+      label: Dose → Yield & Shot Time
+      description: Include temperature if changed from preset default
+      placeholder: "e.g., 18g in → 42g out in 29s (93°C)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: taste
+    attributes:
+      label: Primary Taste in the Cup
+      options:
+        - Sour / sharp / under-extracted
+        - Bitter / dry / over-extracted
+        - Astringent / harsh (channeling suspect)
+        - Hollow / thin / watery
+        - Mixed (both sour and bitter)
+        - Balanced — looking to optimize further
+    validations:
+      required: true
+
+  - type: input
+    id: beans
+    attributes:
+      label: Coffee & Roast Level (optional)
+      placeholder: "e.g., Washed Ethiopia, light roast, 14 days off roast"
+
+  - type: input
+    id: grinder
+    attributes:
+      label: Grinder & Basket (optional)
+      placeholder: "e.g., DF64 Gen 2 SSP MP, 18g VST"
+
+  - type: input
+    id: version
+    attributes:
+      label: YOUmod Version (optional)
+      placeholder: "e.g., v0.6.4j"
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Shot Summary Photo, Curve Notes & Details
+      description: Drag & drop a photo of your YOUmod Shot Summary screen right into this box, paste a Visualizer/Beanconqueror link, or describe peak pressure, flow rate, puck resistance, and how the shot behaved.
+      placeholder: "Drop a photo of your YOUmod Shot Summary screen here, or describe what you saw on the graph and tasted in the cup..."
+    validations:
+      required: true
