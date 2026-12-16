@@ -78,6 +78,7 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU
 ## Profile Library (Built-in & Community)
 
 - **Browse & Download Profiles:** Open the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** to compare & preview Pressure + Flow curves and download any of the **47 built-in presets** or **community profiles** as `.json`, or browse [`profiles/`](profiles/) directly.
+- **Community Preset Picker & Dial-In Guide:** Try the unofficial **[YOUmod Shot Guide](https://hatem3221.github.io/apps/shot-guide/)** (community web app by Hatem Essawi) to pick a starting preset by roast, drink, and grinder, inspect stage-by-stage breakdowns, and calculate dose-to-yield targets.
 - **Upload Your Own Profile:** Use the **[Submit a Profile](../../issues/new?template=submit_profile.yml)** form (no Git required) or open a Pull Request adding a `.json` file to [`profiles/community/`](profiles/community/).
 
 ---

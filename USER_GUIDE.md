@@ -170,7 +170,7 @@ Tap **History** on Home to browse your recent recorded shots (up to **22–25** 
 
 ---
 
-## 6. Using the 46-Preset Library & Managing Profiles
+## 6. Using the 47-Preset Library & Managing Profiles
 
 ### Your 28 Personal Profile Slots (`Saved`)
 Tap **Profiles** on Home to see your **Saved** profiles (with `1–4` superscripts showing which ones are pinned to your Home Quick Slots) and a **`+ New profile`** row at the bottom.
@@ -180,11 +180,11 @@ Tap **Profiles** on Home to see your **Saved** profiles (with `1–4` superscrip
 - **Long-press & drag** to reorder your list.
 - Tap **`...`** in the top-right (or **`+ New profile`** at the bottom) to create a new Flow or Pressure profile from scratch.
 
-### Exploring the 46-Preset Library (`Library`)
-Tap **Library** on the top pivot to browse **46 curated espresso profiles** built right into the machine across 5 swipeable categories:
+### Exploring the 47-Preset Library (`Library`)
+Tap **Library** on the top pivot to browse **47 curated espresso & pour-over profiles** built right into the machine across 5 swipeable categories:
 1. **`Meticulous`** *(11 presets)* — *Substance*, *Low Contact*, *Damian's LRv3*, *Weis 1:3 Light*, *Gentle Decline*, and more.
 2. **`Decent`** *(14 presets)* — *Decent Default*, *Decent Blooming*, *Rao Allonge*, *Gentle & Sweet*, *D-Flow*, *Adaptive 6-Bar*, *Extractamundo!*, and more.
-3. **`Antigravity`** *(5 presets)* — YOUmod originals tuned for the Sanremo YOU: *Mizen98 Decent*, *Degassed Rescue*, *Pre-Comp Bloom*, *Flow Concentrate*, and more.
+3. **`Antigravity`** *(6 presets)* — YOUmod originals tuned for the Sanremo YOU: *Mizen98 Decent*, *Degassed Rescue*, *Pre-Comp Bloom*, *Flow Concentrate*, *Filter Pour-Over*, and *4:6 Sweet Filter*.
 4. **`Lever`** *(10 presets)* — *Londinium*, *Londinium-R*, *Cremina Lever*, *Slayer at Home*, *E61 Classic*, *Modern 6-Bar Lever*, and more.
 5. **`Turbo`** *(6 presets)* — *Turbo 6-Bar*, *Turbo Bloom*, *Filter 2.1*, *Italian 9-Bar*, *Turbo 4-Bar Soup*, and more.
 
@@ -195,7 +195,9 @@ Tap **Library** on the top pivot to browse **46 curated espresso profiles** buil
 - Tap **`Save`** to add it to your Saved slots, or **`Try now → Confirm`** to brew it right away.
 - Tap **`...`** to **`Load on Home`**, **`Save to slot`**, or **`Edit stages`**.
 
-> **Want even more profiles?** Browse and preview all 47 built-in presets plus community-submitted recipes online in the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** — or submit your own!
+> **Want help picking a preset or downloading more?**
+> - Browse and preview all 47 built-in presets plus community-submitted recipes online in the **[Interactive Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)** — or submit your own!
+> - Not sure where to start? Try the unofficial community **[YOUmod Shot Guide](https://hatem3221.github.io/apps/shot-guide/)** (by Hatem Essawi) for a 3-tap Roast × Drink × Grinder preset picker, stage breakdowns, and dose-to-yield calculator.
 
 ---
 
