@@ -47,13 +47,19 @@ jobs:
           import os
           import re
           import sys
+          import time
           import urllib.error
           import urllib.parse
           import urllib.request
 
           MARKER = "<!-- youmod-gemini-shot-coach -->"
           MAX_COACH_REPLIES_PER_THREAD = 6
-          GEMINI_MODEL = "gemini-3.5-flash-lite"
+          GEMINI_MODELS = [
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview",
+              "gemini-2.5-flash-lite",
+              "gemini-flash-latest",
+          ]
 
           GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
           GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -303,18 +309,39 @@ jobs:
               },
           }
 
-          gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={urllib.parse.quote(GEMINI_API_KEY)}"
-          req = urllib.request.Request(
-              gemini_url,
-              data=json.dumps(gemini_body).encode("utf-8"),
-              headers={"Content-Type": "application/json"},
-          )
-          try:
-              with urllib.request.urlopen(req, timeout=60) as resp:
-                  gdata = json.loads(resp.read().decode("utf-8"))
-          except urllib.error.HTTPError as e:
-              err_body = e.read().decode("utf-8", errors="replace")
-              print(f"Gemini API HTTP {e.code}: {err_body}", file=sys.stderr)
+          gdata = None
+          used_model = None
+          last_err = None
+          for model in GEMINI_MODELS:
+              gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(GEMINI_API_KEY)}"
+              for attempt in range(2):
+                  req = urllib.request.Request(
+                      gemini_url,
+                      data=json.dumps(gemini_body).encode("utf-8"),
+                      headers={"Content-Type": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as resp:
+                          gdata = json.loads(resp.read().decode("utf-8"))
+                          used_model = model
+                          break
+                  except urllib.error.HTTPError as e:
+                      err_body = e.read().decode("utf-8", errors="replace")
+                      last_err = f"{model} HTTP {e.code}: {err_body[:300]}"
+                      print(f"Attempt {attempt + 1} failed for {last_err}", file=sys.stderr)
+                      if e.code in (429, 500, 503) and attempt == 0:
+                          time.sleep(3)
+                          continue
+                      break
+                  except Exception as e:
+                      last_err = f"{model}: {e}"
+                      print(f"Attempt {attempt + 1} error for {last_err}", file=sys.stderr)
+                      break
+              if gdata is not None:
+                  break
+
+          if gdata is None:
+              print(f"All Gemini models failed. Last error: {last_err}", file=sys.stderr)
               sys.exit(1)
 
           candidates = gdata.get("candidates") or []
@@ -335,7 +362,7 @@ jobs:
               f"{MARKER}\n"
               f"{reply_text}\n\n"
               f"---\n"
-              f"*Automated dial-in coaching by **Gemini Shot Coach** (`{GEMINI_MODEL}`) · Reply in this thread with your next shot to continue dialing in.*"
+              f"*Automated dial-in coaching by **Gemini Shot Coach** (`{used_model}`) · Reply in this thread with your next shot to continue dialing in.*"
           )
 
           # 5. Post comment to GitHub Discussion
