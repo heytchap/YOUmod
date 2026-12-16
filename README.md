@@ -96,11 +96,14 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4h`
+## Download & Build YOUmod `v0.6.4i`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f` or `v0.6.4g` (flash `image.bin` Display `v0.6.4h`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4h`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`, `v0.6.4g`, or `v0.6.4h` (flash `image.bin` Display `v0.6.4i`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4i`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4h` (Display `v0.6.4h`):**
+**What's new in `v0.6.4i` (Display `v0.6.4i`):**
+- **Home Carousel Card Redesign & Footer `Cancel preview` (Display `v0.6.4i`):** Replaced dead space and micro-print inside Carousel cards with a balanced 3-column instrument spec grid (**Yield / Max Vol** · **`10b` / `pressure`** · **`94.4°C` / `global|profile`**), added a subtle `3 px` leading-edge bar on the peeking next card to telegraph horizontal swiping, and moved **`Cancel preview`** into the bottom footer (replacing `Purge | Manual` while previewing) so the card stays full `114 px` height with zero compaction and the page indicator dots stay visible.
+
+**Included from `v0.6.4h` (Display `v0.6.4h`):**
 - **Profile Overview Pinned `Brew temp` & `Target weight` Bar (Display `v0.6.4h`):** Placed **`BREW TEMP`** and **`TARGET WEIGHT`** side-by-side in a pinned 2-column strip directly below the simulation chart and **above Stage 1** — always visible without scrolling, even on 12-stage profiles (across `YOUmod`, `Poster`, and `Original` UI styles). Tapping `Target weight` opens a dedicated 1-tap stepper (`0.5 g` steps up to `99 g` for espresso, `5 g` steps up to `350 g` for filter/pour-over; shows `Global` when falling back to Global BBW or `Off`), while safety caps (`Stop volume · Max time · Max pressure`) move into a clean **`Shot limits`** footer and give the scrollable stage list `+28 px` more vertical room.
 
 **Included from `v0.6.4g` (Display `v0.6.4g`):**
@@ -191,7 +194,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4h`, `1,597,184 B`): `8b500b00c9e8f82017a13ca0cd092fcc77f9c53e2dec79d3a513bd21a6cecfa4`
+   - **Display `image.bin`** (`YOUmod v0.6.4i`, `1,597,136 B`): `ceb5f839bcbb0d811d9748a636ae8516e234c04dd4e48630cf23272e958a8f47`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4h",
+  "latest": "v0.6.4i",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,28 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4i",
+      "date": "2026-12-15",
+      "scope": "DISPLAY ONLY from v0.6.4f, v0.6.4g, or v0.6.4h (Display v0.6.4i; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock",
+      "display": {
+        "label": "Display YOUmod v0.6.4i (D2.13 smooth2)",
+        "patch": "patches/v0.6.4i/display_v0.6.4i.ympatch",
+        "sha256": "ceb5f839bcbb0d811d9748a636ae8516e234c04dd4e48630cf23272e958a8f47",
+        "size": 1597136
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.57",
+        "patch": "patches/v0.6.4i/power_12.57.ympatch",
+        "sha256": "e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4",
+        "size": 97584
+      },
+      "highlights": [
+        "Home Carousel Card Redesign & Footer Cancel Preview (Display v0.6.4i): replaced dead space and micro-print inside Carousel cards with a crisp 3-column spec grid (Yield / Max Vol | Peak Pressure '10b / pressure' | Brew Temp '94.4 C / global|profile'), added a subtle 3 px leading-edge bar on the peeking next card to telegraph horizontal swiping, and moved Cancel preview into the bottom footer (replacing Purge | Manual while previewing) so the card stays full 114 px height and page indicator dots remain visible.",
+        "Update Scope: DISPLAY ONLY from v0.6.4f, v0.6.4g, or v0.6.4h (copy image.bin; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock (copy BOTH Midi.bin and image.bin). ScaleRunner v1.3.14 (Varia AKU, 11 protocols) is unchanged from v0.6.4f."
+      ],
+      "readme": "YOUmod v0.6.4i — DISPLAY ONLY from v0.6.4f/g/h (Display v0.6.4i; Power P3.10 v2 12.57 unchanged)\n==============================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4i)  sha256 ceb5f839bcbb0d811d9748a636ae8516e234c04dd4e48630cf23272e958a8f47\n  Midi.bin   (Power P3.10 v2 12.57)    sha256 e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4\n\nFlash instructions:\n  1. Copy image.bin (and Midi.bin if coming from <= v0.6.4e or Stock) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4i, Power P3.10 v2 (12.57).\n"
+    },
     {
       "version": "v0.6.4h",
       "date": "2026-12-15",
