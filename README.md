@@ -96,11 +96,14 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4k`
+## Download & Build YOUmod `v0.6.4l`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4j` (flash `image.bin` Display `v0.6.4k`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4k`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4k` (flash `image.bin` Display `v0.6.4l`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4l`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4k` (Display `v0.6.4k`):**
+**What's new in `v0.6.4l` (Display `v0.6.4l`):**
+- **Poster UI Hot Water & Water Mix Controls (Display `v0.6.4l`):** Fixed the bottom-left `hot water · XX.X°C` indicator on the Poster UI Steam screen so tapping **`hot water · XX.X°C >`** opens a dedicated Poster **`hot water`** screen with full `-/+` steppers and drag sliders for **Hot water temp** (`50–95 °C` gradient slider) and **Water mix** (`0–100%`), returning cleanly to Poster Steam via `<` or the bottom-right check disc.
+
+**Included from `v0.6.4k` (Display `v0.6.4k`):**
 - **3-Mode Extraction Parameters Placement — `Bottom` (default) / `Top` / `Exposed` (Display `v0.6.4k`):** Upgraded **`Settings → Display → Extraction params`** to 3 persisted layout modes across `YOUmod`, `Poster`, and `Original` UIs:
   - **`Bottom` *(default)*:** Chart → `4.6+` stages → unified **`Extraction parameters`** footer at the bottom.
   - **`Top`:** Chart → unified **`Extraction parameters`** row right below the curve (globals-first top-down reading order) → `4.6+` stages flowing cleanly to the bottom.
@@ -201,7 +204,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4k`, `1,597,168 B`): `d2f6ac39efba78847d8471a4241914b5b8c554e2416bd39afc5d4b7537c70cad`
+   - **Display `image.bin`** (`YOUmod v0.6.4l`, `1,597,200 B`): `fa92693d077ebae6320d8e1eb45c2b4f8df90d1bb9a3af66fc9d2f9d24942b38`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

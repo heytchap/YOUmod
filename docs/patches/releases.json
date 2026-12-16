@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4k",
+  "latest": "v0.6.4l",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,28 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4l",
+      "date": "2026-12-16",
+      "scope": "DISPLAY ONLY from v0.6.4f–v0.6.4k (Display v0.6.4l; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock",
+      "display": {
+        "label": "Display YOUmod v0.6.4l (D2.13 smooth2)",
+        "patch": "patches/v0.6.4l/display_v0.6.4l.ympatch",
+        "sha256": "fa92693d077ebae6320d8e1eb45c2b4f8df90d1bb9a3af66fc9d2f9d24942b38",
+        "size": 1597200
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.57",
+        "patch": "patches/v0.6.4l/power_12.57.ympatch",
+        "sha256": "e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4",
+        "size": 97584
+      },
+      "highlights": [
+        "Poster UI Hot Water & Water Mix Controls (Display v0.6.4l): fixed the bottom-left 'hot water · XX.X C' readout on the Poster UI Steam screen so it is now interactive ('hot water · XX.X C >') and opens a dedicated Poster Hot Water sheet with full -/+ steppers and drag sliders for Hot water temp (50–95 C gradient slider) and Water mix (0–100%). Tapping '<' or the check disc returns cleanly to Poster Steam with the updated readout.",
+        "Update Scope: DISPLAY ONLY from v0.6.4f–v0.6.4k (copy image.bin; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock (copy BOTH Midi.bin and image.bin). ScaleRunner v1.3.14 (Varia AKU, 11 protocols) is unchanged from v0.6.4f."
+      ],
+      "readme": "YOUmod v0.6.4l — DISPLAY ONLY from v0.6.4f-k (Display v0.6.4l; Power P3.10 v2 12.57 unchanged)\n==============================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4l)  sha256 fa92693d077ebae6320d8e1eb45c2b4f8df90d1bb9a3af66fc9d2f9d24942b38\n  Midi.bin   (Power P3.10 v2 12.57)    sha256 e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4\n\nFlash instructions:\n  1. Copy image.bin (and Midi.bin if coming from <= v0.6.4e or Stock) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4l, Power P3.10 v2 (12.57).\n"
+    },
     {
       "version": "v0.6.4k",
       "date": "2026-12-15",
