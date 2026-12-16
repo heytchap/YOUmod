@@ -96,11 +96,14 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.4l`
+## Download & Build YOUmod `v0.6.4m`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4k` (flash `image.bin` Display `v0.6.4l`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4l`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4l` (flash `image.bin` Display `v0.6.4m`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.4m`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.4l` (Display `v0.6.4l`):**
+**What's new in `v0.6.4m` (Display `v0.6.4m`):**
+- **Accurate Profile Preview Simulator — Puck Absorption & Per-Stage Weight (Display `v0.6.4m`):** Fixed the on-device physics simulator counting simulated cup weight from `t = 0 s` with `0 ml` of headspace/puck wetting, which caused single-shot & bloom profiles (e.g. `18 g` Single Bloom) to cut off prematurely inside Stage 1 (`~11 s`). Now models realistic headspace + puck absorption before first drops (`24 ml` for single/small targets `≤ 24 g`, `32 ml` for doubles, `30 ml` for filter/pour-over) and separates per-stage **Weight** from cumulative **Total weight** exit checks across Overview, Home sparklines, Library, and Live Shot previews.
+
+**Included from `v0.6.4l` (Display `v0.6.4l`):**
 - **Poster UI Hot Water & Water Mix Controls (Display `v0.6.4l`):** Fixed the bottom-left `hot water · XX.X°C` indicator on the Poster UI Steam screen so tapping **`hot water · XX.X°C >`** opens a dedicated Poster **`hot water`** screen with full `-/+` steppers and drag sliders for **Hot water temp** (`50–95 °C` gradient slider) and **Water mix** (`0–100%`), returning cleanly to Poster Steam via `<` or the bottom-right check disc.
 
 **Included from `v0.6.4k` (Display `v0.6.4k`):**
@@ -204,7 +207,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.4l`, `1,597,200 B`): `fa92693d077ebae6320d8e1eb45c2b4f8df90d1bb9a3af66fc9d2f9d24942b38`
+   - **Display `image.bin`** (`YOUmod v0.6.4m`, `1,597,200 B`): `0bf3a5efb50fc52526d336482cb6ec618a6e1ef336bcef0a557111fc5cef398d`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

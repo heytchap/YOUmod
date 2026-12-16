@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.4l",
+  "latest": "v0.6.4m",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,28 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.4m",
+      "date": "2026-12-16",
+      "scope": "DISPLAY ONLY from v0.6.4f–v0.6.4l (Display v0.6.4m; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock",
+      "display": {
+        "label": "Display YOUmod v0.6.4m (D2.13 smooth2)",
+        "patch": "patches/v0.6.4m/display_v0.6.4m.ympatch",
+        "sha256": "0bf3a5efb50fc52526d336482cb6ec618a6e1ef336bcef0a557111fc5cef398d",
+        "size": 1597200
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.57",
+        "patch": "patches/v0.6.4m/power_12.57.ympatch",
+        "sha256": "e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4",
+        "size": 97584
+      },
+      "highlights": [
+        "Accurate Profile Preview Simulator — Puck Absorption & Per-Stage Weight (Display v0.6.4m): fixed the on-device physics simulator starting simulated cup weight at t = 0 s with 0 ml of headspace/puck absorption, which caused single-shot and bloom profiles with lower Target weight values (e.g. 18 g Single Bloom) to cut off prematurely inside Stage 1 (~11 s). Now models realistic headspace + puck wetting absorption before first drops (24 ml for single/small targets <= 24 g, 32 ml for doubles, 30 ml for filter, clamped <= max_vol / 2) and separates per-stage Weight from cumulative Total Weight exit triggers across Overview, Home sparklines, Library, and Live Shot previews.",
+        "Update Scope: DISPLAY ONLY from v0.6.4f–v0.6.4l (copy image.bin; Power 12.57 unchanged); BOTH BOARDS REQUIRED from <= v0.6.4e or Stock (copy BOTH Midi.bin and image.bin). ScaleRunner v1.3.14 (Varia AKU, 11 protocols) is unchanged from v0.6.4f."
+      ],
+      "readme": "YOUmod v0.6.4m — DISPLAY ONLY from v0.6.4f-l (Display v0.6.4m; Power P3.10 v2 12.57 unchanged)\n==============================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.4m)  sha256 0bf3a5efb50fc52526d336482cb6ec618a6e1ef336bcef0a557111fc5cef398d\n  Midi.bin   (Power P3.10 v2 12.57)    sha256 e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4\n\nFlash instructions:\n  1. Copy image.bin (and Midi.bin if coming from <= v0.6.4e or Stock) to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.4m, Power P3.10 v2 (12.57).\n"
+    },
     {
       "version": "v0.6.4l",
       "date": "2026-12-16",
