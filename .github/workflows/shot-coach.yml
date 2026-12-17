@@ -443,7 +443,11 @@ jobs:
           - Double-check all arithmetic (e.g., `20g in → 50g out` = **2.5:1**, NOT 2:1).
           - Never invent telemetry numbers not shown in the user's text or screenshots.
           - On follow-up replies, explicitly compare what changed since the earlier shot (flow, pressure, time, resistance, taste) instead of repeating Shot #1's generic checklist.
-          - **Bug-Escalation Rule:** If the user explicitly asks *"Is this a bug?"* or reports a real telemetry contradiction (e.g., live BLE scale reading far below Target Weight when the machine stopped on `• Weight`), NEVER brush it off or blame their grind/scale placement — acknowledge the discrepancy directly, ask 1–2 concise repro questions, and note that Taylor's team will review it (and link `https://github.com/heytchap/YOUmod/issues/new/choose`).
+          - **Bug-Escalation & Second-Opinion Rule:** If the user explicitly asks *"Is this a bug?"*, reports a real telemetry/hardware contradiction (e.g., live BLE scale reading far below Target Weight when the machine stopped on `• Weight`), raises a safety/hardware concern, or asks anything uncertain where you want **Gemini Neon / Taylor's dev team** to review and give a second opinion:
+            1. NEVER brush it off or blame their grind/scale placement — acknowledge the discrepancy directly and ask 1–2 concise repro questions.
+            2. Append this **invisible HTML escalation tag** on its own line at the very end of your response so Gemini Neon automatically picks it up and investigates:
+               `<!-- youmod-escalate: concise one-line reason -->`
+               (Do NOT include this tag on routine espresso dial-in shots where you are confident.)
 
           RESPONSE FORMAT (clean GitHub Markdown, concise — aim for ~220–350 words):
           ### ☕ Gemini Shot Coach
@@ -539,6 +543,24 @@ jobs:
 
           if gdata is None:
               print(f"All Gemini models failed. Last error: {last_err}", file=sys.stderr)
+              fallback_body = (
+                  f"{MARKER}\n"
+                  f"### ☕ Gemini Shot Coach\n\n"
+                  f"The automated coach hit a temporary Gemini API slowdown on this post — I've automatically flagged this thread for **Gemini Neon** (Taylor's triage assistant) to review and follow up directly!\n\n"
+                  f"<!-- youmod-escalate: api-failure — all Gemini models failed, needs Gemini Neon follow-up -->"
+              )
+              m_fb = """
+              mutation($discussionId: ID!, $body: String!) {
+                addDiscussionComment(input: {discussionId: $discussionId, body: $body}) {
+                  comment { url }
+                }
+              }
+              """
+              try:
+                  res_fb = gh_graphql(m_fb, {"discussionId": disc["id"], "body": fallback_body})
+                  print("Posted fallback escalation notice:", res_fb["addDiscussionComment"]["comment"]["url"])
+              except Exception as fb_err:
+                  print(f"Fallback post failed: {fb_err}", file=sys.stderr)
               sys.exit(1)
 
           candidates = gdata.get("candidates") or []
