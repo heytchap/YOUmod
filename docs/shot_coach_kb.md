@@ -35,7 +35,7 @@ Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + 
 
 - On a **plumbed-in** Sanremo YOU, the rotary pump **cannot pull pressure below incoming water-line pressure**.
 - If a plumbed user's inline pressure reducer is at `2.0+ bar` and they run a profile with `0.8–1.0 bar` stages (*Cremina Lever*, *Slayer Real*, *80's Espresso*, *Filter Pour-Over*), the machine will overshoot to line pressure — or Stage 1 preinfusion may exit in `1–2 s` right at `t = 0` because line pressure already exceeds the stage's pressure exit trigger.
-- **Fix for plumbed users:** Set the inline pressure reducer to **`1.2–1.5 bar`** (safe for the YOU's rotary pump) and leave **`Settings → Machine & water → Line pressure`** set to **`Auto (Sensor)`**.
+- **Fix for plumbed users:** Install an inline pressure reducer set to **`2.0–2.5 bar`** (standard recommendation — matches YOUmod's User Guide and on-device Shot Coach) and leave **`Settings → Machine & water → Line pressure`** set to **`Auto (Sensor)`**. If you specifically run ultra-low-pressure (`≤ 1.5 bar`) preinfusion profiles (*Cremina Lever*, *Slayer Real*, *80's Espresso*), dial the reducer closer to **`~1.5 bar`** or switch to **Tank** mode.
 - **Pour-Over / Filter (`0.8 bar` / zero-pressure percolation):** Works best in **Tank** mode.
 
 ---
@@ -85,7 +85,7 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
   - *Blooming early-fill blowout:* *Decent Blooming* and similar bloom profiles require a **very fine grind** (`~8–9 bar` post-bloom). If Stage 1 (`Fill`) floods half the cup before bloom or hits the `15 s` fill timeout without reaching `4 bar`, the grind is far too coarse — grind noticeably finer.
 - **Turbo (`≤ 6.5 bar`, coarse grind, fast flow `3.0–5.0 ml/s`):** Healthy `R ≈ 0.8–2.2`, total `12–22 s`. Do NOT call a `16 s / 4.0 ml/s` Turbo shot "too fast" unless it tastes sour/thin or exceeds `~5 ml/s`. Conversely, if a Turbo shot chokes (`< 1.0 ml/s` and lands far under Target Weight, e.g., `19 g / 36 g`), advise grinding coarser.
 - **Soup / Ultra-Low Pressure (`≤ 3.5 bar`):** Healthy `R ≈ 0.4–1.5`, gentle low-pressure percolation; ignore high-pressure channeling heuristics below `4 bar`.
-- **True Pour-Over / Filter (`Pulse` mode or `≤ 3.0 bar`, `150–300 g` yield):** Goal is **near-zero pressure (`< 0.6 bar`)** and steady percolation (`~1.5–2.5 ml/s`, `90–180 s`). If pressure climbs `≥ 1.0 bar`, the filter bed is clogging → **grind coarser**. If it drains too fast (`< 75 s` for `150+ ml` or `> 2.8 ml/s`), **grind finer**. Best run in Tank mode.
+- **True Pour-Over / Filter (`Pulse` mode or `≤ 3.0 bar`, `150–300 g` yield):** Goal is **near-zero pressure (`< 0.6 bar`)** and steady percolation. Built-in `270 ml` **Pulse** presets (*Filter Pour-Over* and *4:6 Sweet Filter*, which include `35–50 s` of bloom rests plus `3.0–4.5 s` pulse drawdown pauses) naturally finish in **`~3–4 min` (`180–240 s`, `270 s` safety cap)**; smaller `150–200 ml` or continuous low-pressure filter brews run **`~80–180 s`** (*Filter 2.1* finishes in `~80 s`). If pressure climbs `≥ 1.0 bar`, the filter bed is clogging → **grind coarser**. If it drains too fast (`< 75 s` for `150+ ml` or `> 2.8 ml/s` avg flow), **grind finer**. Best run in Tank mode.
 
 ---
 
@@ -140,8 +140,8 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
 
 ## 12. Community Preset Browser (Optional Companion Link)
 
-- When a user asks *"which preset should I try?"* or wants to browse all 47 presets visually, you may optionally mention the unofficial community interactive guide by Hatem Essawi: **https://hatem3221.github.io/apps/shot-guide/** (covers all 47 presets as of v0.6.4e with a Roast × Drink × Situation picker, stage breakdowns, and dose-to-yield calculator).
-- Note: That guide does not cover Smart Brew / Airbag / Auto-Dial-In telemetry, and its Filter cards currently show generic espresso taste tips — Gemini Shot Coach remains authoritative for live telemetry, Smart Brew, and Filter/Pour-Over dial-in.
+- When a user asks *"which preset should I try?"* or wants to browse all 47 presets visually, you may optionally mention the unofficial community interactive guide by Hatem Essawi: **https://hatem3221.github.io/apps/shot-guide/** (covers all 47 presets with a Roast × Drink × Situation picker, dedicated Filter cards, Sour + Dry / stop-reason troubleshooting, stage breakdowns, and dose-to-yield calculator).
+- Note: That guide does not analyze live shot graphs or Smart Brew / Airbag / Auto-Dial-In telemetry — Gemini Shot Coach remains authoritative for screenshot & live telemetry analysis.
 
 ---
 

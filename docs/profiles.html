@@ -904,7 +904,7 @@
   <header>
     <div>
       <h1><span>YOUmod</span> Profile Library</h1>
-      <p class="subtitle">Browse, filter by roast or burr geometry, compare curves side-by-side, and download all 46 built-in presets plus community espresso profiles.</p>
+      <p class="subtitle">Browse, filter by roast or burr geometry, compare curves side-by-side, and download all 47 built-in presets plus community espresso profiles.</p>
     </div>
     <div class="header-actions">
       <!-- Temporarily hidden until GitHub Sponsors is live:
@@ -1368,39 +1368,48 @@
       if (/dark/.test(r)) roasts.push("Dark");
     }
     if (roasts.length === 0) {
-      const darkClassic = /italian|e61|cremina|ristretto|80's|degassed|concentrate|psph|phps|exdos/.test(nameNotes);
-      const lightSpecialist = isFilterAllonge || /soup|weis|10 to 6|high extraction|decent blooming|substance|low[- ]contact|turbo bloom/.test(nameNotes);
-
-      if (
-        temp >= 93.5 ||
-        (temp >= 92.0 && !darkClassic && (isFilterAllonge || isTurboSoup || isBlooming || /mizen|slayer|adaptive|flow|modern|rao|londinium|default|best/.test(nameNotes)))
-      ) {
+      const pid = String(prof.id || "").toLowerCase();
+      if (pid === "meticulous/exdos" || /\bexdos\b/.test(nameNotes)) {
         roasts.push("Light");
-      }
-      if (
-        !lightSpecialist && (
-          (temp >= 88.0 && temp <= 93.0) ||
-          (temp === 94.0 && isLeverDeclining) ||
-          /medium|londinium|e61|italian|default|best|cremina|slayer|adaptive|flow|lrv|gentle|degassed|concentrate|rao/.test(nameNotes)
-        )
-      ) {
-        roasts.push("Medium");
-      }
-      if (temp <= 91.5 || (temp <= 93.0 && /italian|e61|cremina|ristretto|80's/.test(nameNotes))) {
-        roasts.push("Dark");
-      }
-      if (/turbo 6-bar|extractamundo|rao allonge/.test(nameNotes) && !roasts.includes("Medium")) {
-        roasts.push("Medium");
-      }
-      if (roasts.length === 0) {
-        roasts.push(temp >= 93 ? "Light" : temp <= 89 ? "Dark" : "Medium");
+      } else if (pid === "meticulous/phps" || pid === "meticulous/psph") {
+        roasts.push("Light", "Medium");
+      } else if (pid === "lever/londinium" || pid === "lever/londinium-r") {
+        roasts.push("Medium", "Dark");
+      } else {
+        const darkClassic = /italian|e61|cremina|ristretto|80's|degassed|concentrate/.test(nameNotes);
+        const lightSpecialist = isFilterAllonge || /soup|weis|10 to 6|high extraction|decent blooming|substance|low[- ]contact|turbo bloom/.test(nameNotes);
+
+        if (
+          temp >= 93.5 ||
+          (temp >= 92.0 && !darkClassic && (isFilterAllonge || isTurboSoup || isBlooming || /mizen|slayer|adaptive|flow|modern|rao|default|best/.test(nameNotes)))
+        ) {
+          roasts.push("Light");
+        }
+        if (
+          !lightSpecialist && (
+            (temp >= 88.0 && temp <= 93.0) ||
+            (temp === 94.0 && isLeverDeclining) ||
+            /medium|londinium|e61|italian|default|best|cremina|slayer|adaptive|flow|lrv|gentle|degassed|concentrate|rao/.test(nameNotes)
+          )
+        ) {
+          roasts.push("Medium");
+        }
+        if (temp <= 91.5 || (temp <= 93.0 && /italian|e61|cremina|ristretto|80's/.test(nameNotes))) {
+          roasts.push("Dark");
+        }
+        if (/turbo 6-bar|extractamundo|rao allonge/.test(nameNotes) && !roasts.includes("Medium")) {
+          roasts.push("Medium");
+        }
+        if (roasts.length === 0) {
+          roasts.push(temp >= 93 ? "Light" : temp <= 89 ? "Dark" : "Medium");
+        }
       }
     }
 
     // 3. Burr Match
     const burrs = [];
     const clarityMatch = isFilterAllonge || isTurboSoup || (isBlooming && temp >= 90) ||
-      /mizen|adaptive|a-flow|d-flow|modern|default|best overall|scott rao|slayer|10 to 6|94c trad/.test(nameNotes);
+      /mizen|adaptive|a-flow|d-flow|modern|default|best overall|scott rao|slayer|10 to 6|94c trad|exdos/.test(nameNotes);
     const classicFlatMatch = !isFilterAllonge && (
       isLeverDeclining || isEspresso || /extractamundo|easy blooming|pre-comp|turbo 6-bar|exdos/.test(nameNotes)
     );

@@ -1,6 +1,6 @@
 # YOUmod Profile Library
 
-Browse and download all **45 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
+Browse and download all **47 built-in on-machine presets** plus **community-submitted profiles** for YOUmod (`Sanremo YOU`).
 
 - **Interactive Web Browser & Curve Preview:** [heytchap.github.io/YOUmod/profiles.html](https://heytchap.github.io/YOUmod/profiles.html)
 - **Submit Your Own Profile:** [Open a Profile Submission Issue](../.github/ISSUE_TEMPLATE/submit_profile.yml) or open a Pull Request adding a `.json` file to [`community/`](community/).
@@ -8,7 +8,7 @@ Browse and download all **45 built-in on-machine presets** plus **community-subm
 
 ---
 
-## Built-in Presets (45 On-Machine Profiles)
+## Built-in Presets (47 On-Machine Profiles)
 
 ### Meticulous (11)
 
