@@ -97,11 +97,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.5b`
+## Download & Build YOUmod `v0.6.5c`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.5` (flash `image.bin` Display `v0.6.5b`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5b`). **ScaleRunner `v1.3.15`** fixes live BLE scale priority over unanchored volumetric fallback on long-bloom / Auto-Tare shots — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.58` + `image.bin` Display `v0.6.5c`; if already on `v0.6.5b`, flashing `Midi.bin` alone delivers the Airbag fix). **ScaleRunner `v1.3.15`** fixes live BLE scale priority over unanchored volumetric fallback on long-bloom / Auto-Tare shots — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.5b` (Display `v0.6.5b`):**
+**What's new in `v0.6.5c` (Power `12.58` + Display `v0.6.5c`):**
+- **Puck Airbag v1 / v2 Acute-Fracture Tuning (Power `12.58`):** Eliminates false `Airbag v1/v2` triggers during smooth, healthy unimodal puck erosion (e.g., soluble medium roasts on high-uniformity flat burrs climbing smoothly from `~1.1 → 3.2 ml/s` over `8–12 s` at `9.0 → 7.6 bar`). Replaced the slow sliding baseline with an acute short-window fracture detector comparing live flow & puck resistance against the `1.2 s` baseline centered `1.7 s` earlier — smooth unimodal erosion (`+0.20..+0.42 ml/s/s`) **never** false-triggers, while genuine acute channeling fissures (`ΔQ >= +1.1 ml/s` AND `R < 58%` over `1.7 s` at steady/declining `P >= 4.5 bar`) still trigger Airbag v1/v2 rescue cleanly within `~0.5–0.8 s`.
+- **Display `v0.6.5c` Pairing:** Updates `System info` and `EXPECTED_PWR_REV` for Power `12.58` (all `v0.6.5b` Live Shot Intervention Toasters & Shot Notifications Setting included).
+
+**Included from `v0.6.5b` (Display `v0.6.5b`):**
 - **Live Shot Extraction Intervention Toasters (Display `v0.6.5b`):** Surfaces every live Smart Brew and manual intervention directly on Live Shot as a crisp floating toaster (with countdown hairline, tap-to-dismiss, and spotless chart restore) plus a persistent semantic top-left status badge and `2 px` top accent line for the rest of the shot:
   - **Airbag v2:** **`Airbag v2 · Resealing`** (`Channel caught · 2s zero-P pause`) + soft `50 ms` chirp so a silent pump pause is immediately recognizable, auto-upgrading to **`Airbag v2 · Flow locked`** (`Re-ramped <=6b · finishing shot`) once pressure resumes.
   - **Airbag v1:** **`Puck airbag active`** (`Channel caught · flow capped`) + soft `40 ms` chirp.

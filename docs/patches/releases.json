@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.5b",
+  "latest": "v0.6.5c",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.5c",
+      "date": "2026-12-17",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.58 + Display v0.6.5c); Power-only Midi.bin works from v0.6.5b",
+      "display": {
+        "label": "Display YOUmod v0.6.5c (D2.13 smooth2)",
+        "patch": "patches/v0.6.5c/display_v0.6.5c.ympatch",
+        "sha256": "0cbaceca70e8a91756846072c79ab8476d90cd1a6c15418e68fbe78755c36b19",
+        "size": 1597840
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.58",
+        "patch": "patches/v0.6.5c/power_12.58.ympatch",
+        "sha256": "5869e0e15c7933f4b6b3e7e0b026d55e8e55be12cb5e25b3559e611a02ec2ee7",
+        "size": 97680
+      },
+      "highlights": [
+        "Puck Airbag v1/v2 Acute-Fracture Tuning (Power 12.58): eliminates false Airbag v1/v2 triggers during smooth, healthy unimodal puck erosion (e.g., soluble medium roasts on high-uniformity flat burrs climbing smoothly from ~1.1 -> 3.2 ml/s over 8–12 s at 9.0 -> 7.6 bar). Replaced the slow sliding baseline with a short-window acute fracture detector comparing live flow & puck resistance against the 1.2 s baseline centered 1.7 s earlier — smooth unimodal erosion (+0.20..+0.42 ml/s/s) NEVER false-triggers, while genuine acute channeling fissures (dQ >= +1.1 ml/s AND R < 58% over 1.7 s at steady/declining P >= 4.5 bar) still trigger Airbag v1/v2 rescue cleanly within ~0.5–0.8 s.",
+        "Display v0.6.5c + ScaleRunner v1.3.15: pairs Display System info and EXPECTED_PWR_REV with Power 12.58 while keeping all v0.6.5b Live Shot Intervention Toasters & Shot Notifications Setting, v0.6.5 Smart Taste Memory & Preheat/Standby fixes, and bundling ScaleRunner v1.3.15 (live BLE scale priority over unanchored volumetric fallback).",
+        "Update Scope: BOTH BOARDS RECOMMENDED (copy BOTH Midi.bin Power 12.58 and image.bin Display v0.6.5c to USB root). If already on v0.6.5b, flashing Midi.bin alone delivers the Airbag fix."
+      ],
+      "readme": "YOUmod v0.6.5c — BOTH BOARDS RECOMMENDED (Power P3.10 v2 12.58 + Display YOUmod v0.6.5c)\n=========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.5c)  sha256 0cbaceca70e8a91756846072c79ab8476d90cd1a6c15418e68fbe78755c36b19\n  Midi.bin   (Power P3.10 v2 12.58)    sha256 5869e0e15c7933f4b6b3e7e0b026d55e8e55be12cb5e25b3559e611a02ec2ee7\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.5c, Power P3.10 v2 (12.58).\n"
+    },
     {
       "version": "v0.6.5b",
       "date": "2026-12-16",
