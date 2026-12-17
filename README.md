@@ -97,11 +97,19 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.5`
+## Download & Build YOUmod `v0.6.5b`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.4m` (flash `image.bin` Display `v0.6.5`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.5` (flash `image.bin` Display `v0.6.5b`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5b`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.5` (Display `v0.6.5`):**
+**What's new in `v0.6.5b` (Display `v0.6.5b`):**
+- **Live Shot Extraction Intervention Toasters (Display `v0.6.5b`):** Surfaces every live Smart Brew and manual intervention directly on Live Shot as a crisp floating toaster (with countdown hairline, tap-to-dismiss, and spotless chart restore) plus a persistent semantic top-left status badge and `2 px` top accent line for the rest of the shot:
+  - **Airbag v2:** **`Airbag v2 · Resealing`** (`Channel caught · 2s zero-P pause`) + soft `50 ms` chirp so a silent pump pause is immediately recognizable, auto-upgrading to **`Airbag v2 · Flow locked`** (`Re-ramped <=6b · finishing shot`) once pressure resumes.
+  - **Airbag v1:** **`Puck airbag active`** (`Channel caught · flow capped`) + soft `40 ms` chirp.
+  - **Auto-Dial-In:** **`Auto-dial-in · XX%`** (`Loose puck · softening peak`, live peak scale `%`).
+  - **Equilibrium Bloom**, **Headspace Latch** (scale-free mode), and **Manual Paddle Override**.
+- **`Settings → Display → Shot notifications` (Display `v0.6.5b`):** Persisted 1-tap toggle choosing **`Bottom`** *(default — floats cleanly above `Stop shot` leaving the 5–10 bar pressure curve unobstructed)* or **`Top`** *(notification-style drop-down below the stage progress bar)*.
+
+**Included from `v0.6.5` (Display `v0.6.5`):**
 - **Smart Cross-Shot Taste Memory & 7-Tag Taste Sheet (Display `v0.6.5`):**
   - **Auto Bean-Aging Anchor:** Shot Coach now scans Shot History for your most recent **`Great`** or **`Bright`** shot on the same profile (zero manual Ghost Curve setup required) and automatically flags grind drift / bean aging (`BEANS AGING (VS GREAT)` / `SLOWER THAN GREAT`).
   - **Multi-Shot Dial-In Memory:** Detects consecutive **`Sour <-> Bitter`** overshoots (*"Split your last change halfway back"*), escalates **`3rd Sour/Bitter in a row`** streaks, and flags recurring puck breakdown (**`Repeat channeling`**) on a dedicated Trend strip right on `Coach`.
@@ -216,7 +224,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.5`, `1,597,760 B`): `eb69fc8d553fec236536921c5e6e7f4e68f8ce06edf0b4e5b033ceaf16cbc85c`
+   - **Display `image.bin`** (`YOUmod v0.6.5b`, `1,597,840 B`): `16f87149d6520d246451a703a7924880e339c2a73ddf05e5b69e64fdaf7db3a5`
    - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
