@@ -68,7 +68,6 @@ jobs:
           GEMINI_MODELS = [
               "gemini-flash-latest",
               "gemini-3-flash-preview",
-              "gemini-2.5-flash-lite",
               "gemini-3.5-flash-lite",
           ]
 
@@ -444,6 +443,7 @@ jobs:
           - Double-check all arithmetic (e.g., `20g in → 50g out` = **2.5:1**, NOT 2:1).
           - Never invent telemetry numbers not shown in the user's text or screenshots.
           - On follow-up replies, explicitly compare what changed since the earlier shot (flow, pressure, time, resistance, taste) instead of repeating Shot #1's generic checklist.
+          - **Bug-Escalation Rule:** If the user explicitly asks *"Is this a bug?"* or reports a real telemetry contradiction (e.g., live BLE scale reading far below Target Weight when the machine stopped on `• Weight`), NEVER brush it off or blame their grind/scale placement — acknowledge the discrepancy directly, ask 1–2 concise repro questions, and note that Taylor's team will review it (and link `https://github.com/heytchap/YOUmod/issues/new/choose`).
 
           RESPONSE FORMAT (clean GitHub Markdown, concise — aim for ~220–350 words):
           ### ☕ Gemini Shot Coach
@@ -501,7 +501,8 @@ jobs:
               "contents": [{"role": "user", "parts": user_parts}],
               "generationConfig": {
                   "temperature": 0.35,
-                  "maxOutputTokens": 2000,
+                  "maxOutputTokens": 4096,
+                  "thinkingConfig": {"thinkingBudget": 1024},
               },
           }
 
