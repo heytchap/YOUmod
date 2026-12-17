@@ -99,7 +99,7 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ## Download & Build YOUmod `v0.6.5b`
 
-*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.5` (flash `image.bin` Display `v0.6.5b`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5b`). **ScaleRunner `v1.3.14`** adds **Varia AKU** (Mini/Micro/Pro/Plus) BLE scale support — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY** from `v0.6.4f`–`v0.6.5` (flash `image.bin` Display `v0.6.5b`; `Power 12.57` unchanged) — **BOTH BOARDS REQUIRED** from `<= v0.6.4e` or Stock (flash BOTH `Midi.bin` Power `12.57` and `image.bin` Display `v0.6.5b`). **ScaleRunner `v1.3.15`** fixes live BLE scale priority over unanchored volumetric fallback on long-bloom / Auto-Tare shots — 11 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
 **What's new in `v0.6.5b` (Display `v0.6.5b`):**
 - **Live Shot Extraction Intervention Toasters (Display `v0.6.5b`):** Surfaces every live Smart Brew and manual intervention directly on Live Shot as a crisp floating toaster (with countdown hairline, tap-to-dismiss, and spotless chart restore) plus a persistent semantic top-left status badge and `2 px` top accent line for the rest of the shot:

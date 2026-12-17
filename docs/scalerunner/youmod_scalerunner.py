@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.14).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.15).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -823,14 +823,14 @@ class ScaleRunner:
     def _effective_c_locked(self) -> float:
         return self.you_c_ml_per_bar if 0.1 <= self.you_c_ml_per_bar <= 3.0 else 0.8
 
-    def _scale_is_live_locked(self, now: float) -> bool:
-        return bool(self.connected and self.has_weight and (now - self.last_weight_ts) <= 1.5)
+    def _scale_is_live_locked(self, now: float, stale_s: float = 1.5) -> bool:
+        return bool(self.connected and self.has_weight and (now - self.last_weight_ts) <= stale_s)
 
     def snapshot(self) -> dict:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.14",
+                "version": "1.3.15",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -911,7 +911,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.14",
+            "version": "1.3.15",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
             "bbw": {
@@ -1103,7 +1103,7 @@ class ScaleRunner:
                 self._idle_confirm_cnt = 0
                 self._shot_id += 1
                 self._shot_t0 = now
-                scale_live = self._scale_is_live_locked(now)
+                scale_live = self._scale_is_live_locked(now, stale_s=4.0)
                 scale_recent = scale_live or (self.last_connected_ts > 0.0 and (now - self.last_connected_ts) <= 60.0)
                 self._shot_has_w0 = scale_live
                 self._shot_had_scale = scale_recent
@@ -1186,7 +1186,7 @@ class ScaleRunner:
                             self._model_prev_v = self.v_in_ml
                             self._model_prev_ts = now
                         # Synchronous anchor update (zero timestamp skew between W_anchor and V_anchor; always enforce +12 g spike guard!)
-                        if self._scale_is_live_locked(now) and self._shot_has_w0 and not self.model_active:
+                        if self._scale_is_live_locked(now, stale_s=(1.5 if self._anchor_valid else 4.0)) and self._shot_has_w0 and not self.model_active:
                             w_rel_now = max(0.0, self.live_g - self._shot_w0)
                             if (
                                 w_rel_now >= 2.0
@@ -1284,16 +1284,29 @@ class ScaleRunner:
             w_rel = self.rel_g
             if scale_live and live_g is not None and not self._reconnect_rejected:
                 if not self._shot_has_w0:
-                    # Late-connect guard: only accept tare in first 3 s before coffee can enter the cup
-                    if dt_shot <= 3.0 and (not self._rt_v_valid or self.v_in_ml < 15.0):
+                    # Late-connect guard: accept any tare in first 3 s before coffee can hit cup,
+                    # OR an auto-tared ~0.0 g scale within 10 s while unanchored (still rejects a 150 g untared cup).
+                    early_win = dt_shot <= 3.0 and (not self._rt_v_valid or self.v_in_ml < 15.0)
+                    auto_tared_zero = (not self._anchor_valid) and dt_shot <= 10.0 and abs(live_g) <= 1.5
+                    if early_win or auto_tared_zero:
                         self._shot_w0 = live_g
                         self._shot_has_w0 = True
                         self._shot_had_scale = True
+                        if not self._anchor_valid:
+                            self.model_active = False
+                            self._model_last_w = 0.0
+                            self._live_prev_rel = 0.0
+                            self._hit_cnt = 0
+                            self._spike_cnt = 0
                         use_live = True
                 elif self.model_active:
-                    # Reconnect sanity band: reject auto-tared / jumped scale vs virtual model
+                    # Reconnect sanity band (+/- 5.0 g) applies ONLY against an ANCHORED real-weight model!
+                    # Never ban a real live BLE scale against an unanchored PredictedPrior (v_in - loss_prior) guess.
                     cand_rel = max(0.0, live_g - self._shot_w0)
-                    if not has_model or abs(cand_rel - w_model) <= 5.0:
+                    if not has_model or not self._anchor_valid or abs(cand_rel - w_model) <= 5.0:
+                        if not self._anchor_valid:
+                            self._model_last_w = cand_rel
+                            self._hit_cnt = 0
                         self.model_active = False
                         self._live_prev_rel = cand_rel
                         self._spike_cnt = 0
@@ -1657,7 +1670,7 @@ class ScaleRunner:
                 sc_conn = self.connected
                 sc_has_w = self.has_weight
                 sc_w = self.live_g
-                sc_live = self._scale_is_live_locked(now)
+                sc_live = self._scale_is_live_locked(now, stale_s=(4.0 if (self.shot_active and not self._anchor_valid) else 1.5))
                 you_up = self.you_online
                 sa = self.shot_active
                 settle_pend = self._settle_pending
@@ -2511,7 +2524,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.14" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.15" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2541,7 +2554,62 @@ def run_self_test() -> int:
     assert rl.ingest_you_runtime(711.6, True, True, 0, 3) is None and not rl.shot_active, "1s post-shot ph=3 bounce started phantom shot!"
     assert rl.ingest_you_runtime(711.8, True, True, 0, 1) == "started" and rl.shot_active, "genuine ph=1 back-to-back shot blocked!"
 
-    print(f"PASS acaia_bbw_bridge v1.3.14 self-test (all 11 scale protocols incl. Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    # Test O (v1.3.15, Discussion #25 @CremaChris Bloomy Double reproducer):
+    # Real live BLE scale (20.2 g at V_in=79 ml, 58.8 ml real retention vs 42 ml prior) MUST NOT be banned
+    # by reconnect_rejected against unanchored PredictedPrior, nor locked out after shot-start Auto-Tare!
+    rb = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_bloomy.json")
+    rb.enabled = True
+    rb.auto_tare = True
+    rb.you_target_g = 36.0
+    rb.lead_s = 0.7
+    rb.learned_loss_ml = 42.0
+    rb.you_c_ml_per_bar = 0.8
+    rb.set_scale_connected(True, "ACAIA-CHRIS", "Lunar 2021")
+    rb.update_weight(0.0, now=10.0)
+    assert rb.ingest_you_runtime(10.0, True, True, 1, 1, vol_ml=0.0, p_bar=1.8) == "started"
+    rb.ingest_you_runtime(45.0, True, True, 1, 3, vol_ml=58.0, p_bar=3.2)
+    rb.update_weight(1.8, now=45.0)
+    rb.step_bbw_sample(45.0, 1.8, scale_live=True)
+    assert rb._anchor_valid is False
+    rb.step_bbw_sample(46.6, None, scale_live=False)
+    assert rb.model_active is True and rb.weight_mode == "predicted_prior"
+    rb.step_bbw_sample(46.8, 3.0, scale_live=True)
+    assert rb._reconnect_rejected is False and rb.model_active is False and rb.weight_mode == "live"
+    assert abs(rb.rel_g - 3.0) < 0.01
+    rb.step_bbw_sample(53.0, 11.5, scale_live=True)
+    rb.ingest_you_runtime(60.0, True, True, 1, 3, vol_ml=78.6, p_bar=3.2)
+    rb.step_bbw_sample(60.0, 20.0, scale_live=True)
+    rb.ingest_you_runtime(60.2, True, True, 1, 3, vol_ml=79.0, p_bar=3.2)
+    assert rb.step_bbw_sample(60.3, 20.1, scale_live=True) is None
+    assert rb.step_bbw_sample(60.4, 20.2, scale_live=True) is None
+    assert rb.shot_stopped is False and rb.weight_mode == "live" and abs(rb.rel_g - 20.2) < 0.01
+    # Test O2: Auto-tare BLE pause across shot-start HTTP RTT -> resumes at 0.0 g at t=4.2 s (V_in=22 ml)
+    rb2 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_bloomy2.json")
+    rb2.enabled = True
+    rb2.auto_tare = True
+    rb2.you_target_g = 36.0
+    rb2.lead_s = 0.7
+    rb2.learned_loss_ml = 42.0
+    rb2.you_c_ml_per_bar = 0.8
+    rb2.set_scale_connected(True, "ACAIA-CHRIS", "Lunar 2021")
+    rb2.last_connected_ts = 100.0
+    rb2.has_weight = False
+    assert rb2.ingest_you_runtime(100.0, True, True, 1, 1, vol_ml=0.0, p_bar=1.8) == "started"
+    assert rb2._shot_has_w0 is False and rb2.weight_mode == "predicted_prior"
+    rb2.ingest_you_runtime(104.0, True, True, 1, 1, vol_ml=22.0, p_bar=1.8)
+    rb2.step_bbw_sample(104.0, None, scale_live=False)
+    rb2.step_bbw_sample(104.2, 0.0, scale_live=True)
+    assert rb2._shot_has_w0 is True and rb2.model_active is False and rb2.weight_mode == "live"
+    rb2.step_bbw_sample(135.0, 10.0, scale_live=True)
+    rb2.step_bbw_sample(150.0, 20.0, scale_live=True)
+    rb2.ingest_you_runtime(150.4, True, True, 1, 3, vol_ml=79.0, p_bar=3.2)
+    assert rb2.step_bbw_sample(150.4, 20.2, scale_live=True) is None and rb2.shot_stopped is False and abs(rb2.rel_g - 20.2) < 0.01
+    # Test O3: Pre-drip 4.0 s grace keeps still-connected quiet scale live at 2.5 s
+    rb2.update_weight(0.0, now=200.0)
+    assert rb2._scale_is_live_locked(202.5, stale_s=4.0) is True
+    assert rb2._scale_is_live_locked(204.5, stale_s=4.0) is False
+
+    print(f"PASS acaia_bbw_bridge v1.3.15 self-test (all 11 scale protocols incl. Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 
