@@ -294,7 +294,7 @@
     <div class="card">
       <h3>2. Two Ways to Run It (ESP32-S3 or Linux / Meticulous)</h3>
       <ul>
-        <li><strong>Option A &mdash; Seeed XIAO ESP32-S3 (Standalone):</strong> Plug into the YOU's USB-A port for 5V power, flash in 1 click from Chrome/Edge, and manage scales via the live Scan/Pair/Tare web UI at <code>http://youmod-ota.local/</code>.</li>
+        <li><strong>Option A &mdash; Seeed XIAO ESP32-S3 (Standalone):</strong> Flash in 1 click from Chrome/Edge, power it from an <strong>external 5V USB wall adapter</strong> (recommended &mdash; talks to the YOU 100% over Wi-Fi), and manage scales via the live Scan/Pair/Tare web UI at <code>http://youmod-ota.local/</code>.</li>
         <li><strong>Option B &mdash; Linux / Raspberry Pi / macOS / Meticulous:</strong> Run <code>youmod_scalerunner.py</code> on any Bluetooth-equipped host (including Meticulous / Raspberry Pi <code>systemd</code>) with the same 11-protocol engine and local JSON API on <code>127.0.0.1:8766</code>.</li>
         <li><strong>Installed on YOU:</strong> Automatically reads your live YOUmod Display &amp; Power versions (e.g. <code>YOUmod v0.4.18+</code> / <code>P12.28</code>) and lights the YOU's green Scale icon.</li>
       </ul>
@@ -306,7 +306,7 @@
     <ul>
       <li><strong>Seeed Studio XIAO ESP32-S3</strong> (8 MB flash, OPI PSRAM) &mdash; <em>specifically the XIAO ESP32-S3; other ESP32 boards are not supported by this binary.</em></li>
       <li><strong>External U.FL antenna</strong> (included in the XIAO box) &mdash; <strong>snap it onto the tiny U.FL connector before powering up</strong> for reliable Wi-Fi and Bluetooth scale range.</li>
-      <li><strong>USB-A to USB-C cable</strong> (or any standard 5V USB-C power adapter) &mdash; plug straight into the Sanremo YOU's USB-A port for clean 5V power, or power it from a nearby USB wall adapter.</li>
+      <li><strong>External 5V USB wall power adapter + USB-C cable (Recommended)</strong> &mdash; power the XIAO ESP32-S3 from a standard standalone 5V USB charger near your bar rather than the Sanremo YOU's USB-A port. ScaleRunner communicates with the YOU 100% over Wi-Fi, so using a wall adapter keeps the XIAO electrically isolated from your espresso machine's power board and leaves the YOU's USB-A port strictly for brief FAT32 USB-stick firmware updates.</li>
     </ul>
     <div class="notice">
       <strong>Note on Firmware Updates (Important):</strong> Wireless Virtual-USB OTA flashing is <strong>not supported</strong> on the Sanremo YOU (the machine's USB host does not enumerate the XIAO ESP32-S3 TinyUSB mass-storage device). Continue using a standard <strong>FAT32 USB flash drive</strong> for YOUmod Display &amp; Power firmware updates; the XIAO ESP32-S3 is dedicated to running <strong>Instant-Stop BLE ScaleRunner</strong> and live Wi-Fi telemetry.
@@ -355,7 +355,7 @@
   <div class="card">
     <h2><span class="step-num">2</span> Connect to Wi-Fi &amp; Your Sanremo YOU (Captive Portal)</h2>
     <ol>
-      <li>Unplug the XIAO ESP32-S3 from your computer and plug it into your <strong>Sanremo YOU's USB-A port</strong> (or any 5V USB power adapter) with the U.FL antenna snapped on.</li>
+      <li>Unplug the XIAO ESP32-S3 from your computer and plug it into an <strong>external 5V USB wall power adapter</strong> near your espresso bar (recommended &mdash; reserve the Sanremo YOU's USB-A port strictly for brief USB-stick firmware updates) with the U.FL antenna snapped on.</li>
       <li>On first boot, the board creates a temporary Wi-Fi hotspot named <strong><code>YOUmod-OTA-Setup</code></strong>.</li>
       <li>Join <code>YOUmod-OTA-Setup</code> from your phone or laptop and open <strong><code>http://192.168.4.1</code></strong>.</li>
       <li>Enter your <strong>home Wi-Fi name &amp; password</strong> and your <strong>Sanremo YOU's static LAN IP</strong> (e.g. <code>192.168.1.162</code>), then click <strong>Save &amp; Reboot</strong>.</li>

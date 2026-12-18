@@ -67,7 +67,7 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 
 ## ScaleRunner — Instant-Stop BLE Brew-by-Weight *(Seeed Studio XIAO ESP32-S3)*
 
-Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) plugged into your Sanremo YOU's USB-A port (or any 5V USB power adapter) into a standalone Brew-by-Weight bridge — zero phone or laptop needed:
+Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **external 5V USB wall adapter** *(recommended — reserve the Sanremo YOU's USB-A port strictly for brief FAT32 USB-stick firmware updates)* into a standalone Brew-by-Weight bridge over Wi-Fi — zero phone or laptop needed:
 - **Instant-Stop BLE ScaleRunner (`v1.1.0`):** Connects directly to your **Acaia Lunar (Classic / 2021), Pearl, or Pyxis** at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` from the YOU (or takes a custom gram override), and fires `< 100 ms` instant stop using drip-lead prediction (`weight + flow * lead_s`).
 - **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.4.18` / `P12.28`), and a `Force Reboot YOU` control.
 - **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*

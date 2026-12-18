@@ -248,7 +248,7 @@ Six intelligent helpers built into the brew engine — tap any row to read what 
 
 ### Brew-by-Weight (Bluetooth Scales & ScaleRunner)
 YOUmod supports **zero-hardware-mod Brew-by-Weight** (`±0.5 g` stop accuracy) across 10 BLE scale families (Acaia, Bookoo, Felicita, Decent Scale, Timemore, DiFluid, Eureka, Skale 2, Hiroia Jimmy):
-- **Option A — Standalone ScaleRunner (Seeed Studio XIAO ESP32-S3):** Flash in 1 click at **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)**, plug into the YOU's USB-A port for 5 V power, join `YOUmod-OTA-Setup`, and manage scales at `http://youmod-ota.local/`.
+- **Option A — Standalone ScaleRunner (Seeed Studio XIAO ESP32-S3):** Flash in 1 click at **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)**, power it from an **external 5 V USB wall adapter** *(recommended — talks 100% over Wi-Fi; keep the YOU's USB-A port strictly for brief USB-stick firmware updates)*, join `YOUmod-OTA-Setup`, and manage scales at `http://youmod-ota.local/`.
 - **Option B — Mac / Windows / Linux / Raspberry Pi:** Run `youmod_scalerunner.py` with Python 3 + `bleak`.
 - **Option C — Companion Apps:** Works with **Beanconqueror** and the upcoming native **YOUmodApp** (iOS).
 
