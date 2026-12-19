@@ -8,9 +8,9 @@ Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + 
 ## 1. Reading YOUmod Screenshots & Telemetry First
 
 - **Always read visible screenshot numbers first** — never guess or invent telemetry. Cite peak pressure (`bar`), flow (`ml/s`), time (`s`), output weight (`g`), water in (`ml`), puck resistance (`R = bar / (ml/s)`), and the on-device Shot Coach verdict when shown.
-- **Stage Progress & Stop Reason Badge (Live Shot / Summary):**
-  - Top-right **`Stage X of Y`** shows which stage was active when the shot ended.
-  - Top-left stop badge shows why the shot stopped: **`• Weight`** (Brew-by-Weight scale target hit), **`• Volume`** (global Stop Volume hit), **`• Time`** (global Max Time hit), **`• Done`** (final stage exited normally), or manual stop.
+- **Stage Progress & Stop Reason Badge (Live Shot vs. Shot History — DO NOT confuse them!):**
+  - On the **Live Shot** screen (during/right after a pull): top-right **`Stage X of Y`** shows the active stage, and the top-left stop badge shows why the shot stopped (**`• Weight`** = BBW scale stop, **`• Max vol`** = stop volume hit, **`• Max time`** = max time hit, **`• Complete`** = final stage exited, **`• Stopped`** = manual stop).
+  - Inside **Shot History → Shot Summary (`Shot · Coach · Metrics`)**: Page 1 (`Shot`) does **NOT** display that top-left stop badge! Instead, direct users to tap **`Metrics`** (Page 3) and check **`Stage breakdown`** to see each stage's exit reason (or check ScaleRunner's web UI `Last stop` line for exact BBW stop details).
   - *Unreachable stages:* If a shot ended in `Stage 3 of 5` by `• Weight`, Stage 3's exit trigger (e.g., pressure threshold or time) was not met before Target Weight ended the shot. Explain which exit condition prevented advancing rather than blindly blaming grind.
 - **Normal Sanremo YOU Water Retention (`Water in ml − Yield g`):**
   - **Double shot (18–20 g):** `~35–48 ml` retained in puck + group headspace (`~2.0× dose + ~8–10 ml` headspace). Do **not** flag `75–85 ml` water-in for a `36–40 g` yield as a leak or channeling — that is normal on the YOU.
