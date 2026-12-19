@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.6",
+  "latest": "v0.6.6a",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.6a",
+      "date": "2026-12-19",
+      "scope": "BOTH BOARDS REQUIRED (Power 12.60 + Display v0.6.6a); ScaleRunner v1.3.17 unchanged from v0.6.6",
+      "display": {
+        "label": "Display YOUmod v0.6.6a (D2.13 smooth2)",
+        "patch": "patches/v0.6.6a/display_v0.6.6a.ympatch",
+        "sha256": "5d570b811efc8c6ab90a69d1a34aadb4567b7b653381605dbabc7bc3154ae05a",
+        "size": 1597792
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.60",
+        "patch": "patches/v0.6.6a/power_12.60.ympatch",
+        "sha256": "ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41",
+        "size": 98304
+      },
+      "highlights": [
+        "Stepdown Bypass for Pump Calibration & Auto-Backflush (Power 12.60): fixed a v0.6.6 bug where having Stepdown Mode enabled (especially in Keep grind) could shorten Pump Calibration's 3.0 s dead-head step timers below the 2.3 s sampling gate (finishing with 0/5 steps completed) or scale Auto-Backflush durations. Stepdown scaling is now unconditionally bypassed during Pump Calibration (0xFE) and Auto-Backflush (0xFD).",
+        "Embedded Profile Target Weight (fweight) kM Scaling in Stepdown Mode (Power 12.60 + Display v0.6.6a): fixed profiles carrying an embedded 58 mm target weight (e.g. ExDos 36g or custom profiles with Target weight set) staying unscaled at 36 g when Override profiles is OFF. Non-Pulse embedded target weights now automatically scale by kM (= q_pct * t_pct / 100, e.g. 36 g -> 18 g on a 41 mm 0.50x LM1 single) across Power BBW, ScaleRunner keyTea broadcasts (with immediate 4 s target burst whenever Stepdown settings change), Home tiles, Profile Overview, Live Shot, and Shot Coach — while keeping raw 58 mm stored profiles untouched when editing.",
+        "Update Scope: BOTH BOARDS REQUIRED (copy BOTH Midi.bin Power 12.60 and image.bin Display v0.6.6a to USB root). Includes all v0.6.6 Stepdown & 41 mm LM1 Single features; ScaleRunner v1.3.17 is unchanged from v0.6.6."
+      ],
+      "readme": "YOUmod v0.6.6a — BOTH BOARDS REQUIRED (Power P3.10 v2 12.60 + Display YOUmod v0.6.6a)\n====================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.6a)  sha256 5d570b811efc8c6ab90a69d1a34aadb4567b7b653381605dbabc7bc3154ae05a\n  Midi.bin   (Power P3.10 v2 12.60)    sha256 ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.6a, Power P3.10 v2 (12.60).\n"
+    },
     {
       "version": "v0.6.6",
       "date": "2026-12-19",
