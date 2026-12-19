@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.5c`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.58)`** + optional ScaleRunner **`v1.3.15`**
+> **Current Firmware:** Display **`YOUmod v0.6.5c`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.58)`** + optional ScaleRunner **`v1.3.16`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.15).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.16).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -45,11 +45,89 @@ import time
 import urllib.request
 from typing import Callable, Deque, List, Optional, Set, Tuple
 
-# Multi-Scale BLE GATT UUIDs (see SCALE_PROTOCOLS.md)
+# Multi-Scale BLE GATT UUIDs (see SCALE_PROTOCOLS.md + Acaia Open Protocol v1.0 §2.2)
 ACAIA_OLD_CHAR = "00002a80-0000-1000-8000-00805f9b34fb"
 ACAIA_PYXIS_WRITE = "49535343-8841-43f4-a8d4-ecbe34729bb3"
 ACAIA_PYXIS_NOTIFY = "49535343-1e4d-4bd9-ba61-23c647249616"
-ACAIA_NAME_PREFIXES = ("LUNAR", "ACAIA", "PYXIS", "PROCH", "PEARL", "CINCO")
+ACAIA_FE40_WRITE = "0000fe41-8e22-4541-9d4c-21edae82ed19"
+ACAIA_FE40_NOTIFY = "0000fe42-8e22-4541-9d4c-21edae82ed19"
+ACAIA_NAME_PREFIXES = ("LUNAR", "ACAIA", "PYXIS", "PROCH", "PEARL", "CINCO", "COSMO", "INFOS", "UMBRA")
+GRAMS_PER_OUNCE = 28.349523125
+
+# Official Acaia Open Protocol v1.0 §7 name prefixes (longest match wins, ASCII A-Z case-insensitive)
+ACAIA_MODEL_PREFIXES: Tuple[Tuple[str, str], ...] = (
+    ("ACAIAL", "lunar"),
+    ("ACAIAM-O", "onyx"),
+    ("ACAIAP", "pearl"),
+    ("ACAIAS", "other"),
+    ("ACAIAS-P", "pyxis_2"),
+    ("CINCO", "cinco"),
+    ("COSMO", "cosmo"),
+    ("INFOS", "pearl_or_lunar"),
+    ("LUNAR-", "lunar"),
+    ("PEARL", "pearl"),
+    ("PEARLS", "pearl_s"),
+    ("PROCHBT", "pearl_or_lunar"),
+    ("PYXIS", "pyxis"),
+    ("UMBRA", "umbra"),
+)
+
+ACAIA_MODEL_DISPLAY = {
+    "cinco": "Cinco",
+    "cosmo": "Cosmo",
+    "lunar": "Lunar",
+    "onyx": "Onyx",
+    "other": "Acaia",
+    "pearl": "Pearl",
+    "pearl_or_lunar": "Pearl/Lunar",
+    "pearl_s": "Pearl S",
+    "pyxis": "Pyxis",
+    "pyxis_2": "Pyxis2",
+    "umbra": "Umbra",
+}
+
+
+def _acaia_ascii_upper(s: str) -> str:
+    return "".join(chr(ord(c) - 32) if "a" <= c <= "z" else c for c in s)
+
+
+def acaia_model_from_name(name: str) -> Optional[str]:
+    """Strict Acaia Open Protocol v1.0 §2.1 / §7 model identification."""
+    if not name:
+        return None
+    up = _acaia_ascii_upper(name)
+    best_model: Optional[str] = None
+    best_len = 0
+    for prefix, model in ACAIA_MODEL_PREFIXES:
+        if up.startswith(prefix) and len(prefix) > best_len:
+            best_model = model
+            best_len = len(prefix)
+    return best_model
+
+
+def acaia_name_needs_heartbeat(name: str) -> bool:
+    """Open Protocol §5.1: ONLY scales whose name begins with PROCHBT need 2.0 s heartbeat."""
+    return bool(name) and _acaia_ascii_upper(name).startswith("PROCHBT")
+
+
+def acaia_model_has_timer(model: Optional[str]) -> bool:
+    return model is not None and model not in ("umbra", "other")
+
+
+def acaia_model_timer_len(model: Optional[str]) -> int:
+    return 4 if model == "onyx" else 3
+
+
+def acaia_model_status_unit_offset(model: Optional[str]) -> Optional[int]:
+    if model == "onyx":
+        return None
+    if model in ("cosmo", "other", "pyxis_2", "umbra"):
+        return 4
+    return 2
+
+
+def acaia_model_decimals_from_status(model: Optional[str]) -> bool:
+    return model in ("cinco", "pyxis")
 
 FELICITA_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
 BOOKOO_WRITE = "0000ff12-0000-1000-8000-00805f9b34fb"
@@ -134,94 +212,174 @@ def acaia_tare() -> bytes:
     return acaia_encode(0x04, bytes([0x00]))
 
 
-def parse_weight_bytes(p: bytes) -> Optional[float]:
-    """Decode a 6-byte Acaia weight payload: [lo, b1, b2, b3, unit, flags]."""
+def acaia_status_req() -> bytes:
+    return acaia_encode(0x06, bytes([0x00]))
+
+
+def acaia_timer_cmd(counter: int, action: int) -> bytes:
+    return acaia_encode(0x0D, bytes([counter & 0xFF, action & 0xFF]))
+
+
+def parse_weight_bytes(
+    p: bytes,
+    decimals_from_status: bool = False,
+    status_is_oz: bool = False,
+) -> Optional[float]:
+    """Decode a 6-byte Acaia weight payload -> grams (Open Protocol v1.0 §6.2 & §6.7)."""
     if len(p) < 6:
         return None
     raw = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24)
-    unit = p[4]
-    div = {1: 10.0, 2: 100.0, 3: 1000.0, 4: 10000.0}.get(unit, 10.0)
+    dec = (4 if status_is_oz else 2) if decimals_from_status else p[4]
+    if dec > 5:
+        return None
+    div = (1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0)[dec]
     val = raw / div
-    if p[5] & 0x02:
+    is_oz = status_is_oz if decimals_from_status else (dec >= 3)
+    if is_oz:
+        val *= GRAMS_PER_OUNCE
+    if (p[5] & 0x02) and raw != 0:
         val = -val
     return val
 
 
-def parse_acaia_packets(buf: bytearray) -> Optional[float]:
-    """Consume complete 0xEF 0xDD frames from buf and return the latest weight in grams."""
-    latest: Optional[float] = None
-    while True:
-        idx = buf.find(b"\xEF\xDD")
-        if idx < 0:
-            if len(buf) > 1:
-                if buf[-1] == 0xEF:
-                    del buf[:-1]
-                else:
-                    buf.clear()
-            return latest
-        if idx > 0:
-            del buf[:idx]
-        if len(buf) < 6:
-            return latest
-        mtype = buf[2]
-        if mtype == 12:
-            plen = buf[3]
-            if plen < 2 or plen > 64:
-                del buf[:2]
-                continue
-            total_inc = 3 + plen + 2
-            total_exc = 4 + plen + 2
-            if len(buf) < total_inc:
+class AcaiaStreamState:
+    """Stateful Acaia Open Protocol v1.0 stream decoder (battery, Cinco/Pyxis status unit, 0x0C/0x08/0x0D)."""
+
+    def __init__(self, model: Optional[str] = None):
+        self.model = model
+        self.battery_pct: Optional[int] = None
+        self.status_is_oz: bool = False
+        self.has_valid_frame: bool = False
+        self.weight_stable: bool = True
+
+    def parse(self, buf: bytearray) -> Optional[float]:
+        latest: Optional[float] = None
+        tlen = acaia_model_timer_len(self.model)
+        dec_from_status = acaia_model_decimals_from_status(self.model)
+        uidx = acaia_model_status_unit_offset(self.model)
+        while True:
+            idx = buf.find(b"\xEF\xDD")
+            if idx < 0:
+                if len(buf) > 1:
+                    if buf[-1] == 0xEF:
+                        del buf[:-1]
+                    else:
+                        buf.clear()
                 return latest
-            c1, c2 = acaia_cksum(bytes(buf[3 : 3 + plen]))
-            if buf[3 + plen] == c1 and buf[3 + plen + 1] == c2:
-                ev = bytes(buf[4 : 3 + plen])
-                del buf[:total_inc]
-            else:
-                if len(buf) < total_exc:
+            if idx > 0:
+                del buf[:idx]
+            if len(buf) < 4:
+                return latest
+            mtype = buf[2]
+            if mtype == 0x0C:
+                plen = buf[3]
+                if plen == 0:
+                    del buf[:2]
+                    continue
+                total_inc = 3 + plen + 2
+                total_exc = 4 + plen + 2
+                if len(buf) < total_inc:
                     return latest
-                c1e, c2e = acaia_cksum(bytes(buf[3 : 4 + plen]))
-                if buf[4 + plen] == c1e and buf[4 + plen + 1] == c2e:
-                    ev = bytes(buf[4 : 4 + plen])
-                    del buf[:total_exc]
+                c1, c2 = acaia_cksum(bytes(buf[3 : 3 + plen]))
+                if buf[3 + plen] == c1 and buf[3 + plen + 1] == c2:
+                    ev = bytes(buf[4 : 3 + plen])
+                    del buf[:total_inc]
+                elif plen <= 64 and len(buf) >= total_exc:
+                    c1e, c2e = acaia_cksum(bytes(buf[3 : 4 + plen]))
+                    if buf[4 + plen] == c1e and buf[4 + plen + 1] == c2e:
+                        ev = bytes(buf[4 : 4 + plen])
+                        del buf[:total_exc]
+                    else:
+                        del buf[:2]
+                        continue
                 else:
                     del buf[:2]
                     continue
-            pos = 0
-            while pos < len(ev):
-                sub = ev[pos]
-                if sub == 5 and pos + 7 <= len(ev):
-                    w = parse_weight_bytes(ev[pos + 1 : pos + 7])
-                    if w is not None:
+                self.has_valid_frame = True
+                pos = 0
+                while pos < len(ev):
+                    sub = ev[pos]
+                    if sub == 0x05:
+                        if pos + 7 > len(ev):
+                            break
+                        w = parse_weight_bytes(ev[pos + 1 : pos + 7], dec_from_status, self.status_is_oz)
+                        if w is None:
+                            break
                         latest = w
-                    pos += 7
-                elif sub == 8 and pos + 4 <= len(ev):
-                    pos += 4
-                elif sub == 7 and pos + 4 <= len(ev):
-                    pos += 4
-                elif sub == 11 and pos + 3 <= len(ev):
-                    pos += 3
-                else:
-                    break
-        elif mtype == 5:
-            if len(buf) < 11:
-                return latest
-            w = parse_weight_bytes(bytes(buf[3:9]))
-            if w is not None:
-                latest = w
-            del buf[:11]
-        elif mtype in (7, 8):
-            plen = buf[3]
-            total = 3 + plen + 2
-            if plen < 2 or plen > 64:
+                        self.weight_stable = (ev[pos + 6] & 0x01) == 0
+                        pos += 7
+                    elif sub == 0x06:
+                        if pos + 2 > len(ev):
+                            break
+                        bat = ev[pos + 1]
+                        if bat <= 100:
+                            self.battery_pct = bat
+                        pos += 2
+                    elif sub == 0x07:
+                        if pos + 1 + tlen > len(ev):
+                            break
+                        pos += 1 + tlen
+                    elif sub == 0x08:  # Key item: 1 byte (§6.1)
+                        if pos + 2 > len(ev):
+                            break
+                        pos += 2
+                    elif sub == 0x0B:  # Acknowledgement item: 2 bytes (§6.1)
+                        if pos + 3 > len(ev):
+                            break
+                        pos += 3
+                    else:
+                        break
+            elif mtype == 0x08:  # Status message (§6.5)
+                plen = buf[3]
+                if plen == 0:
+                    del buf[:2]
+                    continue
+                total = 3 + plen + 2
+                if len(buf) < total:
+                    return latest
+                pl = bytes(buf[3 : 3 + plen])
+                c1, c2 = acaia_cksum(pl)
+                if buf[3 + plen] != c1 or buf[3 + plen + 1] != c2:
+                    del buf[:2]
+                    continue
+                self.has_valid_frame = True
+                if len(pl) >= 2:
+                    bat = pl[1] & 0x7F
+                    if bat <= 100:
+                        self.battery_pct = bat
+                if uidx is not None and len(pl) > uidx:
+                    u = pl[uidx] & 0x7F
+                    self.status_is_oz = u in (0x01, 0x05)
+                del buf[:total]
+            elif mtype == 0x0D:  # Timer message (§6.8): 2-byte payload, no length byte
+                if len(buf) < 7:
+                    return latest
+                c1, c2 = acaia_cksum(bytes(buf[3:5]))
+                if buf[5] != c1 or buf[6] != c2:
+                    del buf[:2]
+                    continue
+                self.has_valid_frame = True
+                del buf[:7]
+            elif mtype == 0x05:  # Legacy direct weight frame
+                if len(buf) < 11:
+                    return latest
+                c1, c2 = acaia_cksum(bytes(buf[3:9]))
+                if buf[9] != c1 or buf[10] != c2:
+                    del buf[:2]
+                    continue
+                self.has_valid_frame = True
+                w = parse_weight_bytes(bytes(buf[3:9]), dec_from_status, self.status_is_oz)
+                if w is not None:
+                    latest = w
+                del buf[:11]
+            else:
                 del buf[:2]
-                continue
-            if len(buf) < total:
-                return latest
-            del buf[:total]
-        else:
-            del buf[:2]
-    return latest
+        return latest
+
+
+def parse_acaia_packets(buf: bytearray, model: Optional[str] = None) -> Optional[float]:
+    """Consume complete 0xEF 0xDD frames from buf and return the latest weight in grams."""
+    return AcaiaStreamState(model=model).parse(buf)
 
 
 def _xor_bytes(data: bytes) -> int:
@@ -332,6 +490,7 @@ class ScaleProtocol:
         heartbeat_s: float,
         tare_pkt: Optional[bytes],
         parser: Callable[[bytearray, bytes], Optional[float]],
+        acaia_state: Optional[AcaiaStreamState] = None,
     ):
         self.proto = proto
         self.wr_uuid = wr_uuid
@@ -341,26 +500,41 @@ class ScaleProtocol:
         self.heartbeat_s = heartbeat_s
         self.tare_pkt = tare_pkt
         self.parser = parser
+        self.acaia_state = acaia_state
 
 
 def detect_scale_protocol(char_uuids: Set[str], dev_name: str = "") -> Optional[ScaleProtocol]:
     """Match discovered GATT characteristic UUIDs to a supported scale protocol."""
     uuids = {u.lower() for u in char_uuids}
+    acaia_model = acaia_model_from_name(dev_name)
+    needs_hb = acaia_name_needs_heartbeat(dev_name)
 
-    def _acaia_parse(buf: bytearray, data: bytes) -> Optional[float]:
-        buf.extend(data)
-        return parse_acaia_packets(buf)
+    def _make_acaia(proto_label: str, wr: str, nt: str) -> ScaleProtocol:
+        st = AcaiaStreamState(model=acaia_model)
+
+        def _parse(buf: bytearray, data: bytes) -> Optional[float]:
+            buf.extend(data)
+            return st.parse(buf)
+
+        # Open Protocol §4: PROCHBT sends heartbeat first, then Identify -> 150ms -> Notify Req -> Status Req
+        hs = ([acaia_heartbeat()] if needs_hb else []) + [acaia_ident(), acaia_notify_cfg(), acaia_status_req()]
+        return ScaleProtocol(
+            proto_label, wr, nt,
+            hs,
+            acaia_heartbeat() if needs_hb else None,
+            2.0 if needs_hb else 0.0,
+            acaia_tare(),
+            _parse,
+            acaia_state=st,
+        )
 
     if ACAIA_PYXIS_WRITE in uuids and ACAIA_PYXIS_NOTIFY in uuids:
-        return ScaleProtocol(
-            "Lunar 2021", ACAIA_PYXIS_WRITE, ACAIA_PYXIS_NOTIFY,
-            [acaia_ident(), acaia_notify_cfg()], acaia_heartbeat(), 2.5, acaia_tare(), _acaia_parse,
-        )
+        return _make_acaia("Lunar 2021", ACAIA_PYXIS_WRITE, ACAIA_PYXIS_NOTIFY)
+    if ACAIA_FE40_WRITE in uuids and ACAIA_FE40_NOTIFY in uuids:
+        lbl = ACAIA_MODEL_DISPLAY.get(acaia_model or "", "Acaia")
+        return _make_acaia(lbl, ACAIA_FE40_WRITE, ACAIA_FE40_NOTIFY)
     if ACAIA_OLD_CHAR in uuids:
-        return ScaleProtocol(
-            "Lunar Classic", ACAIA_OLD_CHAR, ACAIA_OLD_CHAR,
-            [acaia_ident(), acaia_notify_cfg()], acaia_heartbeat(), 2.5, acaia_tare(), _acaia_parse,
-        )
+        return _make_acaia("Lunar Classic", ACAIA_OLD_CHAR, ACAIA_OLD_CHAR)
     if BOOKOO_NOTIFY in uuids:
         return ScaleProtocol(
             "Bookoo", BOOKOO_WRITE if BOOKOO_WRITE in uuids else None, BOOKOO_NOTIFY,
@@ -573,6 +747,7 @@ class ScaleRunner:
         self.scale_name = ""
         self.scale_mac = ""
         self.proto = ""
+        self.battery_pct: Optional[int] = None
         self.scanning = False
         self.scan_results: List[dict] = []
         self.live_g = 0.0
@@ -800,8 +975,15 @@ class ScaleRunner:
                 self.scale_name = ""
                 self.scale_mac = ""
                 self.proto = ""
+                self.battery_pct = None
                 if not self.model_active:
                     self.flow_gps = 0.0
+
+    def update_battery(self, pct: Optional[int]):
+        if pct is None or not (0 <= pct <= 100):
+            return
+        with self.lock:
+            self.battery_pct = int(pct)
 
     def update_weight(self, w: float, now: Optional[float] = None):
         ts = time.monotonic() if now is None else now
@@ -830,7 +1012,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.15",
+                "version": "1.3.16",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -838,6 +1020,7 @@ class ScaleRunner:
                 "scale_name": self.scale_name,
                 "scale_mac": self.scale_mac,
                 "proto": self.proto,
+                "battery_pct": -1 if self.battery_pct is None else self.battery_pct,
                 "paired_mac": self.paired_mac,
                 "paired_name": self.paired_name,
                 "scanning": self.scanning,
@@ -911,9 +1094,14 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.15",
+            "version": "1.3.16",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
-            "scale": {"connected": snap["connected"], "name": snap["scale_name"], "proto": snap["proto"]},
+            "scale": {
+                "connected": snap["connected"],
+                "name": snap["scale_name"],
+                "proto": snap["proto"],
+                "battery_pct": snap["battery_pct"],
+            },
             "bbw": {
                 "enabled": snap["enabled"],
                 "lead_s": snap["lead_s"],
@@ -2134,18 +2322,52 @@ def run_self_test() -> int:
     assert abs((parse_varia_aku_packet(ak_neg) or 0.0) - (-1.25)) < 1e-6
     assert parse_varia_aku_packet(bytes([0xFA, 0x02, 0x00, 0x00, 0x0E, 0x42])) is None
 
-    # Protocol UUID auto-detection check
+    # Protocol UUID auto-detection check + Acaia Open Protocol v1.0 vectors
     assert detect_scale_protocol({FELICITA_CHAR}).proto == "Felicita"
     assert detect_scale_protocol({BOOKOO_NOTIFY, BOOKOO_WRITE}).proto == "Bookoo"
     assert detect_scale_protocol({DECENT_NOTIFY, DECENT_WRITE}).proto == "Decent"
-    assert detect_scale_protocol({ACAIA_PYXIS_WRITE, ACAIA_PYXIS_NOTIFY}).proto == "Lunar 2021"
+    sp_l21 = detect_scale_protocol({ACAIA_PYXIS_WRITE, ACAIA_PYXIS_NOTIFY}, "LUNAR-1A2B")
+    assert sp_l21.proto == "Lunar 2021" and sp_l21.heartbeat_s == 0.0 and sp_l21.heartbeat_pkt is None
+    sp_pro = detect_scale_protocol({ACAIA_OLD_CHAR}, "PROCHBT001")
+    assert sp_pro.proto == "Lunar Classic" and sp_pro.heartbeat_s == 2.0 and sp_pro.heartbeat_pkt == acaia_heartbeat()
+    sp_umb = detect_scale_protocol({ACAIA_FE40_WRITE, ACAIA_FE40_NOTIFY}, "UMBRA-1A2B")
+    assert sp_umb.proto == "Umbra" and sp_umb.heartbeat_s == 0.0 and not acaia_model_has_timer("umbra")
+    sp_onx = detect_scale_protocol({ACAIA_FE40_WRITE, ACAIA_FE40_NOTIFY}, "ACAIAM-O1A2B")
+    assert sp_onx.proto == "Onyx" and acaia_model_timer_len("onyx") == 4
     assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "AKU MINI").proto == "Varia AKU"
     assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "Varia AKU Pro").proto == "Varia AKU"
     assert detect_scale_protocol({EUREKA_NOTIFY_1, EUREKA_WRITE_1}, "CFS-9002").proto == "Eureka"
+    assert guess_proto_from_name("UMBRA-1A2B") == "Acaia"
+    assert guess_proto_from_name("COSMO-1A2B") == "Acaia"
+    assert guess_proto_from_name("INFOS1A2B") == "Acaia"
     assert guess_proto_from_name("FELICITA") == "Felicita"
     assert guess_proto_from_name("BOOKOO_SC 1234") == "Bookoo"
     assert guess_proto_from_name("AKU MINI") == "Varia AKU"
     assert guess_proto_from_name("Varia AKU") == "Varia AKU"
+
+    # Official Acaia Open Protocol v1.0 parser checks (Onyx, Key 1B, Battery, Oz->g, Cinco/Pyxis status unit, 0x0D)
+    st_onx = AcaiaStreamState("onyx")
+    b_onx = bytearray()
+    assert abs((st_onx.parse(b_onx) or 0.0)) < 1e-9
+    b_onx.extend(bytes.fromhex("EF DD 0C 0D 05 1A 00 00 00 01 0C 07 00 00 00 00 2F 11"))
+    assert abs((st_onx.parse(b_onx) or 0.0) - 2.6) < 1e-4 and st_onx.has_valid_frame
+    b_onx.extend(bytes.fromhex("EF DD 08 17 64 01 04 01 01 00 00 01 00 05 01 01 01 01 01 01 01 01 01 00 03 01 24 71"))
+    assert st_onx.parse(b_onx) is None and st_onx.battery_pct == 100
+    st_lun = AcaiaStreamState("lunar")
+    b_lun = bytearray(acaia_encode(0x0C, bytes.fromhex("0E 08 0A 07 00 08 05 05 1A 00 00 00 01 00")))
+    assert abs((st_lun.parse(b_lun) or 0.0) - 2.6) < 1e-4
+    b_oz = bytearray(acaia_encode(0x0C, bytes.fromhex("08 05 D2 04 00 00 03 00")))
+    assert abs((st_lun.parse(b_oz) or 0.0) - 1.234 * GRAMS_PER_OUNCE) < 0.02
+    st_pyx = AcaiaStreamState("pyxis")
+    b_px = bytearray(acaia_encode(0x0C, bytes.fromhex("08 05 D2 04 00 00 01 00")))
+    assert abs((st_pyx.parse(b_px) or 0.0) - 12.34) < 1e-4
+    b_px.extend(acaia_encode(0x08, bytes.fromhex("03 5A 85")))
+    st_pyx.parse(b_px)
+    assert st_pyx.battery_pct == 90 and st_pyx.status_is_oz
+    b_px.extend(acaia_encode(0x0C, bytes.fromhex("08 05 D2 04 00 00 01 00")))
+    assert abs((st_pyx.parse(b_px) or 0.0) - 0.1234 * GRAMS_PER_OUNCE) < 0.02
+    assert acaia_status_req() == bytes.fromhex("EF DD 06 00 00 00")
+    assert acaia_timer_cmd(0x05, 0x02) == bytes.fromhex("EF DD 0D 05 02 05 02")
 
     # Instant-Stop BBW prediction unit test (target 36.0 g, lead 0.7 s, 2.0 g/s -> stops ~34.6 g)
     r = ScaleRunner("127.0.0.1", "/tmp/sr_selftest_cfg.json")
@@ -2524,7 +2746,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.15" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.16" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2609,7 +2831,7 @@ def run_self_test() -> int:
     assert rb2._scale_is_live_locked(202.5, stale_s=4.0) is True
     assert rb2._scale_is_live_locked(204.5, stale_s=4.0) is False
 
-    print(f"PASS acaia_bbw_bridge v1.3.15 self-test (all 11 scale protocols incl. Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    print(f"PASS acaia_bbw_bridge v1.3.16 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 FE40/Umbra/Onyx/Cosmo/Pyxis2 + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
     return 0
 
 
@@ -2744,6 +2966,8 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
 
                     def on_notify(_handle, data: bytearray):
                         w = sp.parser(buf, bytes(data))
+                        if sp.acaia_state is not None and sp.acaia_state.battery_pct is not None:
+                            runner.update_battery(sp.acaia_state.battery_pct)
                         if w is not None:
                             runner.update_weight(w)
 
@@ -2753,13 +2977,14 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                         for idx, pkt in enumerate(sp.handshake_pkts):
                             await client.write_gatt_char(sp.wr_uuid, pkt, response=False)
                             if idx + 1 < len(sp.handshake_pkts):
-                                await asyncio.sleep(0.15)
+                                await asyncio.sleep(0.15 if pkt == acaia_ident() else 0.05)
                     print(
                         f"[{time.strftime('%H:%M:%S')}] Connected {dev_name} [{sp.proto}] — Instant-Stop BBW active",
                         flush=True,
                     )
 
                     last_hb = time.monotonic()
+                    last_ident = last_hb
                     conn_t0 = last_hb
                     hb_fails = 0
                     tare_seq = 0
@@ -2772,6 +2997,20 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
                         if (now_ble - ref_ts) > 15.0:
                             print(f"[{time.strftime('%H:%M:%S')}] BLE silent-stream watchdog (>15s without weight) — reconnecting", flush=True)
                             break
+                        # Acaia Open Protocol v1.0 §4 step 5: retry Identify -> 150ms -> Notify Req every 1 s until first valid frame
+                        if (
+                            sp.acaia_state is not None
+                            and not sp.acaia_state.has_valid_frame
+                            and sp.wr_uuid
+                            and (now_ble - last_ident) >= 1.0
+                        ):
+                            last_ident = now_ble
+                            try:
+                                await client.write_gatt_char(sp.wr_uuid, acaia_ident(), response=False)
+                                await asyncio.sleep(0.15)
+                                await client.write_gatt_char(sp.wr_uuid, acaia_notify_cfg(), response=False)
+                            except Exception:
+                                pass
                         if runner.reconnect_evt.is_set():
                             runner.reconnect_evt.clear()
                             print(f"[{time.strftime('%H:%M:%S')}] Reconnect requested — switching scale", flush=True)
