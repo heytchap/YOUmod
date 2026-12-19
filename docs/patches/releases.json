@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.5c",
+  "latest": "v0.6.6",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.6",
+      "date": "2026-12-19",
+      "scope": "BOTH BOARDS REQUIRED (Power 12.59 + Display v0.6.6); optional ScaleRunner v1.3.17 for Stepdown isolated learned loss",
+      "display": {
+        "label": "Display YOUmod v0.6.6 (D2.13 smooth2)",
+        "patch": "patches/v0.6.6/display_v0.6.6.ympatch",
+        "sha256": "58d28c5023f45767c0035cdb4901cd708f4341ba3539f31c718a6a6f302ef30e",
+        "size": 1597568
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.59",
+        "patch": "patches/v0.6.6/power_12.59.ympatch",
+        "sha256": "b77e1031ddf368d8917a28b056aa5454a10c6311785fe715fdb70ebc7c28c87b",
+        "size": 98112
+      },
+      "highlights": [
+        "Stepdown Basket Mode — On-the-Fly Physics Scaling (Power 12.59 + Display v0.6.6): switch seamlessly between standard 58 mm baskets and 45–57 mm stepdown baskets (49 mm, 51 mm, 53 mm, 54 mm, etc.) without duplicating or editing any of your 47 presets or custom profiles. Power 12.59 scales all espresso M_FLOW targets and M_PRESSURE flow limiters live by cross-sectional area (D^2 / 3364, with a safe 2.0 ml/s fill/wetting floor on Stage 0 and full exemption for M_PULSE pour-over profiles), while swapping back to 58 mm restores 1:1 behavior immediately.",
+        "Stepdown Setup Sheet, Deep Petrol Top Status Bar & 1-Tap Quick Shortcut (Display v0.6.6): configure diameter (45–57 mm), Stepdown dose, and Stepdown yield with live flow-factor readout and a 1-tap Match 58mm ratio helper in Settings -> Brewing -> Basket / Stepdown setup. Whenever Stepdown Mode is active, a full-width Deep Petrol (#1C4959) top status bar reading 'Stepdown mode' ('stepdown mode' in Poster UI) spans Home, Overview, and Library — tapping the center label opens the Stepdown Setup Sheet directly and returns straight back to your screen on Done or Use 58mm. Live Shot shows a matching petrol diameter badge in the top-right header.",
+        "Scaled Simulator, Isolated Water Loss & Normalized Shot Coach (Display v0.6.6 + ScaleRunner v1.3.17): Overview curves and stage flow targets reflect scaled flow live; Stepdown learned water loss is stored separately from 58 mm per-profile loss on both Display and ScaleRunner v1.3.17 (preventing 58 mm calibration drift or false OPV warnings when swapping baskets); and Shot Coach normalizes puck resistance and flow thresholds per shot by D^2 / 3364.",
+        "Update Scope: BOTH BOARDS REQUIRED (copy BOTH Midi.bin Power 12.59 and image.bin Display v0.6.6 to USB root). ScaleRunner v1.3.17 (Stepdown isolated loss + v1.3.16 Official Acaia Open Protocol v1.0 / 12 BLE scale protocols) is available at https://heytchap.github.io/YOUmod/scalerunner.html."
+      ],
+      "readme": "YOUmod v0.6.6 — BOTH BOARDS REQUIRED (Power P3.10 v2 12.59 + Display YOUmod v0.6.6)\n===================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.6)   sha256 58d28c5023f45767c0035cdb4901cd708f4341ba3539f31c718a6a6f302ef30e\n  Midi.bin   (Power P3.10 v2 12.59)    sha256 b77e1031ddf368d8917a28b056aa5454a10c6311785fe715fdb70ebc7c28c87b\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.6, Power P3.10 v2 (12.59).\n"
+    },
     {
       "version": "v0.6.5c",
       "date": "2026-12-17",

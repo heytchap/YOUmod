@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.5c`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.58)`** + optional ScaleRunner **`v1.3.16`**
+> **Current Firmware:** Display **`YOUmod v0.6.6`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.59)`** + optional ScaleRunner **`v1.3.17`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.5c** and `Power` shows **P3.10 v2 (12.58)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.6** and `Power` shows **P3.10 v2 (12.59)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -47,9 +47,9 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.5c**
+   - `Firmware`: **YOUmod v0.6.6**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.58)**
+   - `Power`: **P3.10 v2 (12.59)**
 
 > **Safety & Stock Rollback:** All factory Sanremo protections (alarms, thermal cutoffs, pressure limits, watchdogs) remain active. If the display ever fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to factory firmware at any time, simply flash the official Sanremo `P3.10` (`Midi.bin`) and `D2.13` (`image.bin`) files from a FAT32 USB drive.
 
@@ -81,6 +81,7 @@ YOUmod uses modern touchscreen gestures across the whole interface:
 
 ### Top Status Bar
 - **Clock (top-left):** Shows current time in 24-hour or 12-hour format. Tap to jump to **Wi-Fi & Scale** settings.
+- **Stepdown Basket Mode banner (center, when active):** When a `45–57 mm` stepdown basket is active, the entire top bar turns **Deep Petrol** (`#1C4959`) and reads **`Stepdown mode`** (`stepdown mode` in Poster UI). **Tap the center label** from Home, Overview, or Library to jump straight into the **Stepdown Setup Sheet** and return cleanly on **Done** or **Use 58mm**.
 - **Top bar long-press:** Long-press to cycle between **4 Quick slots**, **Profile slide**, and **Swipe Carousel**.
 - **Wi-Fi & Scale icons (top-right):** Green = connected, Amber = enabled/disconnected, Dim = off. Turns into a red **alarm badge** if any machine alarm is active — tap it to open **Alarms**.
 
@@ -246,8 +247,14 @@ Six intelligent helpers built into the brew engine — tap any row to read what 
 5. **Equilibrium bloom:** Automatically ends a zero-flow bloom stage once puck pressure flattens out.
 6. **Headspace latch & Warm flush:** Headspace latch trims volumetric stop (`±5 ml`) for basket/dose headspace; **Warm flush** offers a closed-loop warm flush on Preheat if the grouphead is > 1.5 °C cool.
 
+### Stepdown Basket Mode (`Settings → Brewing → Basket` & `Stepdown setup`)
+Switch between standard `58 mm` baskets and `45–57 mm` stepdown baskets (`49 mm`, `51 mm`, `53 mm`, `54 mm`, etc.) without duplicating or editing any profiles:
+- **Live Physics Scaling:** Power `12.59` automatically scales espresso `Flow` targets and `Pressure` flow limiters by cross-sectional area ($D^2 / 3364$, e.g. `0.71×` at `49 mm`), preserving a `2.0 ml/s` Stage 0 wetting floor and exempting `Pulse` pour-over profiles.
+- **Stepdown Setup Sheet:** Set basket diameter (`45–57 mm`), Stepdown dose (`10–25 g`), and Stepdown yield (`20–80 g`) with live flow-factor readout and a 1-tap **`Match 58mm ratio`** helper.
+- **Isolated Water Loss & Normalized Shot Coach:** Stepdown learned water loss is stored separately from your 58 mm per-profile EMA (on both Display and ScaleRunner `v1.3.17`), and Shot Coach automatically normalizes puck resistance and flow thresholds per shot by $D^2 / 3364$.
+
 ### Brew-by-Weight (Bluetooth Scales & ScaleRunner)
-YOUmod supports **zero-hardware-mod Brew-by-Weight** (`±0.5 g` stop accuracy) across 10 BLE scale families (Acaia, Bookoo, Felicita, Decent Scale, Timemore, DiFluid, Eureka, Skale 2, Hiroia Jimmy):
+YOUmod supports **zero-hardware-mod Brew-by-Weight** (`±0.5 g` stop accuracy) across **12 BLE scale protocols** (Acaia Open Protocol v1.0 incl. Lunar/Pearl/Pyxis/Cinco/Cosmo/Onyx/Umbra, Bookoo, Felicita, Decent Scale, Timemore, DiFluid, Varia AKU, Eureka, Skale 2, Hiroia Jimmy):
 - **Option A — Standalone ScaleRunner (Seeed Studio XIAO ESP32-S3):** Flash in 1 click at **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)**, power it from an **external 5 V USB wall adapter** *(recommended — talks 100% over Wi-Fi; keep the YOU's USB-A port strictly for brief USB-stick firmware updates)*, join `YOUmod-OTA-Setup`, and manage scales at `http://youmod-ota.local/`.
 - **Option B — Mac / Windows / Linux / Raspberry Pi:** Run `youmod_scalerunner.py` with Python 3 + `bleak`.
 - **Option C — Companion Apps:** Works with **Beanconqueror** and the upcoming native **YOUmodApp** (iOS).
@@ -262,6 +269,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 | Setting | Options / Range | What It Does |
 | --- | --- | --- |
 | **Pro mode** | Sub-page | Enable Pro mode, Grinder burrs, Roast level, Global dose, Global output, Volumetric, Water offset, Override profiles, Per-profile learn. |
+| **Basket / Stepdown setup** | `58 mm` / `Stepdown (45–57 mm)` | Switch between standard 58 mm and on-the-fly $D^2 / 3364$ stepdown basket scaling with dedicated diameter, dose, yield, and 1-tap `Match 58mm ratio` sheet. |
 | **Smart Brew** | Sub-menu (6 helpers) | Pump calibration, Auto-dial-in, Puck airbag, Airbag v2 reset, Equilibrium bloom, Headspace latch, Warm flush. |
 | **Purge duration** | `2–10 s` *(default `3 s`)* | Duration of the manual Purge flush on Home. |
 | **Profile temperature** | `ON` / `OFF` | Lets profiles set their own brew temperature (triggers Preheat / Cool flush helper). |

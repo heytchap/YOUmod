@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.16).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.17).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -738,6 +738,7 @@ class ScaleRunner:
         self.paired_mac = ""
         self.paired_name = ""
         self.learned_loss_ml = 0.0
+        self.learned_loss_sd_ml = 0.0
         self.hub_flow_gain = 1.0
         self._load_cfg()
 
@@ -760,6 +761,7 @@ class ScaleRunner:
         self.you_c_ml_per_bar = 0.8
         self.you_pwr_ver = 0
         self.you_disp_ver = 0
+        self.basket_mm = 0
         self.group_status = 0
         self.status_phase = 0
         self.shot_active = False
@@ -854,6 +856,8 @@ class ScaleRunner:
             self.paired_name = str(c.get("paired_name", "") or "").strip()
             ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
             self.learned_loss_ml = ll if 15.0 <= ll <= 120.0 else 0.0
+            ll_sd = float(c.get("learned_loss_sd_ml", 0.0) or 0.0)
+            self.learned_loss_sd_ml = ll_sd if 15.0 <= ll_sd <= 120.0 else 0.0
             fg = float(c.get("hub_flow_gain", 1.0) or 1.0)
             self.hub_flow_gain = fg if 0.70 <= fg <= 1.30 else 1.0
         except Exception:
@@ -876,6 +880,7 @@ class ScaleRunner:
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
                         "learned_loss_ml": round(self.learned_loss_ml, 1),
+                        "learned_loss_sd_ml": round(self.learned_loss_sd_ml, 1),
                         "hub_flow_gain": round(self.hub_flow_gain, 4),
                     },
                     f,
@@ -993,14 +998,26 @@ class ScaleRunner:
             self.last_weight_ts = ts
             self.last_connected_ts = ts
 
+    @staticmethod
+    def _basket_hs_extra_ml(d: int) -> float:
+        return float(((58 - d) * 4 + 1) // 3) if 45 <= d <= 57 else 0.0
+
+    def _is_stepdown_locked(self) -> bool:
+        return 45 <= self.basket_mm <= 57
+
+    def _active_learned_loss_locked(self) -> float:
+        return self.learned_loss_sd_ml if self._is_stepdown_locked() else self.learned_loss_ml
+
     def _effective_loss_prior_locked(self) -> float:
-        if 15.0 <= self.learned_loss_ml <= 120.0:
-            return self.learned_loss_ml
+        ll = self._active_learned_loss_locked()
+        if 15.0 <= ll <= 120.0:
+            return ll
         if 15.0 <= self.you_loss_ml <= 120.0:
             return self.you_loss_ml
+        hs = self._basket_hs_extra_ml(self.basket_mm)
         if self.you_dose_g >= 7.0:
-            return max(15.0, min(120.0, self.you_dose_g * 2.0 + 8.0))
-        return 44.0
+            return max(15.0, min(120.0, self.you_dose_g * 2.0 + 8.0 + hs))
+        return 44.0 + hs
 
     def _effective_c_locked(self) -> float:
         return self.you_c_ml_per_bar if 0.1 <= self.you_c_ml_per_bar <= 3.0 else 0.8
@@ -1012,7 +1029,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.16",
+                "version": "1.3.17",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1033,6 +1050,8 @@ class ScaleRunner:
                 "you_loss_ml": round(self.you_loss_ml, 1),
                 "you_c_ml_per_bar": round(self.you_c_ml_per_bar, 2),
                 "learned_loss_ml": round(self.learned_loss_ml, 1),
+                "learned_loss_sd_ml": round(self.learned_loss_sd_ml, 1),
+                "basket_mm": self.basket_mm,
                 "hub_flow_gain": round(self.hub_flow_gain, 4),
                 "opv_warn": self.opv_warn,
                 "last_loss_ml": round(self.last_loss_ml, 1),
@@ -1094,7 +1113,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.16",
+            "version": "1.3.17",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -1115,6 +1134,8 @@ class ScaleRunner:
             },
             "calibration": {
                 "learned_loss_ml": snap["learned_loss_ml"],
+                "learned_loss_sd_ml": snap["learned_loss_sd_ml"],
+                "basket_mm": snap["basket_mm"],
                 "hub_flow_gain": snap["hub_flow_gain"],
                 "you_dose_g": snap["you_dose_g"],
                 "you_c_ml_per_bar": snap["you_c_ml_per_bar"],
@@ -1190,6 +1211,9 @@ class ScaleRunner:
         with self.lock:
             if 20000 <= kt <= 20120:
                 self.you_dose_g = (kt - 20000) / 2.0
+            elif 22000 <= kt <= 22999:
+                d_idx = (kt - 22000) >> 6
+                self.basket_mm = (44 + d_idx) if 1 <= d_idx <= 13 else 0
             elif 24000 <= kt <= 25500:
                 tg = (kt - 24000) / 10.0
                 self.you_target_g = tg if tg >= 5.0 else 0.0
@@ -1666,18 +1690,21 @@ class ScaleRunner:
             if self._shot_end_v_ml >= 25.0 and settled_g >= 10.0 and self._shot_end_v_ml > settled_g:
                 obs_loss = round(self._shot_end_v_ml - settled_g, 1)
                 self.last_loss_ml = obs_loss
+                is_sd = self._is_stepdown_locked()
+                cur_loss = self.learned_loss_sd_ml if is_sd else self.learned_loss_ml
                 dose_eff = self.you_dose_g if self.you_dose_g >= 7.0 else 18.0
-                abs_hi = dose_eff * 2.5 + 45.0
-                leak_thr = max(75.0, (self.learned_loss_ml + 25.0) if self.learned_loss_ml >= 15.0 else abs_hi)
+                abs_hi = dose_eff * 2.5 + 45.0 + self._basket_hs_extra_ml(self.basket_mm)
+                leak_thr = max(75.0, (cur_loss + 25.0) if cur_loss >= 15.0 else abs_hi)
                 if self._shot_end_v_ml >= 40.0 and obs_loss >= leak_thr:
                     opv_warn = True
                     self.opv_warn = True
                 elif settled_g >= 15.0 and 15.0 <= obs_loss <= 120.0:
                     self.opv_warn = False
-                    if self.learned_loss_ml < 15.0:
-                        self.learned_loss_ml = round(obs_loss, 1)
+                    new_l = round(obs_loss, 1) if cur_loss < 15.0 else round(0.7 * cur_loss + 0.3 * obs_loss, 1)
+                    if is_sd:
+                        self.learned_loss_sd_ml = new_l
                     else:
-                        self.learned_loss_ml = round(0.7 * self.learned_loss_ml + 0.3 * obs_loss, 1)
+                        self.learned_loss_ml = new_l
                     cfg_dirty = True
             if cfg_dirty:
                 self._save_cfg()
@@ -2746,7 +2773,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.16" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.3.17" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2831,7 +2858,34 @@ def run_self_test() -> int:
     assert rb2._scale_is_live_locked(202.5, stale_s=4.0) is True
     assert rb2._scale_is_live_locked(204.5, stale_s=4.0) is False
 
-    print(f"PASS acaia_bbw_bridge v1.3.16 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 FE40/Umbra/Onyx/Cosmo/Pyxis2 + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml)")
+    # Test P: Stepdown Basket Mode (v1.3.17) isolates learned_loss_sd_ml from 58 mm learned_loss_ml & adds +12 ml void at 49 mm
+    cfg_sd = "/tmp/_test_bbw_stepdown.json"
+    if os.path.exists(cfg_sd):
+        os.remove(cfg_sd)
+    rsd = ScaleRunner("127.0.0.1", cfg_sd)
+    rsd.you_dose_g = 18.0
+    rsd.learned_loss_ml = 44.0
+    rsd.basket_mm = 49
+    assert abs(rsd._effective_loss_prior_locked() - 56.0) < 0.1, f"49mm default prior expected 56.0, got {rsd._effective_loss_prior_locked()}"
+    rsd.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
+    rsd.update_weight(0.0, now=600.0)
+    rsd.ingest_you_runtime(600.0, True, True, 1, 3, vol_ml=0.0, p_bar=8.6)
+    for w_st, t_st in ((10.0, 608.0), (20.0, 614.0), (30.0, 620.0), (40.0, 624.0), (45.0, 628.0)):
+        rsd.update_weight(w_st, now=t_st)
+        rsd.step_bbw_sample(t_st, w_st, scale_live=True)
+    rsd.ingest_you_runtime(628.1, True, True, 1, 3, vol_ml=102.0, p_bar=6.0)
+    rsd.update_weight(45.0, now=629.2)
+    rsd.ingest_you_runtime(628.5, True, False, 0, 0)
+    rsd.ingest_you_runtime(629.0, True, False, 0, 0)
+    assert rsd.ingest_you_runtime(629.5, True, False, 0, 0) == "ended"
+    rsd.update_weight(45.0, now=633.5)
+    s_sd = rsd.step_settle_sample(633.5, 45.0)
+    assert s_sd is not None and s_sd["opv_warn"] is False
+    assert abs(rsd.learned_loss_sd_ml - 57.0) < 0.2 and abs(rsd.learned_loss_ml - 44.0) < 0.1, "Stepdown leaked into 58mm EMA!"
+    rsd.basket_mm = 0
+    assert abs(rsd._effective_loss_prior_locked() - 44.0) < 0.1
+
+    print(f"PASS acaia_bbw_bridge v1.3.17 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 + Stepdown 49mm isolated loss + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 

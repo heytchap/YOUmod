@@ -97,11 +97,16 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.5c`
+## Download & Build YOUmod `v0.6.6`
 
-*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.58` + `image.bin` Display `v0.6.5c`; if already on `v0.6.5b`, flashing `Midi.bin` alone delivers the Airbag fix). **ScaleRunner `v1.3.16`** upgrades Acaia support to official [Acaia Open Protocol v1.0](https://github.com/acaia/AcaiaSDK) (`127/127` official vectors — adds Umbra/Umbra Duo, Onyx, Cosmo, Pyxis2 via `FE40` service, live battery %, 1 s Identify retry, oz→g conversion, and `PROCHBT`-only heartbeat) — 12 protocols total ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS REQUIRED** (`Midi.bin` Power `12.59` + `image.bin` Display `v0.6.6`). **ScaleRunner `v1.3.17`** adds Stepdown Basket Mode isolated learned water loss (building on `v1.3.16` official [Acaia Open Protocol v1.0](https://github.com/acaia/AcaiaSDK) `127/127` vector compliance — Umbra/Umbra Duo, Onyx, Cosmo, Pyxis2 via `FE40`, live battery %, 12 BLE scale protocols total) ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.5c` (Power `12.58` + Display `v0.6.5c`):**
+**What's new in `v0.6.6` — Stepdown Basket Mode (Power `12.59` + Display `v0.6.6` + ScaleRunner `v1.3.17`):**
+- **On-the-Fly Stepdown Basket Physics Scaling (Power `12.59`):** Switch seamlessly between standard `58 mm` baskets and `45–57 mm` stepdown baskets (`49 mm`, `51 mm`, `53 mm`, `54 mm`, etc.) without duplicating or editing any of your 47 presets or custom profiles. Power `12.59` scales all espresso `M_FLOW` targets and `M_PRESSURE` flow limiters live by cross-sectional area ($D^2 / 58^2 = D^2 / 3364$, e.g. `0.71×` for `49 mm`), preserving a safe `2.0 ml/s` Stage 0 fill/wetting floor and fully exempting `M_PULSE` pour-over profiles. Switching back to `58 mm` restores 100% 1:1 behavior immediately.
+- **Stepdown Setup Sheet, Deep Petrol Top Status Bar & 1-Tap Quick Shortcut (Display `v0.6.6`):** Configure basket diameter (`45–57 mm`), Stepdown dose (`10–25 g`), and Stepdown yield (`20–80 g`) with live flow-factor readout and a 1-tap **`Match 58mm ratio`** helper under **`Settings → Brewing → Basket` / `Stepdown setup`**. Whenever Stepdown Mode is active, a full-width **Deep Petrol (`#1C4959`)** top status bar reading **`Stepdown mode`** (`stepdown mode` in Poster UI) spans Home, Overview, and Library — tapping the center label opens the Stepdown Setup Sheet directly and returns straight back to your screen on **`Done`** or **`Use 58mm`**. Live Shot displays a matching petrol diameter badge (e.g. `49mm`) in the top-right header.
+- **Live Scaled Simulator, Isolated Water Loss & Normalized Shot Coach (Display `v0.6.6` + ScaleRunner `v1.3.17`):** Profile Overview curves and stage flow readouts reflect scaled flow live; Stepdown learned water loss is stored independently from your 58 mm per-profile EMA on both Display and **ScaleRunner `v1.3.17`** (so swapping baskets never corrupts 58 mm calibration or triggers false OPV alerts); and Shot Coach normalizes puck resistance and flow thresholds per recorded shot by $D^2 / 3364$.
+
+**Included from `v0.6.5c` (Power `12.58` + Display `v0.6.5c`):**
 - **Puck Airbag v1 / v2 Acute-Fracture Tuning (Power `12.58`):** Eliminates false `Airbag v1/v2` triggers during smooth, healthy unimodal puck erosion (e.g., soluble medium roasts on high-uniformity flat burrs climbing smoothly from `~1.1 → 3.2 ml/s` over `8–12 s` at `9.0 → 7.6 bar`). Replaced the slow sliding baseline with an acute short-window fracture detector comparing live flow & puck resistance against the `1.2 s` baseline centered `1.7 s` earlier — smooth unimodal erosion (`+0.20..+0.42 ml/s/s`) **never** false-triggers, while genuine acute channeling fissures (`ΔQ >= +1.1 ml/s` AND `R < 58%` over `1.7 s` at steady/declining `P >= 4.5 bar`) still trigger Airbag v1/v2 rescue cleanly within `~0.5–0.8 s`.
 - **Display `v0.6.5c` Pairing:** Updates `System info` and `EXPECTED_PWR_REV` for Power `12.58` (all `v0.6.5b` Live Shot Intervention Toasters & Shot Notifications Setting included).
 
@@ -228,8 +233,8 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.5b`, `1,597,840 B`): `16f87149d6520d246451a703a7924880e339c2a73ddf05e5b69e64fdaf7db3a5`
-   - **Power `Midi.bin`** (`P3.10 v2 12.57`, `97,584 B`): `e97894f8ff55b89bdfbfd204e707c4286beaf502238914aac7c56adaf2d2d1c4`
+   - **Display `image.bin`** (`YOUmod v0.6.6`, `1,597,568 B`): `58d28c5023f45767c0035cdb4901cd708f4341ba3539f31c718a6a6f302ef30e`
+   - **Power `Midi.bin`** (`P3.10 v2 12.59`, `98,112 B`): `b77e1031ddf368d8917a28b056aa5454a10c6311785fe715fdb70ebc7c28c87b`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
