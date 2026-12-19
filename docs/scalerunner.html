@@ -285,7 +285,7 @@
       <h3>1. 12-Protocol Instant-Stop BLE ScaleRunner (v1.3.17)</h3>
       <ul>
         <li>Supports <strong>12 BLE scale protocols</strong> at <strong>10 Hz</strong>: <strong>Acaia Open Protocol v1.0</strong> (Lunar Classic/2021, Pearl/Pearl S, Pyxis/Pyxis2, Cinco, Cosmo, Onyx, <strong>Umbra / Umbra Duo</strong>), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Varia AKU</strong> (Mini/Micro/Pro/Plus), <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Stepdown Basket Mode Isolated Learned Loss (v1.3.17):</strong> Decodes active basket diameter (<code>45&ndash;57 mm</code>) live from YOUmod Power <code>12.59</code> TDM telemetry and maintains an independent Stepdown learned water-loss EMA (<code>learned_loss_sd_ml</code>, seeded with a physics-adjusted headspace prior) separate from your 58 mm EMA &mdash; so swapping between 58 mm and 49/51 mm stepdown baskets never corrupts volumetric fallback or triggers false OPV/high-loss alerts.</li>
+        <li><strong>Stepdown &amp; 41 mm LM1 Basket Mode Isolated Learned Loss (v1.3.17):</strong> Decodes active basket diameter (<code>41&ndash;57 mm</code>, including 41 mm LM1 singles) live from YOUmod Power <code>12.59</code> TDM telemetry and maintains an independent Stepdown learned water-loss EMA (<code>learned_loss_sd_ml</code>, seeded with a physics-adjusted headspace prior) separate from your 58 mm EMA &mdash; so swapping between 58 mm, 49/51 mm stepdown, and 41 mm LM1 baskets never corrupts volumetric fallback or triggers false OPV/high-loss alerts.</li>
         <li><strong>Official Acaia Open Protocol v1.0 Compliance (v1.3.16):</strong> Verified <code>127/127</code> against Acaia's official open test vectors (<a href="https://github.com/acaia/AcaiaSDK" target="_blank" rel="noopener"><code>acaia/AcaiaSDK</code></a>). Adds the 3rd Acaia GATT service (<code>0000FE40-...</code> for <strong>Umbra / Umbra Duo, Onyx, Cosmo, Pyxis2</strong>), all 14 official model prefixes, ATT MTU <code>247</code> negotiation, <code>1 s</code> Identify retry until first frame (eliminates silent connects), <code>PROCHBT</code>-only <code>2.0 s</code> heartbeat, automatic ounces&rarr;grams conversion, Cinco/Pyxis status-unit decimals, Key/Battery/4-byte Onyx timer event parsing, and live <strong>scale battery %</strong> in the web UI &amp; diagnostics.</li>
         <li><strong>Live-Scale Priority Over Unanchored Volumetric Fallback (v1.3.15):</strong> Fixes premature stops on long-bloom / high-retention profiles (such as <em>Bloomy Double</em>) where a brief pre-drip BLE pause or shot-start Auto-Tare delay could fall back to unanchored <code>PredictedPrior</code> (<code>V_in &minus; offset</code>) and lock out the real connected scale. Real live BLE readings now always override unanchored <code>PredictedPrior</code> (reserving the <code>&plusmn;5 g</code> auto-tare reconnect guard strictly for anchored mid-pour models), adds a <code>4.0 s</code> pre-drip connected grace window during bloom/tare, and latches freshly auto-tared <code>~0.0 g</code> scales up to <code>10 s</code> into the shot.</li>
         <li><strong>Coexistence-Hardened Auto-Tare &amp; 350 g Pour-Over BBW (v1.3.13):</strong> Gives NimBLE a <code>60 ms</code> radio-quiet head start on ESP32-S3's shared 2.4 GHz antenna before firing shot-start HTTP sync, resets retry timing post-HTTP with up to <code>2&times;</code> pre-drip retries (<code>450 ms</code> &amp; <code>900 ms</code> before first drops) plus BLE write retry, decodes extended Power <code>12.54</code> targets up to <strong><code>350 g</code></strong> (covering Pour-Over &amp; final-stage weight exits), and raises manual Target Override to <code>350 g</code>. Includes all <code>v1.3.12</code> auto-tare fixes (<code>500 ms</code> idle polling, mutex/<code>WRITE</code> fallback, Decent counter+XOR, Python parity, and <code>tare_attempts/ok/fail</code> diagnostics).</li>
@@ -346,7 +346,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin (1,082,752 B) SHA-256: 55a6265d9532c31f048b3676135f339cd7fca7f84498db228c82fc9073ffb8f3<br>
+        firmware.bin (1,082,768 B) SHA-256: 609fd6dde01afb8197e203bef654481e3179a173e8e08d530f2d426177c7370d<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
         boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
@@ -450,7 +450,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py (153,575 B) SHA-256: a348031be1d037e522f88945a89c94fc12539cd2f3f00a817f7d5b9dc7475ce9<br>
+      youmod_scalerunner.py (154,127 B) SHA-256: 9847c5adc52d619ac11da88c3bac806ddbabb28714f2cb77107f8bab2596b52c<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>

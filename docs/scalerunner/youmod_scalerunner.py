@@ -1000,10 +1000,10 @@ class ScaleRunner:
 
     @staticmethod
     def _basket_hs_extra_ml(d: int) -> float:
-        return float(((58 - d) * 4 + 1) // 3) if 45 <= d <= 57 else 0.0
+        return float(((58 - d) * 4 + 1) // 3) if 41 <= d <= 57 else 0.0
 
     def _is_stepdown_locked(self) -> bool:
-        return 45 <= self.basket_mm <= 57
+        return 41 <= self.basket_mm <= 57
 
     def _active_learned_loss_locked(self) -> float:
         return self.learned_loss_sd_ml if self._is_stepdown_locked() else self.learned_loss_ml
@@ -1015,7 +1015,7 @@ class ScaleRunner:
         if 15.0 <= self.you_loss_ml <= 120.0:
             return self.you_loss_ml
         hs = self._basket_hs_extra_ml(self.basket_mm)
-        if self.you_dose_g >= 7.0:
+        if self.you_dose_g >= 6.0:
             return max(15.0, min(120.0, self.you_dose_g * 2.0 + 8.0 + hs))
         return 44.0 + hs
 
@@ -1211,9 +1211,9 @@ class ScaleRunner:
         with self.lock:
             if 20000 <= kt <= 20120:
                 self.you_dose_g = (kt - 20000) / 2.0
-            elif 22000 <= kt <= 22999:
+            elif 22000 <= kt <= 23199:
                 d_idx = (kt - 22000) >> 6
-                self.basket_mm = (44 + d_idx) if 1 <= d_idx <= 13 else 0
+                self.basket_mm = (44 + d_idx) if 1 <= d_idx <= 13 else (27 + d_idx) if 14 <= d_idx <= 17 else 0
             elif 24000 <= kt <= 25500:
                 tg = (kt - 24000) / 10.0
                 self.you_target_g = tg if tg >= 5.0 else 0.0
@@ -2884,6 +2884,15 @@ def run_self_test() -> int:
     assert abs(rsd.learned_loss_sd_ml - 57.0) < 0.2 and abs(rsd.learned_loss_ml - 44.0) < 0.1, "Stepdown leaked into 58mm EMA!"
     rsd.basket_mm = 0
     assert abs(rsd._effective_loss_prior_locked() - 44.0) < 0.1
+    # 41 mm LM1 single (6.0g..7.5g): +23 ml void prior & d_idx=14..17 decode
+    for kt_val, exp_mm in ((22324, 49), (22900, 41), (23092, 44), (22004, 0)):
+        di = (kt_val - 22000) >> 6
+        bm = (44 + di) if 1 <= di <= 13 else (27 + di) if 14 <= di <= 17 else 0
+        assert bm == exp_mm, f"keyTea {kt_val}: expected {exp_mm}, got {bm}"
+    rsd.basket_mm = 41
+    rsd.learned_loss_sd_ml = 0.0
+    rsd.you_dose_g = 7.5
+    assert abs(rsd._effective_loss_prior_locked() - (7.5 * 2.0 + 8.0 + 23.0)) < 0.1
 
     print(f"PASS acaia_bbw_bridge v1.3.17 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 + Stepdown 49mm isolated loss + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0

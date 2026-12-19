@@ -81,7 +81,7 @@ YOUmod uses modern touchscreen gestures across the whole interface:
 
 ### Top Status Bar
 - **Clock (top-left):** Shows current time in 24-hour or 12-hour format. Tap to jump to **Wi-Fi & Scale** settings.
-- **Stepdown Basket Mode banner (center, when active):** When a `45–57 mm` stepdown basket is active, the entire top bar turns **Deep Petrol** (`#1C4959`) and reads **`Stepdown mode`** (`stepdown mode` in Poster UI). **Tap the center label** from Home, Overview, or Library to jump straight into the **Stepdown Setup Sheet** and return cleanly on **Done** or **Use 58mm**.
+- **Stepdown Basket Mode banner (center, when active):** When a `41–57 mm` stepdown or LM1 single basket is active, the entire top bar turns **Deep Petrol** (`#1C4959`) and reads **`Stepdown mode`** (`stepdown mode` in Poster UI). **Tap the center label** from Home, Overview, or Library to jump straight into the **Stepdown Setup Sheet** and return cleanly on **Done** or **Use 58mm**.
 - **Top bar long-press:** Long-press to cycle between **4 Quick slots**, **Profile slide**, and **Swipe Carousel**.
 - **Wi-Fi & Scale icons (top-right):** Green = connected, Amber = enabled/disconnected, Dim = off. Turns into a red **alarm badge** if any machine alarm is active — tap it to open **Alarms**.
 
@@ -247,11 +247,14 @@ Six intelligent helpers built into the brew engine — tap any row to read what 
 5. **Equilibrium bloom:** Automatically ends a zero-flow bloom stage once puck pressure flattens out.
 6. **Headspace latch & Warm flush:** Headspace latch trims volumetric stop (`±5 ml`) for basket/dose headspace; **Warm flush** offers a closed-loop warm flush on Preheat if the grouphead is > 1.5 °C cool.
 
-### Stepdown Basket Mode (`Settings → Brewing → Basket` & `Stepdown setup`)
-Switch between standard `58 mm` baskets and `45–57 mm` stepdown baskets (`49 mm`, `51 mm`, `53 mm`, `54 mm`, etc.) without duplicating or editing any profiles:
-- **Live Physics Scaling:** Power `12.59` automatically scales espresso `Flow` targets and `Pressure` flow limiters by cross-sectional area ($D^2 / 3364$, e.g. `0.71×` at `49 mm`), preserving a `2.0 ml/s` Stage 0 wetting floor and exempting `Pulse` pour-over profiles.
-- **Stepdown Setup Sheet:** Set basket diameter (`45–57 mm`), Stepdown dose (`10–25 g`), and Stepdown yield (`20–80 g`) with live flow-factor readout and a 1-tap **`Match 58mm ratio`** helper.
-- **Isolated Water Loss & Normalized Shot Coach:** Stepdown learned water loss is stored separately from your 58 mm per-profile EMA (on both Display and ScaleRunner `v1.3.17`), and Shot Coach automatically normalizes puck resistance and flow thresholds per shot by $D^2 / 3364$.
+### Stepdown & 41 mm LM1 Single Basket Mode (`Settings → Brewing → Basket` & `Stepdown setup`)
+Switch between standard `58 mm` baskets, `41 mm` LM1 singles (`6.0–25.0 g` dose, `12–120 g` yield), and `45–57 mm` stepdown baskets (`49 mm`, `51 mm`, `53 mm`, `54 mm`, etc.) without duplicating or editing any profiles:
+- **Two Physics Scaling Modes:**
+  - **`Hold time`** *(Mode B — default, re-grind)*: scales extraction flow by $k_M = \text{dose}_{\text{sd}} / \text{dose}_{58}$ so shot duration matches your 58 mm double.
+  - **`Keep grind`** *(Mode A — zero dial change)*: scales extraction flow by $k_A / k_L = k_A^2 / k_M$ and extraction stage times & linear ramps by $k_L^2$ so you can pull a `7.5 g` 41 mm LM1 single on your exact 58 mm double grind (falls back to Pure Area $D^2/3364$ if dose is `Off`).
+  - Stage 0 fill stays unscaled (`1.0×`) for tall LM1 upper chambers (`+23 ml` void), Stage 1+ volume & weight exits scale by $k_M$, and `Pulse` pour-over profiles are 100% exempt.
+- **Stepdown Setup Sheet:** Toggle **`Hold time`** | **`Keep grind`**, set diameter (`41–57 mm`), Stepdown dose (`6.0–25.0 g`), and Stepdown yield (`12–120 g`) with live `Q` & `T` factor readout and a 1-tap **`Match 58mm ratio`** helper.
+- **Isolated Water Loss & Normalized Shot Coach:** Stepdown learned water loss is stored separately from your 58 mm per-profile EMA (on both Display and ScaleRunner `v1.3.17`), and Shot Coach, Auto-Dial-In, and Puck Airbag normalize puck resistance ($R_{\text{eq}} = R \cdot q_{\text{pct}} / 100$) and flow thresholds per shot across both modes.
 
 ### Brew-by-Weight (Bluetooth Scales & ScaleRunner)
 YOUmod supports **zero-hardware-mod Brew-by-Weight** (`±0.5 g` stop accuracy) across **12 BLE scale protocols** (Acaia Open Protocol v1.0 incl. Lunar/Pearl/Pyxis/Cinco/Cosmo/Onyx/Umbra, Bookoo, Felicita, Decent Scale, Timemore, DiFluid, Varia AKU, Eureka, Skale 2, Hiroia Jimmy):
@@ -269,7 +272,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 | Setting | Options / Range | What It Does |
 | --- | --- | --- |
 | **Pro mode** | Sub-page | Enable Pro mode, Grinder burrs, Roast level, Global dose, Global output, Volumetric, Water offset, Override profiles, Per-profile learn. |
-| **Basket / Stepdown setup** | `58 mm` / `Stepdown (45–57 mm)` | Switch between standard 58 mm and on-the-fly $D^2 / 3364$ stepdown basket scaling with dedicated diameter, dose, yield, and 1-tap `Match 58mm ratio` sheet. |
+| **Basket / Stepdown setup** | `58 mm` / `Stepdown (41–57 mm)` | Switch between 58 mm, 41 mm LM1 single, and 45–57 mm stepdown baskets with `Hold time` (Mode B) or `Keep grind` (Mode A) scaling, dose (`6.0–25.0 g`), yield (`12–120 g`), and 1-tap `Match 58mm ratio`. |
 | **Smart Brew** | Sub-menu (6 helpers) | Pump calibration, Auto-dial-in, Puck airbag, Airbag v2 reset, Equilibrium bloom, Headspace latch, Warm flush. |
 | **Purge duration** | `2–10 s` *(default `3 s`)* | Duration of the manual Purge flush on Home. |
 | **Profile temperature** | `ON` / `OFF` | Lets profiles set their own brew temperature (triggers Preheat / Cool flush helper). |
