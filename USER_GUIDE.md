@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.6a`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.60)`** + optional ScaleRunner **`v1.3.17`**
+> **Current Firmware:** Display **`YOUmod v0.6.6b`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.60)`** + optional ScaleRunner **`v1.3.17`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.6a** and `Power` shows **P3.10 v2 (12.60)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.6b** and `Power` shows **P3.10 v2 (12.60)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -47,7 +47,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.6.6a**
+   - `Firmware`: **YOUmod v0.6.6b**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.60)**
 
@@ -252,8 +252,8 @@ Switch between standard `58 mm` baskets, `41 mm` LM1 singles (`6.0–25.0 g` dos
 - **Two Physics Scaling Modes:**
   - **`Hold time`** *(Mode B — default, re-grind)*: scales extraction flow by $k_M = \text{dose}_{\text{sd}} / \text{dose}_{58}$ so shot duration matches your 58 mm double.
   - **`Keep grind`** *(Mode A — zero dial change)*: scales extraction flow by $k_A / k_L = k_A^2 / k_M$ and extraction stage times & linear ramps by $k_L^2$ so you can pull a `7.5 g` 41 mm LM1 single on your exact 58 mm double grind (falls back to Pure Area $D^2/3364$ if dose is `Off`).
-  - Stage 0 fill stays unscaled (`1.0×`) for tall LM1 upper chambers (`+23 ml` void), Stage 1+ volume & weight exits scale by $k_M$, and `Pulse` pour-over profiles are 100% exempt.
-- **Stepdown Setup Sheet:** Toggle **`Hold time`** | **`Keep grind`**, set diameter (`41–57 mm`), Stepdown dose (`6.0–25.0 g`), and Stepdown yield (`12–120 g`) with live `Q` & `T` factor readout and a 1-tap **`Match 58mm ratio`** helper.
+  - Stage 0 fill stays unscaled (`1.0×`) for tall LM1 upper chambers (`+13 ml` void @ 41 mm, `+7 ml` @ 49 mm), Stage 1+ volume & weight exits scale by $k_M$, and `Pulse` pour-over profiles are 100% exempt.
+- **Stepdown Setup Sheet:** Toggle **`Hold time`** | **`Keep grind`**, set diameter (`41–57 mm`), Stepdown dose (`6.0–25.0 g`), and Stepdown yield (`12–120 g`) with live `Q` & `T` factor readout, `Est loss` / `Learned` water-loss indicator (anchored to your learned 58 mm baseline before Shot #1), and a 1-tap **`Match 58mm ratio`** helper.
 - **Isolated Water Loss & Normalized Shot Coach:** Stepdown learned water loss is stored separately from your 58 mm per-profile EMA (on both Display and ScaleRunner `v1.3.17`), and Shot Coach, Auto-Dial-In, and Puck Airbag normalize puck resistance ($R_{\text{eq}} = R \cdot q_{\text{pct}} / 100$) and flow thresholds per shot across both modes.
 
 ### Brew-by-Weight (Bluetooth Scales & ScaleRunner)
