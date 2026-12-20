@@ -97,11 +97,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.6b`
+## Download & Build YOUmod `v0.6.6c`
 
-*Update scope: **DISPLAY ONLY from `v0.6.6a`** (`image.bin` Display `v0.6.6b`; Power `12.60` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6` or Stock** (`Midi.bin` Power `12.60` + `image.bin` Display `v0.6.6b`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY from `v0.6.6a` / `v0.6.6b`** (`image.bin` Display `v0.6.6c`; Power `12.60` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6` or Stock** (`Midi.bin` Power `12.60` + `image.bin` Display `v0.6.6c`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.6b` — Stepdown Shot #1 Loss Prior Tuning (Display `v0.6.6b`; Power `12.60` unchanged):**
+**What's new in `v0.6.6c` — Quick Stepdown Top-Bar Shortcut & Bar Color Picker (Display `v0.6.6c`; Power `12.60` unchanged):**
+- **Invisible 58 mm Top-Bar Quick Shortcut to Stepdown Mode:** In `58 mm` mode, the top status bar stays 100% visually clean — zero clutter for 58 mm-only users. Tapping the empty center of the top bar on Home, Profile Overview, or Library opens the Stepdown Setup Sheet directly with **`Cancel` | `Stepdown`** buttons (zero collision with Clock, Energy, Wi-Fi/Tank, Overview `(i)`, Alarms, or long-press layout switching); tapping `Cancel` or `<` restores `58 mm` cleanly without altering 58 mm dose or yield.
+- **Selectable Stepdown Bar Color (`Settings → Display → Stepdown bar`):** New color picker right below `Accent` with a live `24 px` preview strip and 6 curated high-contrast bar colors (**`Petrol`** default `#1C4959`, **`Cobalt`**, **`Forest`**, **`Burgundy`**, **`Copper`**, and **`Slate`**), applied across the Home/Overview/Library top bar and the Live Shot diameter badge, and persisted across reboots.
+
+**Included from `v0.6.6b` — Stepdown Shot #1 Loss Prior Tuning (Display `v0.6.6b`; Power `12.60` unchanged):**
 - **Tighter Stepdown Headspace Void Prior:** Refined the Stepdown headspace water-loss prior from `+23 ml` @ `41 mm` / `+12 ml` @ `49 mm` to **`+13 ml` @ `41 mm` / `+7 ml` @ `49 mm` / `+5 ml` @ `51 mm`** (`((58 - d) * 3 + 2) / 4`), matching real wet headspace without overshooting Shot #1 volumetric stops.
 - **Learned 58 mm Baseline Anchoring for Unlearned Stepdown Shots:** Before your first Stepdown shot learns its own dedicated `bsk_loss` EMA, Display now anchors the Stepdown Shot #1 water-loss prior to your learned 58 mm baseline (subtracting the dose reduction and adding the Stepdown headspace void, e.g. `48 ml @ 18 g → 43 ml @ 9 g 41 mm`), with a clean unanchored fallback when no 58 mm baseline exists yet. Display pushes the effective loss to Power `12.60` and ScaleRunner automatically over link reg `0x4224` (zero Power-board flash required).
 - **`Learned` vs `Est loss` Status Indicator:** The Stepdown Setup Sheet summary card now shows **`Learned XXml`** once calibrated on your scale vs **`Est loss XXml`** while using the Shot #1 prior.
@@ -242,9 +246,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.6b`, `1,597,792 B`): `1fe64d1b0fab5e402d1fd7fc1a87503d7335fd37b234085323e876739c7a70ef`
+   - **Display `image.bin`** (`YOUmod v0.6.6c`, `1,598,944 B`): `b6cca3ac73cb04decdfad65871d58d0407c9bcb2f13371e61ade67cac16f18b9`
    - **Power `Midi.bin`** (`P3.10 v2 12.60`, `98,304 B`): `ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41`
-4. Copy `image.bin` (if already on `v0.6.6a`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Copy `image.bin` (if already on `v0.6.6a` or `v0.6.6b`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

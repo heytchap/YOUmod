@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.6b",
+  "latest": "v0.6.6c",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.6c",
+      "date": "2026-12-20",
+      "scope": "DISPLAY ONLY from v0.6.6a/v0.6.6b (Display v0.6.6c; Power 12.60 unchanged); BOTH BOARDS REQUIRED from <= v0.6.6 or Stock; ScaleRunner v1.3.17 unchanged from v0.6.6",
+      "display": {
+        "label": "Display YOUmod v0.6.6c (D2.13 smooth2)",
+        "patch": "patches/v0.6.6c/display_v0.6.6c.ympatch",
+        "sha256": "b6cca3ac73cb04decdfad65871d58d0407c9bcb2f13371e61ade67cac16f18b9",
+        "size": 1598944
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.60",
+        "patch": "patches/v0.6.6c/power_12.60.ympatch",
+        "sha256": "ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41",
+        "size": 98304
+      },
+      "highlights": [
+        "Invisible 58 mm Top-Bar Quick Shortcut to Stepdown Mode (Display v0.6.6c): keeps the top status bar 100% visually clean in 58 mm mode while letting you tap the empty center of the top bar on Home, Profile Overview, or Library to jump straight into the Stepdown Setup Sheet with Cancel | Stepdown buttons (zero collision with Clock, Energy, Wi-Fi/Tank, Overview (i), Alarms, or long-press layout switching). Tapping Cancel or < restores 58 mm cleanly without touching 58 mm dose or yield.",
+        "Selectable Stepdown Bar Color in Settings -> Display -> Stepdown bar (Display v0.6.6c): new swatch picker right below Accent with a live 24 px status-bar preview strip and 6 curated high-contrast bar colors (Petrol default #1C4959, Cobalt, Forest, Burgundy, Copper, and Slate), applied across the Home/Overview/Library top bar and the Live Shot diameter pill and persisted across reboots.",
+        "Update Scope: DISPLAY ONLY if already on v0.6.6a or v0.6.6b (copy image.bin; Power 12.60 is unchanged). BOTH BOARDS REQUIRED if upgrading from <= v0.6.6 or Stock (copy BOTH Midi.bin Power 12.60 and image.bin Display v0.6.6c). ScaleRunner v1.3.17 is unchanged from v0.6.6."
+      ],
+      "readme": "YOUmod v0.6.6c — DISPLAY ONLY from v0.6.6a/b (Display YOUmod v0.6.6c + unchanged Power P3.10 v2 12.60)\n========================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.6c)  sha256 b6cca3ac73cb04decdfad65871d58d0407c9bcb2f13371e61ade67cac16f18b9\n  Midi.bin   (Power P3.10 v2 12.60)    sha256 ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41\n\nFlash instructions:\n  1. If already on v0.6.6a or v0.6.6b, copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     If upgrading from <= v0.6.6 or Stock, copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.6c, Power P3.10 v2 (12.60).\n"
+    },
     {
       "version": "v0.6.6b",
       "date": "2026-12-19",
