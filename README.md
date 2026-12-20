@@ -97,11 +97,15 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.6c`
+## Download & Build YOUmod `v0.6.6d`
 
-*Update scope: **DISPLAY ONLY from `v0.6.6a` / `v0.6.6b`** (`image.bin` Display `v0.6.6c`; Power `12.60` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6` or Stock** (`Midi.bin` Power `12.60` + `image.bin` Display `v0.6.6c`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.61` + `image.bin` Display `v0.6.6d`; Power-only `Midi.bin` works from `v0.6.6c`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.6c` — Quick Stepdown Top-Bar Shortcut & Bar Color Picker (Display `v0.6.6c`; Power `12.60` unchanged):**
+**What's new in `v0.6.6d` — Mid-Shot Total-Weight Exit Fix (Power `12.61` + Display `v0.6.6d`):**
+- **Preserve Mid-Shot `Total weight` Exits When `Override profiles` Is ON (Power `12.61`):** Fixes a Power-board bug where enabling **`Settings → Brewing → Pro mode → Override profiles: ON`** suppressed `Total weight` exits across **all** stages of a multi-stage profile (preventing mid-shot stage transitions like Stage 4 → Stage 5 on custom 5-stage profiles). `Override profiles: ON` now suppresses `Total weight` strictly on the **final** stage so Global output still owns the final shot stop while mid-shot `Total weight` transitions execute normally (and scale by $k_M$ in Stepdown Mode).
+- **Display `v0.6.6d` Pairing:** Updates `System info`, `EXPECTED_PWR_REV` (`181`), and telemetry version (`33664`) for Power `12.61`.
+
+**Included from `v0.6.6c` — Quick Stepdown Top-Bar Shortcut & Bar Color Picker (Display `v0.6.6c`):**
 - **Invisible 58 mm Top-Bar Quick Shortcut to Stepdown Mode:** In `58 mm` mode, the top status bar stays 100% visually clean — zero clutter for 58 mm-only users. Tapping the empty center of the top bar on Home, Profile Overview, or Library opens the Stepdown Setup Sheet directly with **`Cancel` | `Stepdown`** buttons (zero collision with Clock, Energy, Wi-Fi/Tank, Overview `(i)`, Alarms, or long-press layout switching); tapping `Cancel` or `<` restores `58 mm` cleanly without altering 58 mm dose or yield.
 - **Selectable Stepdown Bar Color (`Settings → Display → Stepdown bar`):** New color picker right below `Accent` with a live `24 px` preview strip and 6 curated high-contrast bar colors (**`Petrol`** default `#1C4959`, **`Cobalt`**, **`Forest`**, **`Burgundy`**, **`Copper`**, and **`Slate`**), applied across the Home/Overview/Library top bar and the Live Shot diameter badge, and persisted across reboots.
 
@@ -246,9 +250,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.6c`, `1,598,944 B`): `b6cca3ac73cb04decdfad65871d58d0407c9bcb2f13371e61ade67cac16f18b9`
-   - **Power `Midi.bin`** (`P3.10 v2 12.60`, `98,304 B`): `ccb8f75e26ad5599a77a781d179311043305e44150ff6afa18587c99a99c3c41`
-4. Copy `image.bin` (if already on `v0.6.6a` or `v0.6.6b`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.6.6d`, `1,598,944 B`): `a10869e749d2be1ecca0308c5d22c2b3498ceb424c973484c1384e5b229d5a38`
+   - **Power `Midi.bin`** (`P3.10 v2 12.61`, `98,288 B`): `e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79`
+4. Copy **BOTH** `Midi.bin` and `image.bin` (or `Midi.bin` alone if already on `v0.6.6c`) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

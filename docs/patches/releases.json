@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.6c",
+  "latest": "v0.6.6d",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,29 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.6d",
+      "date": "2026-12-20",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.61 + Display v0.6.6d); Power-only Midi.bin works from v0.6.6c; ScaleRunner v1.3.17 unchanged from v0.6.6",
+      "display": {
+        "label": "Display YOUmod v0.6.6d (D2.13 smooth2)",
+        "patch": "patches/v0.6.6d/display_v0.6.6d.ympatch",
+        "sha256": "a10869e749d2be1ecca0308c5d22c2b3498ceb424c973484c1384e5b229d5a38",
+        "size": 1598944
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.61",
+        "patch": "patches/v0.6.6d/power_12.61.ympatch",
+        "sha256": "e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79",
+        "size": 98288
+      },
+      "highlights": [
+        "Mid-Shot Total Weight Exit Fix When Override Profiles Is ON (Power 12.61): fixed a Power-board issue where having Settings -> Brewing -> Pro mode -> Override profiles: ON suppressed Total weight exits across ALL stages of a multi-stage profile (blocking mid-shot stage transitions like Stage 4 -> Stage 5). Override profiles: ON now suppresses Total weight strictly on the FINAL stage while mid-shot Total weight transitions run normally (and scale by kM in Stepdown Mode).",
+        "Display v0.6.6d Pairing: updates System info, EXPECTED_PWR_REV (181), and keyTea Display version (33664) for Power 12.61 while keeping all v0.6.6c invisible 58 mm top-bar shortcut & 6-color Stepdown bar picker features.",
+        "Update Scope: BOTH BOARDS RECOMMENDED (copy BOTH Midi.bin Power 12.61 and image.bin Display v0.6.6d to USB root; Power-only Midi.bin works if already on v0.6.6c). ScaleRunner v1.3.17 is unchanged from v0.6.6."
+      ],
+      "readme": "YOUmod v0.6.6d — BOTH BOARDS RECOMMENDED (Power P3.10 v2 12.61 + Display YOUmod v0.6.6d)\n========================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.6d)  sha256 a10869e749d2be1ecca0308c5d22c2b3498ceb424c973484c1384e5b229d5a38\n  Midi.bin   (Power P3.10 v2 12.61)    sha256 e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     (If already on v0.6.6c, Midi.bin alone delivers the Power fix; flashing both keeps System info paired.)\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.6d, Power P3.10 v2 (12.61).\n"
+    },
     {
       "version": "v0.6.6c",
       "date": "2026-12-20",
