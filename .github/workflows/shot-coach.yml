@@ -228,13 +228,17 @@ jobs:
               print(f"Reached max coach replies ({MAX_COACH_REPLIES_PER_THREAD}) for thread #{DISCUSSION_NUMBER}; skipping.")
               sys.exit(0)
 
-          # Double-check triggering comment isn't a coach reply
+          # Double-check triggering comment isn't a coach reply or a maintainer side-comment on another user's thread
           trigger_text = disc["body"] or ""
+          disc_author = ((disc.get("author") or {}).get("login") or "").lower()
           if EVENT_NAME == "discussion_comment" and TRIGGER_COMMENT_ID:
               for c in all_comments:
                   if c["id"] == TRIGGER_COMMENT_ID:
                       if MARKER in c["body"] or c["author"] in ("github-actions", "github-actions[bot]"):
                           print("Trigger comment is from coach; skipping.")
+                          sys.exit(0)
+                      if IS_OWNER and disc_author != REPO_OWNER.lower() and "@shotcoach" not in c["body"].lower():
+                          print("Trigger comment is from repo owner on another user's thread (no @shotcoach tag); skipping.")
                           sys.exit(0)
                       trigger_text = c["body"]
                       break
