@@ -395,6 +395,7 @@ jobs:
 
           image_parts = []
           loaded_count = 0
+          is_text_only_followup = (EVENT_NAME == "discussion_comment" and not latest_urls)
           if EVENT_NAME == "discussion_comment" and latest_urls and initial_urls and latest_urls != initial_urls:
               prior_parts = [p for p in (fetch_image_part(u) for u in initial_urls[:2]) if p]
               new_parts = [p for p in (fetch_image_part(u) for u in latest_urls[:4]) if p]
@@ -407,6 +408,10 @@ jobs:
                   image_parts.extend(new_parts)
                   loaded_count += len(new_parts)
               total_urls = len(initial_urls[:2]) + len(latest_urls[:4])
+          elif is_text_only_followup:
+              # Do NOT re-attach Shot #1 screenshots on a text-only follow-up question,
+              # otherwise the model gets visually anchored back onto Shot #1 and repeats its first reply.
+              total_urls = 0
           else:
               urls_to_load = latest_urls if latest_urls else initial_urls
               for u in urls_to_load:
@@ -415,7 +420,7 @@ jobs:
                       image_parts.append(part)
                       loaded_count += 1
               total_urls = len(urls_to_load)
-          print(f"Attached images loaded: {loaded_count} / {total_urls}")
+          print(f"Attached images loaded: {loaded_count} / {total_urls} (text_only_followup={is_text_only_followup})")
 
           # 4. Load repo knowledge corpus (docs/shot_coach_kb.md + USER_GUIDE.md)
           kb_text = ""
@@ -453,20 +458,27 @@ jobs:
                `<!-- youmod-escalate: concise one-line reason -->`
                (Do NOT include this tag on routine espresso dial-in shots where you are confident.)
 
-          RESPONSE FORMAT (clean GitHub Markdown, concise — aim for ~220–350 words):
-          ### ☕ Gemini Shot Coach
+          RESPONSE FORMAT (clean GitHub Markdown — choose the mode that matches the user's latest message!):
+          - **MODE A — Initial Shot Post OR Follow-Up With a New Shot / New Screenshots:**
+            Use this structured format (~220–350 words):
+            ### ☕ Gemini Shot Coach
 
-          **Curve & Shot Read**
-          - 2–4 crisp bullets analyzing what actually happened in the screenshots/numbers (stage progress, stop badge, pressure/flow shape, puck resistance, any Smart Brew intervention like Airbag v2, or channeling signs).
+            **Curve & Shot Read**
+            - 2–4 crisp bullets analyzing what actually happened in the screenshots/numbers (stage progress, stop badge, pressure/flow shape, puck resistance, any Smart Brew intervention like Airbag v2, or channeling signs).
 
-          **Why It Tasted That Way** *(or **Why It Behaved That Way** if they asked a profile-design or machine-behavior question without tasting notes — never invent taste notes!)*
-          - 1–2 direct sentences tying the extraction/machine physics to their reported cup taste or question.
+            **Why It Tasted That Way** *(or **Why It Behaved That Way** if they asked a profile-design or machine-behavior question without tasting notes — never invent taste notes!)*
+            - 1–2 direct sentences tying the extraction/machine physics to their reported cup taste or question.
 
-          **Try Next**
-          1. **Primary change** (the single highest-leverage step-by-step adjustment with a concrete magnitude: puck prep, grind direction, dose/ratio, temp, Smart Brew setting, or Stage Editor tweak).
-          2. **Secondary tweak (optional)** — at most 1 optional secondary lever so they only change 1–2 variables at a time.
+            **Try Next**
+            1. **Primary change** (the single highest-leverage step-by-step adjustment with a concrete magnitude: puck prep, grind direction, dose/ratio, temp, Smart Brew setting, or Stage Editor tweak).
+            2. **Secondary tweak (optional)** — at most 1 optional secondary lever so they only change 1–2 variables at a time.
 
-          End with a one-line invite to reply in this thread with Shot #2 (and a photo of the next Shot Summary screen) — or 1–2 quick clarifying questions if key details (dose/taste/roast) were missing.
+            End with a one-line invite to reply in this thread with Shot #2 (and a photo of the next Shot Summary screen) — or 1–2 quick clarifying questions if key details (dose/taste/roast) were missing.
+
+          - **MODE B — Text-Only Follow-Up Question (no new shot or screenshots uploaded):**
+            - **NEVER re-summarize or repeat the earlier `Curve & Shot Read`!** The user already read your earlier curve breakdown.
+            - Answer **ONLY the specific question in `=== NEWEST USER FOLLOW-UP ===`** directly, concisely, and accurately (3–6 sentences or short bullets, starting with `### ☕ Gemini Shot Coach`), using the **Official YOUmod User Guide**, **KB Corpus**, and prior thread context.
+            - If the user asks a UI/how-to question (e.g., *"How do I reload the original recipe?"* or *"Option 1 or Option 2?"*), answer that exact question directly without re-diagnosing Shot #1!
 
           ==================== YOUMOD TERMINOLOGY & PHYSICS CORPUS ====================
           {kb_text}
@@ -486,6 +498,12 @@ jobs:
               for c in all_comments[-6:]:
                   role = "Gemini Shot Coach" if MARKER in c["body"] else f"@{c['author']}"
                   thread_lines.append(f"[{role}]:\n{sanitize_user_text(c['body'], 1200)}\n")
+
+          if EVENT_NAME == "discussion_comment":
+              thread_lines.append("=== NEWEST USER FOLLOW-UP (ANSWER THIS SPECIFIC MESSAGE DIRECTLY!) ===")
+              thread_lines.append(f"@{ACTOR_LOGIN}: {sanitize_user_text(trigger_text, 1200)}")
+              if is_text_only_followup:
+                  thread_lines.append("(Note: This is a text-only follow-up with NO new shot/screenshots — use MODE B and do NOT repeat Shot #1's Curve & Shot Read!)")
 
           if matched_profile:
               compact_profile = {
