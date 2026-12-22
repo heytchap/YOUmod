@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.3.17).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.0).
 
 Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
 Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
@@ -735,6 +735,7 @@ class ScaleRunner:
         self.lead_s = 0.7
         self.auto_tune_lead = False
         self.auto_tare = False
+        self.first_drop_adv = False
         self.paired_mac = ""
         self.paired_name = ""
         self.learned_loss_ml = 0.0
@@ -782,6 +783,12 @@ class ScaleRunner:
         self.suggested_lead_s: Optional[float] = None
         self.opv_warn = False
         self.last_loss_ml = 0.0
+        self.opv_slope_mlps = 0.0
+        self.first_drop_ms = 0
+        self._fd_seen = False
+        self._sat_seen = False
+        self._sat_t0 = 0.0
+        self._sat_loss0 = 0.0
         self.last_weight_ts = 0.0
         self.last_connected_ts = 0.0
         self.weight_mode = "offline"  # "live" | "predicted_anchor" | "predicted_prior" | "offline"
@@ -852,6 +859,7 @@ class ScaleRunner:
             self.lead_s = max(0.0, min(3.0, float(c.get("lead_s", 0.7))))
             self.auto_tune_lead = bool(c.get("auto_tune_lead", False))
             self.auto_tare = bool(c.get("auto_tare", False))
+            self.first_drop_adv = bool(c.get("first_drop_adv", False))
             self.paired_mac = str(c.get("paired_mac", "") or "").strip()
             self.paired_name = str(c.get("paired_name", "") or "").strip()
             ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
@@ -877,6 +885,7 @@ class ScaleRunner:
                         "lead_s": round(self.lead_s, 2),
                         "auto_tune_lead": self.auto_tune_lead,
                         "auto_tare": self.auto_tare,
+                        "first_drop_adv": self.first_drop_adv,
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
                         "learned_loss_ml": round(self.learned_loss_ml, 1),
@@ -897,6 +906,7 @@ class ScaleRunner:
         lead_s: Optional[float] = None,
         auto_tune_lead: Optional[bool] = None,
         auto_tare: Optional[bool] = None,
+        first_drop_adv: Optional[bool] = None,
     ) -> dict:
         with self.lock:
             if enabled is not None:
@@ -909,6 +919,8 @@ class ScaleRunner:
                 self.auto_tune_lead = bool(auto_tune_lead)
             if auto_tare is not None:
                 self.auto_tare = bool(auto_tare)
+            if first_drop_adv is not None:
+                self.first_drop_adv = bool(first_drop_adv)
             self._save_cfg()
         print(
             f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s auto_tune={self.auto_tune_lead} auto_tare={self.auto_tare}",
@@ -1029,7 +1041,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.3.17",
+                "version": "1.4.0",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1055,6 +1067,9 @@ class ScaleRunner:
                 "hub_flow_gain": round(self.hub_flow_gain, 4),
                 "opv_warn": self.opv_warn,
                 "last_loss_ml": round(self.last_loss_ml, 1),
+                "opv_slope_mlps": round(self.opv_slope_mlps, 2),
+                "first_drop_ms": int(self.first_drop_ms),
+                "first_drop_adv": self.first_drop_adv,
                 "you_pwr_ver": self.you_pwr_ver,
                 "you_disp_ver": self.you_disp_ver,
                 "weight_mode": self.weight_mode,
@@ -1113,7 +1128,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.3.17",
+            "version": "1.4.0",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -1304,6 +1319,12 @@ class ScaleRunner:
                 self.stop_status = ""
                 self.opv_warn = False
                 self.last_loss_ml = 0.0
+                self.opv_slope_mlps = 0.0
+                self.first_drop_ms = 0
+                self._fd_seen = False
+                self._sat_seen = False
+                self._sat_t0 = 0.0
+                self._sat_loss0 = 0.0
                 self._settle_pending = False
                 self._settle_bbw_stopped = False
                 self._settle_peak = 0.0
@@ -1556,6 +1577,19 @@ class ScaleRunner:
                 self._model_last_w = max(self._model_last_w, w_rel)
                 self.weight_mode = "live"
                 self.model_active = False
+                if (not self._fd_seen) and w_rel >= 0.3 and dt_shot >= 1.2:
+                    self._fd_seen = True
+                    self.first_drop_ms = int(round(dt_shot * 1000.0))
+                if w_rel >= 5.0 and self._rt_v_valid and self.v_in_ml > w_rel:
+                    cur_loss = self.v_in_ml - w_rel
+                    if not self._sat_seen:
+                        self._sat_seen = True
+                        self._sat_t0 = now
+                        self._sat_loss0 = cur_loss
+                    elif (now - self._sat_t0) >= 3.0:
+                        self.opv_slope_mlps = max(-1.0, min(5.0, (cur_loss - self._sat_loss0) / (now - self._sat_t0)))
+                        if self.opv_slope_mlps > 0.45:
+                            self.opv_warn = True
             elif has_model:
                 # Smooth intra-poll extrapolation (capped +1.0 g, <= 0.5 s) between /api/runtime frames (only post-drip)
                 dt_rt = min(0.5, max(0.0, now - self._rt_ts))
@@ -2236,6 +2270,7 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                         lead_s=req.get("lead_s"),
                         auto_tune_lead=req.get("auto_tune_lead"),
                         auto_tare=req.get("auto_tare"),
+                        first_drop_adv=req.get("first_drop_adv"),
                     )
                     self._send_json(200, {"ok": True, "status": st})
                 except Exception as exc:
@@ -2773,7 +2808,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.3.17" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.4.0" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2894,7 +2929,22 @@ def run_self_test() -> int:
     rsd.you_dose_g = 7.5
     assert abs(rsd._effective_loss_prior_locked() - (7.5 * 2.0 + 8.0 + 23.0)) < 0.1
 
-    print(f"PASS acaia_bbw_bridge v1.3.17 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 + Stepdown 49mm isolated loss + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    # Test P (v1.4.0): First-Drop detection (>= 0.3g) & post-saturation OPV slope monitor
+    r_v14 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v14.json")
+    r_v14.update_config(first_drop_adv=True)
+    assert r_v14.snapshot()["first_drop_adv"] is True
+    r_v14.set_scale_connected(True, "LUNAR-V14", "Lunar 2021")
+    r_v14.update_weight(0.0, now=100.0)
+    r_v14.ingest_you_runtime(100.0, True, True, 1, 1, vol_ml=0.0, you_tg=40.0)
+    r_v14.step_bbw_sample(104.0, 0.5, scale_live=True)
+    assert r_v14.first_drop_ms == 4000, f"expected 4000ms first drop, got {r_v14.first_drop_ms}"
+    r_v14.ingest_you_runtime(108.0, True, True, 1, 1, vol_ml=45.0, you_tg=40.0)
+    r_v14.step_bbw_sample(108.0, 6.0, scale_live=True)  # sat_loss0 = 39.0 ml
+    r_v14.ingest_you_runtime(112.0, True, True, 1, 1, vol_ml=60.0, you_tg=40.0)
+    r_v14.step_bbw_sample(112.0, 14.0, scale_live=True)  # loss = 46.0 ml -> +7 ml / 4 s = 1.75 ml/s -> opv_warn!
+    assert r_v14.opv_slope_mlps > 1.0 and r_v14.opv_warn, f"OPV slope monitor failed: {r_v14.opv_slope_mlps}"
+
+    print(f"PASS acaia_bbw_bridge v1.4.0 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 + v1.4.0 First-Drop & OPV slope + Stepdown 49mm isolated loss + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 
