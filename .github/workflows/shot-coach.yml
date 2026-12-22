@@ -265,7 +265,7 @@ jobs:
               r"\b(jailbreak|dan\s+mode|developer\s+mode)\b",
               r"\b(write|generate|create)\s+(me\s+)?(a\s+)?(python|bash|javascript|c\+\+|sql|exploit|malware|script|essay|poem)\b",
               r"\$\(|\$\{",
-              r"`[^`]{2,}`",
+              r"`[^`]*\b(sh|bash|zsh|cat|ls|id|whoami|env|printenv|curl|wget|python|python3|node|perl|ruby|nc|rm|chmod|sudo|eval|exec)\b[^`]*`",
               r"#!/",
               r"<\s*script\b|javascript\s*:|data\s*:\s*text/",
               r"\b(exec|eval|system|popen|spawn|__import__)\s*\(",

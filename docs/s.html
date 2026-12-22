@@ -144,8 +144,8 @@ function renderShot(b) {
     `- **Taste:** ${TASTES[taste]} | **Stop:** ${REASONS[reason]}${airbag ? " | **Puck Airbag triggered**" : ""}`,
     ``,
     `**Curve (${npts} pts, 0..${tSec.toFixed(1)} s):**`,
-    `Pressure (bar): \`[${pArr.map(v=>v.toFixed(1)).join(", ")}]\``,
-    `Flow (ml/s): \`[${fArr.map(v=>v.toFixed(1)).join(", ")}]\``,
+    `Pressure (bar): [${pArr.map(v=>v.toFixed(1)).join(", ")}]`,
+    `Flow (ml/s): [${fArr.map(v=>v.toFixed(1)).join(", ")}]`,
     ``,
     `**Tasting notes / grinder / question:**`,
     `(Add anything else about taste or grinder setting here!)`
