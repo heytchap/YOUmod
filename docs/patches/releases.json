@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.0",
+  "latest": "v0.7.1",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.7.1",
+      "date": "2026-12-22",
+      "scope": "POWER BOARD REQUIRED from v0.7.0 (Power 12.63 Midi.bin works standalone on Display v0.7.0; flashing Display v0.7.1 too updates System Info); BOTH BOARDS REQUIRED from <= v0.6.7 or Stock; ScaleRunner v1.4.0 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.1 (D2.13 smooth2)",
+        "patch": "patches/v0.7.1/display_v0.7.1.ympatch",
+        "sha256": "3f5bc5e28b54818ce2f2db73fec815bde286f33a16663d7ebab1a5825ed3477b",
+        "size": 1598400
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.63",
+        "patch": "patches/v0.7.1/power_12.63.ympatch",
+        "sha256": "406d33c734343fe2e37ea9bb418f55cace4724bdae7b40d9194b5c5b27109ab1",
+        "size": 98144
+      },
+      "highlights": [
+        "Grouphead Cold-Start & Post-Shot Overshoot Fix + 120V C/S Steam Warmup Fix (Power 12.63 — GitHub Issues #38 & #39): removes v0.7.0's RAM group proportional-band narrowing (CFG+0xBA KB 40 -> 20) completely so stock KB = 40 stays 100% untouched at all times — eliminating >3 C cold-start overshoot, post-shot/purge overshoot, and 120V Coffee/Steam boiler warmup delay, while keeping the safe Wave 3 Low-Ready improvements (saved - 0.5 C Low-Ready group hold + 110V DYN_TMR >= 5 down to 0.2 C).",
+        "Opt-In Auto Steam Wand Purge Fix (Power 12.63): fixes a real-hardware lever-release race where pushing the steam lever to stop steaming kept KEYEVT[6] nonzero for ~150-400 ms and cancelled the 5 s auto-purge countdown 1 ms after arming, and switches the steam boiler readiness guard to fault flags so normal post-steam pressure dips never suppress the purge. Any fresh lever touch or key press during the 5 s countdown still cancels immediately.",
+        "Display v0.7.1 Pairing & Classic Steam Polish: updates System Info to YOUmod v0.7.1 / P3.10 v2 (12.63) (keyTea 33701) and widens the Classic Steam screen Steam wand purge tap target to full row height.",
+        "Update Scope: POWER BOARD REQUIRED if already on v0.7.0 (copy Midi.bin Power 12.63; flashing image.bin Display v0.7.1 too updates System Info). BOTH BOARDS REQUIRED if upgrading from <= v0.6.7 or Stock. ScaleRunner v1.4.0 is unchanged from v0.7.0."
+      ],
+      "readme": "YOUmod v0.7.1 — POWER BOARD REQUIRED from v0.7.0 (Power P3.10 v2 12.63 + Display YOUmod v0.7.1 + unchanged ScaleRunner v1.4.0)\n==============================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.7.1)   sha256 3f5bc5e28b54818ce2f2db73fec815bde286f33a16663d7ebab1a5825ed3477b\n  Midi.bin   (Power P3.10 v2 12.63)    sha256 406d33c734343fe2e37ea9bb418f55cace4724bdae7b40d9194b5c5b27109ab1\n\nFlash instructions:\n  1. If already on v0.7.0, flashing Midi.bin alone fixes Issues #38/#39, post-shot overshoot, and Auto Steam Purge (flashing image.bin too updates System Info to v0.7.1).\n     If upgrading from <= v0.6.7 or Stock, copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.7.1, Power P3.10 v2 (12.63).\n"
+    },
     {
       "version": "v0.7.0",
       "date": "2026-12-22",

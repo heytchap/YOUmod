@@ -97,11 +97,16 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.0`
+## Download & Build YOUmod `v0.7.1`
 
-*Update scope: **BOTH BOARDS REQUIRED** (`Midi.bin` Power `12.62` + `image.bin` Display `v0.7.0`). **ScaleRunner `v1.4.0` LAN Companion Hub** recommended ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **POWER BOARD REQUIRED** from `v0.7.0` (`Midi.bin` Power `12.63` works standalone on Display `v0.7.0`; flashing `image.bin` Display `v0.7.1` too updates System Info). **BOTH BOARDS REQUIRED** from `<= v0.6.7` or Stock. **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.0` — Closed-Loop Flow Paddle, 5 s Steam Auto-Purge, Multi-Bean Slots, Blind A/B, Guest Mode, 1-Screen Settings & ScaleRunner `v1.4.0` LAN Hub (Power `12.62` + Display `v0.7.0` + ScaleRunner `v1.4.0`):**
+**What's new in `v0.7.1` — Grouphead Thermal & 120V Warmup Fix + Auto Steam Wand Purge Fix (Power `12.63` + Display `v0.7.1`):**
+- **Grouphead Cold-Start & Post-Shot Overshoot Fix + 120V `C/S` Steam Warmup Fix (Power `12.63` — Issues #38 & #39):** Removes `v0.7.0`'s RAM group proportional-band narrowing (`CFG+0xBA` `KB 40 → 20`) completely so stock `KB = 40` stays **100% untouched at all times** — eliminating `> 3 °C` cold-start overshoot, post-shot/purge overshoot, and 120V `Coffee/Steam` steam boiler warmup delay, while keeping the safe Wave 3 Low-Ready improvements (`saved − 0.5 °C` Low-Ready group hold + 110V `DYN_TMR ≥ 5` down to `0.2 °C`).
+- **Auto Steam Wand Purge Lever-Release Fix (Power `12.63`):** Fixes a real-hardware race where pushing the steam lever to stop steaming kept `KEYEVT[6]` nonzero for `~150–400 ms` while releasing the lever and cancelled the 5 s countdown 1 ms after arming, and uses steam fault flags rather than the narrow ready-band bit so normal post-steam pressure dips never suppress the purge. Any *fresh* lever touch or key press during the 5 s countdown still cancels immediately.
+- **Display `v0.7.1` Pairing & Classic Steam Polish:** Updates `System info` to `YOUmod v0.7.1` / `P3.10 v2 (12.63)` (`keyTea 33701`) and widens the Classic Steam screen `Steam wand purge` tap hitbox to full row height.
+
+**Included from `v0.7.0` — Closed-Loop Flow Paddle, 5 s Steam Auto-Purge, Multi-Bean Slots, Blind A/B, Guest Mode, 1-Screen Settings & ScaleRunner `v1.4.0` LAN Hub (Power `12.62` + Display `v0.7.0` + ScaleRunner `v1.4.0`):**
 - **Low-Ready Group Warmup Lag Fix (Power `12.62`):** Holds Group at `saved − 0.5 °C` during Low Ready (instead of `−1.0 °C`), temporarily narrows RAM group proportional band (`KB 40 → 20`, scaling P/I/D proportionally so derivative braking stays 100% intact) while `≥ 0.4 °C` below target, and extends 110 V Dynamic Heat priority down to `0.2 °C` so the group locks in fast on wake.
 - **Opt-In Native EV7 Post-Steam Auto-Purge (Power `12.62` + Display `v0.7.0`):** Off by default (`Steam → Steam wand purge`: `Off` / `0.5 s` / `1.0 s` / `1.5 s`). After `≥ 3.0 s` of steaming, waits **`5.0 s`** (time to set down the pitcher, wipe the wand, and clear your hand) before launching a native timed EV7 purge burst; manually touching the steam lever cancels the timer immediately.
 - **Standalone Closed-Loop Flow Paddle + Mid-Shot Flow Override (Power `12.62` + Display `v0.7.0`):** Consolidated **`Settings → Machine & water → Paddle`** sheet switches the physical brass paddle between **Pressure** (`6.0–12.0 bar`) and closed-loop **Flow** (`2.0–12.0 ml/s`, `8.5 bar` safety cap, `"Flow paddle"` live readout), plus opt-in **`Flow override`** to steer active flow-mode profile stages mid-shot.
@@ -273,9 +278,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.7`, `1,598,464 B`): `642c8baebfc0c07a2edcb8fafd672af5a8ed76e73383e0fd132220411a26dc1b`
-   - **Power `Midi.bin`** (`P3.10 v2 12.61`, `98,288 B`): `e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79`
-4. Copy `image.bin` (if already on `v0.6.6d` / `v0.6.6e`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6c` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.7.1`, `1,598,400 B`): `3f5bc5e28b54818ce2f2db73fec815bde286f33a16663d7ebab1a5825ed3477b`
+   - **Power `Midi.bin`** (`P3.10 v2 12.63`, `98,144 B`): `406d33c734343fe2e37ea9bb418f55cace4724bdae7b40d9194b5c5b27109ab1`
+4. Copy `Midi.bin` (if already on `v0.7.0`; copying `image.bin` too updates System Info to `v0.7.1`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.7` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
