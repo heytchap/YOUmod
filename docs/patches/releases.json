@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.1",
+  "latest": "v0.7.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.7.2",
+      "date": "2026-12-22",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.64 + Display v0.7.2); ScaleRunner v1.4.0 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.2 (D2.13 smooth2)",
+        "patch": "patches/v0.7.2/display_v0.7.2.ympatch",
+        "sha256": "795c3ca58a05e6899ef3324316eea1e769f6e1c54cf289e0edb075f71ec29f73",
+        "size": 1598400
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.64",
+        "patch": "patches/v0.7.2/power_12.64.ympatch",
+        "sha256": "d55694c68f0b1e2d928a3f1f2534265b8fd1be1d4afcc16e20416ed37f8914b3",
+        "size": 98272
+      },
+      "highlights": [
+        "2-Stage Group Fast-Approach -> Stock Overshoot Brake (Power 12.64): while >= 2.0 C below target (cold boot or large upward temp jumps), gently narrows RAM group proportional band (CFG+0xBA KB 40 -> 30) for +3.5 C longer full 300 W heating and +25-40% mid-ramp power while still freeing 10-65% of each 2.0 s PID window for 120V C/S Steam from ~84 C onward. The instant Group crosses target - 2.0 C, flips immediately to 100% stock KB = 40 (giving an active derivative brake tap and 2.0 C of pure stock braking — zero cold-start overshoot and zero post-shot overshoot since normal < 2.0 C post-shot dips stay 100% stock KB = 40).",
+        "Zero-Wait Low-Ready Group Hold (Power 12.64): holds the heavy brass grouphead at its saved target (0.0 C drop) during Low Ready (Coffee still drops to 85 C, Steam to 95 C) so waking from Low Ready is instant for the grouphead with zero overshoot.",
+        "Honest Group Preheat ETA (Display v0.7.2): fixes a double-subtraction bug (eta_g -= el_s) in the Preheat screen that drove the Group estimate to About 5 s after ~10 s and pinned it there for ~1 min while brass finished soaking under stock KB = 40. Now uses a realistic ~65 s/C braking fallback and live measured climb rate once >= 0.2 C is gained.",
+        "Update Scope: BOTH BOARDS RECOMMENDED (copy BOTH Midi.bin Power 12.64 and image.bin Display v0.7.2 to USB root). ScaleRunner v1.4.0 is unchanged from v0.7.0."
+      ],
+      "readme": "YOUmod v0.7.2 — BOTH BOARDS RECOMMENDED (Power P3.10 v2 12.64 + Display YOUmod v0.7.2 + unchanged ScaleRunner v1.4.0)\n====================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.7.2)   sha256 795c3ca58a05e6899ef3324316eea1e769f6e1c54cf289e0edb075f71ec29f73\n  Midi.bin   (Power P3.10 v2 12.64)    sha256 d55694c68f0b1e2d928a3f1f2534265b8fd1be1d4afcc16e20416ed37f8914b3\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.7.2, Power P3.10 v2 (12.64).\n"
+    },
     {
       "version": "v0.7.1",
       "date": "2026-12-22",

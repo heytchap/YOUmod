@@ -97,11 +97,16 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.1`
+## Download & Build YOUmod `v0.7.2`
 
-*Update scope: **POWER BOARD REQUIRED** from `v0.7.0` (`Midi.bin` Power `12.63` works standalone on Display `v0.7.0`; flashing `image.bin` Display `v0.7.1` too updates System Info). **BOTH BOARDS REQUIRED** from `<= v0.6.7` or Stock. **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.64` + `image.bin` Display `v0.7.2`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.1` — Grouphead Thermal & 120V Warmup Fix + Auto Steam Wand Purge Fix (Power `12.63` + Display `v0.7.1`):**
+**What's new in `v0.7.2` — 2-Stage Group Fast-Approach Brake, Zero-Wait Low-Ready Group & Honest Preheat ETA (Power `12.64` + Display `v0.7.2`):**
+- **2-Stage Group Fast-Approach → Stock Overshoot Brake (Power `12.64`):** During cold boot or large upward temperature jumps (`≥ 2.0 °C` below target), gently narrows the RAM group proportional band (`CFG+0xBA` `KB 40 → 30`) for `+3.5 °C` longer full 300 W heating and `+25–40%` more mid-ramp power while still freeing `10–65%` of each `2.0 s` window for the 120V `C/S` Steam boiler starting at `~84 °C`. The instant the grouphead crosses `target − 2.0 °C`, it flips immediately back to **100% stock `KB = 40`** (triggering an active derivative brake tap and a full `2.0 °C` stock braking runway — zero cold-start overshoot and zero post-shot overshoot since normal `< 2.0 °C` post-shot dips stay 100% stock `KB = 40`).
+- **Zero-Wait Low-Ready Group Hold (Power `12.64`):** Holds the heavy brass grouphead at its `saved` target (`0.0 °C` drop) during Low Ready (Coffee still drops to `85 °C`, Steam to `95 °C`) so waking from Low Ready is instant for the grouphead (`0 s` group wait) with zero overshoot.
+- **Honest Group Preheat ETA (Display `v0.7.2`):** Fixed a double-subtraction bug (`eta_g -= el_s`) in the Preheat screen that drove the Group estimate to `"About 5 s"` after ~10 s and left it pinned there for ~1 min while brass finished soaking under stock `KB = 40`. Now uses a realistic `~65 s/°C` braking fallback and live measured climb rate once `≥ 0.2 °C` is gained.
+
+**Included from `v0.7.1` — Grouphead Thermal & 120V Warmup Fix + Auto Steam Wand Purge Fix (Power `12.63` + Display `v0.7.1`):**
 - **Grouphead Cold-Start & Post-Shot Overshoot Fix + 120V `C/S` Steam Warmup Fix (Power `12.63` — Issues #38 & #39):** Removes `v0.7.0`'s RAM group proportional-band narrowing (`CFG+0xBA` `KB 40 → 20`) completely so stock `KB = 40` stays **100% untouched at all times** — eliminating `> 3 °C` cold-start overshoot, post-shot/purge overshoot, and 120V `Coffee/Steam` steam boiler warmup delay, while keeping the safe Wave 3 Low-Ready improvements (`saved − 0.5 °C` Low-Ready group hold + 110V `DYN_TMR ≥ 5` down to `0.2 °C`).
 - **Auto Steam Wand Purge Lever-Release Fix (Power `12.63`):** Fixes a real-hardware race where pushing the steam lever to stop steaming kept `KEYEVT[6]` nonzero for `~150–400 ms` while releasing the lever and cancelled the 5 s countdown 1 ms after arming, and uses steam fault flags rather than the narrow ready-band bit so normal post-steam pressure dips never suppress the purge. Any *fresh* lever touch or key press during the 5 s countdown still cancels immediately.
 - **Display `v0.7.1` Pairing & Classic Steam Polish:** Updates `System info` to `YOUmod v0.7.1` / `P3.10 v2 (12.63)` (`keyTea 33701`) and widens the Classic Steam screen `Steam wand purge` tap hitbox to full row height.
@@ -278,9 +283,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.1`, `1,598,400 B`): `3f5bc5e28b54818ce2f2db73fec815bde286f33a16663d7ebab1a5825ed3477b`
-   - **Power `Midi.bin`** (`P3.10 v2 12.63`, `98,144 B`): `406d33c734343fe2e37ea9bb418f55cace4724bdae7b40d9194b5c5b27109ab1`
-4. Copy `Midi.bin` (if already on `v0.7.0`; copying `image.bin` too updates System Info to `v0.7.1`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.7` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.7.2`, `1,598,400 B`): `795c3ca58a05e6899ef3324316eea1e769f6e1c54cf289e0edb075f71ec29f73`
+   - **Power `Midi.bin`** (`P3.10 v2 12.64`, `98,272 B`): `d55694c68f0b1e2d928a3f1f2534265b8fd1be1d4afcc16e20416ed37f8914b3`
+4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
