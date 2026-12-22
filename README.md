@@ -97,11 +97,16 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.6d`
+## Download & Build YOUmod `v0.6.6e`
 
-*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.61` + `image.bin` Display `v0.6.6d`; Power-only `Midi.bin` works from `v0.6.6c`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY from `v0.6.6d`** (`image.bin` Display `v0.6.6e`; Power `12.61` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6c` or Stock** (`Midi.bin` Power `12.61` + `image.bin` Display `v0.6.6e`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.6d` — Mid-Shot Total-Weight Exit Fix (Power `12.61` + Display `v0.6.6d`):**
+**What's new in `v0.6.6e` — Hot Water Time, Water Mix Flicker & Fahrenheit Warmup Fixes (Display `v0.6.6e`; Power `12.61` unchanged):**
+- **Hot Water Dispensing Time (`Hot water time`, Issue #33):** Restored the stock Hot Water dispensing duration control (`0–35 s` in `1 s` steps, `0 = Continuous`) right below `Water mix` on the Steam & Hot Water screen across `YOUmod`, `Original`, and `Poster` UIs.
+- **Water Mix `X % ↔ 100 − X %` Flicker Fix (Issue #36):** Eliminated the brief `X % ↔ 100 − X %` flicker on the Hot Water screen caused by polling stock D2.13's Region-1 RAM buffer mid-chunked sync (before stock flips Power's inverted `100 − v` value back). Display now holds the settled Water Mix value while a Region-1 download is in flight.
+- **Fahrenheit Warmup Delta Fix (Issue #34):** Fixed the Warmup screen showing `10×` too-large deltas in `°F` mode (e.g. `-600°F to go` → `-60°F to go`) by rounding tenths-of-°F cleanly to whole degrees.
+
+**Included from `v0.6.6d` — Mid-Shot Total-Weight Exit Fix (Power `12.61` + Display `v0.6.6d`):**
 - **Preserve Mid-Shot `Total weight` Exits When `Override profiles` Is ON (Power `12.61`):** Fixes a Power-board bug where enabling **`Settings → Brewing → Pro mode → Override profiles: ON`** suppressed `Total weight` exits across **all** stages of a multi-stage profile (preventing mid-shot stage transitions like Stage 4 → Stage 5 on custom 5-stage profiles). `Override profiles: ON` now suppresses `Total weight` strictly on the **final** stage so Global output still owns the final shot stop while mid-shot `Total weight` transitions execute normally (and scale by $k_M$ in Stepdown Mode).
 - **Display `v0.6.6d` Pairing:** Updates `System info`, `EXPECTED_PWR_REV` (`181`), and telemetry version (`33664`) for Power `12.61`.
 
@@ -250,9 +255,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.6d`, `1,598,944 B`): `a10869e749d2be1ecca0308c5d22c2b3498ceb424c973484c1384e5b229d5a38`
+   - **Display `image.bin`** (`YOUmod v0.6.6e`, `1,598,896 B`): `25c46416c872617e21f6843e64130a06becde90c646f42bb8722c09b7cdbb9a6`
    - **Power `Midi.bin`** (`P3.10 v2 12.61`, `98,288 B`): `e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79`
-4. Copy **BOTH** `Midi.bin` and `image.bin` (or `Midi.bin` alone if already on `v0.6.6c`) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Copy `image.bin` (if already on `v0.6.6d`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6c` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
