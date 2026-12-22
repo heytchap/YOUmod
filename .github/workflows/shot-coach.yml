@@ -59,8 +59,8 @@ jobs:
           import urllib.request
 
           MARKER = "<!-- youmod-gemini-shot-coach -->"
-          MAX_COACH_REPLIES_PER_THREAD = 6
-          MAX_COACH_REPLIES_PER_USER_24H = 4
+          MAX_COACH_REPLIES_PER_THREAD = 8
+          MAX_COACH_REPLIES_PER_USER_24H = 6
           MAX_COACH_REPLIES_GLOBAL_24H = 25
           MIN_ACCOUNT_AGE_DAYS = 14
           MAX_IMAGE_BYTES = 12 * 1024 * 1024
@@ -213,12 +213,13 @@ jobs:
               print("Not in shot-coach category; skipping.")
               sys.exit(0)
 
-          # Flatten chronological comments + replies
+          # Flatten and sort all comments + nested replies chronologically by createdAt
           all_comments = []
           for c in disc["comments"]["nodes"]:
-              all_comments.append({"id": c["id"], "author": (c["author"] or {}).get("login", "user"), "body": c["body"] or "", "parent_id": None})
+              all_comments.append({"id": c["id"], "createdAt": c.get("createdAt") or "", "author": (c["author"] or {}).get("login", "user"), "body": c["body"] or "", "parent_id": None})
               for r in c["replies"]["nodes"]:
-                  all_comments.append({"id": r["id"], "author": (r["author"] or {}).get("login", "user"), "body": r["body"] or "", "parent_id": c["id"]})
+                  all_comments.append({"id": r["id"], "createdAt": r.get("createdAt") or "", "author": (r["author"] or {}).get("login", "user"), "body": r["body"] or "", "parent_id": c["id"]})
+          all_comments.sort(key=lambda x: x["createdAt"])
 
           coach_count = sum(1 for c in all_comments if MARKER in c["body"])
           if EVENT_NAME == "discussion" and coach_count > 0:
