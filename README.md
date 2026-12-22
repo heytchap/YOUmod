@@ -97,11 +97,19 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.6.6e`
+## Download & Build YOUmod `v0.6.7`
 
-*Update scope: **DISPLAY ONLY from `v0.6.6d`** (`image.bin` Display `v0.6.6e`; Power `12.61` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6c` or Stock** (`Midi.bin` Power `12.61` + `image.bin` Display `v0.6.6e`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY ONLY from `v0.6.6d` / `v0.6.6e`** (`image.bin` Display `v0.6.7`; Power `12.61` unchanged) · **BOTH BOARDS REQUIRED from `<= v0.6.6c` or Stock** (`Midi.bin` Power `12.61` + `image.bin` Display `v0.6.7`). **ScaleRunner `v1.3.17`** is unchanged from `v0.6.6` ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.6.6e` — Hot Water Time, Water Mix Flicker & Fahrenheit Warmup Fixes (Display `v0.6.6e`; Power `12.61` unchanged):**
+**What's new in `v0.6.7` — On-Device Shot & Profile QR Sharing, Overview Ghost Overlay, High-Flow Charts & Touch Hardening (Display `v0.6.7`; Power `12.61` unchanged):**
+- **Native On-Screen QR Share Cards (Shot Coach & Profiles):**
+  - **Shot Summary → `More` → `Share / AI Coach QR`:** Renders a crisp scannable QR code directly on the YOU screen encoding your shot telemetry, burr/roast/taste tags, and extraction curve to **[YOUmod Share Card](https://heytchap.github.io/YOUmod/s.html)** — with JSON export and a **1-tap "Ask AI Shot Coach on GitHub"** button pre-filled with your shot data (no app or Wi-Fi required).
+  - **Profile Overview → `...` → `Share QR`:** Scan any custom or built-in profile straight off your machine to view stages, copy a share link, or download its `.json`.
+- **Ghost Curve Overlay on Profile Overview & Dynamic High-Flow Charts:** Saved Ghost Curves now draw faintly behind Profile Overview's simulated chart (`Simulated · Ghost`), and Live Shot / Shot Summary automatically expand their Y-axis up to `16` when high-flow compaction fills exceed `12 ml/s`.
+- **Touch Anti-Ghosting & Live Shot `STOP` Hardening (Issue #26):** Added `±14 px` spatial-stability checking to touch dwell filtering (`Low (filter)` 150 ms and `Long` 20 ms off-Home) to reject wandering capacitive EMI/droplet spikes, and moved Live Shot `STOP` from raw `G_DOWN` to clean release (`G_TAP`) so stray glitches never abort an active pull.
+- **System Info & Connectivity Polish (Issues #16 & #37):** System Info now warns in red (`Stock P3.10` + dynamic expected `Midi.bin` version) when stock Power firmware is still flashed, and Connectivity / System Info show green `Ready (BBW)` / `OK (Ready)` instead of `0.0 g` when ScaleRunner is linked at idle.
+
+**Included from `v0.6.6e` — Hot Water Time, Water Mix Flicker & Fahrenheit Warmup Fixes (Display `v0.6.6e`):**
 - **Hot Water Dispensing Time (`Hot water time`, Issue #33):** Restored the stock Hot Water dispensing duration control (`0–35 s` in `1 s` steps, `0 = Continuous`) right below `Water mix` on the Steam & Hot Water screen across `YOUmod`, `Original`, and `Poster` UIs.
 - **Water Mix `X % ↔ 100 − X %` Flicker Fix (Issue #36):** Eliminated the brief `X % ↔ 100 − X %` flicker on the Hot Water screen caused by polling stock D2.13's Region-1 RAM buffer mid-chunked sync (before stock flips Power's inverted `100 − v` value back). Display now holds the settled Water Mix value while a Region-1 download is in flight.
 - **Fahrenheit Warmup Delta Fix (Issue #34):** Fixed the Warmup screen showing `10×` too-large deltas in `°F` mode (e.g. `-600°F to go` → `-60°F to go`) by rounding tenths-of-°F cleanly to whole degrees.
@@ -255,9 +263,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.6.6e`, `1,598,896 B`): `25c46416c872617e21f6843e64130a06becde90c646f42bb8722c09b7cdbb9a6`
+   - **Display `image.bin`** (`YOUmod v0.6.7`, `1,598,464 B`): `642c8baebfc0c07a2edcb8fafd672af5a8ed76e73383e0fd132220411a26dc1b`
    - **Power `Midi.bin`** (`P3.10 v2 12.61`, `98,288 B`): `e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79`
-4. Copy `image.bin` (if already on `v0.6.6d`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6c` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+4. Copy `image.bin` (if already on `v0.6.6d` / `v0.6.6e`) OR **BOTH** `Midi.bin` and `image.bin` (if upgrading from `<= v0.6.6c` or Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**

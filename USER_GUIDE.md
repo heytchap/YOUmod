@@ -4,7 +4,7 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Firmware:** Display **`YOUmod v0.6.6e`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.61)`** + optional ScaleRunner **`v1.3.17`**
+> **Current Firmware:** Display **`YOUmod v0.6.7`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.61)`** + optional ScaleRunner **`v1.3.17`**
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -30,7 +30,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.6e** and `Power` shows **P3.10 v2 (12.61)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.6.7** and `Power` shows **P3.10 v2 (12.61)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.

@@ -1,5 +1,5 @@
 {
-  "latest": "v0.6.6e",
+  "latest": "v0.6.7",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -7,6 +7,31 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.6.7",
+      "date": "2026-12-22",
+      "scope": "DISPLAY ONLY from v0.6.6d/v0.6.6e (Display v0.6.7; Power 12.61 unchanged); BOTH BOARDS REQUIRED from <= v0.6.6c or Stock; ScaleRunner v1.3.17 unchanged from v0.6.6",
+      "display": {
+        "label": "Display YOUmod v0.6.7 (D2.13 smooth2)",
+        "patch": "patches/v0.6.7/display_v0.6.7.ympatch",
+        "sha256": "642c8baebfc0c07a2edcb8fafd672af5a8ed76e73383e0fd132220411a26dc1b",
+        "size": 1598464
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.61",
+        "patch": "patches/v0.6.7/power_12.61.ympatch",
+        "sha256": "e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79",
+        "size": 98288
+      },
+      "highlights": [
+        "Native On-Screen QR Share Cards (Shot Coach & Profiles, Display v0.6.7): Shot Summary -> More -> Share / AI Coach QR renders a scannable QR code straight on the YOU screen opening an interactive Shot Card on heytchap.github.io/YOUmod/s.html with full curve, JSON export, and a 1-tap pre-filled Ask AI Shot Coach GitHub Discussion button; Profile Overview -> ... -> Share QR lets anyone scan and download any profile as JSON directly off the machine.",
+        "Ghost Curve Overlay on Profile Overview & High-Flow Chart Scaling (Display v0.6.7): saved Ghost Curves now overlay faintly behind Profile Overview's simulated chart (Simulated · Ghost), and Live Shot / Shot Summary automatically scale their Y-axis up to 16 for high-flow compaction fills (> 12 ml/s).",
+        "Touch Anti-Ghosting & Live Shot STOP Hardening (Issue #26, Display v0.6.7): added +-14 px spatial-stability dwell checking (Low 150 ms & Long 20 ms off-Home) to reject wandering EMI/droplet spikes, and moved Live Shot STOP from raw G_DOWN to clean tap release (G_TAP).",
+        "System Info & Connectivity Status Polish (Issues #16 & #37, Display v0.6.7): System Info now flags un-flashed Stock P3.10 Power firmware in red with dynamic expected version, and Connectivity / System Info show Ready (BBW) / OK (Ready) at idle instead of 0.0 g.",
+        "Update Scope: DISPLAY ONLY if already on v0.6.6d or v0.6.6e (copy image.bin; Power 12.61 is unchanged). BOTH BOARDS REQUIRED if upgrading from <= v0.6.6c or Stock (copy BOTH Midi.bin Power 12.61 and image.bin Display v0.6.7). ScaleRunner v1.3.17 is unchanged from v0.6.6."
+      ],
+      "readme": "YOUmod v0.6.7 — DISPLAY ONLY from v0.6.6d/v0.6.6e (Display YOUmod v0.6.7 + unchanged Power P3.10 v2 12.61)\n============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.6.7)   sha256 642c8baebfc0c07a2edcb8fafd672af5a8ed76e73383e0fd132220411a26dc1b\n  Midi.bin   (Power P3.10 v2 12.61)    sha256 e545c1e9cdc29cc6a21d2382ddb25f267f1d0e720a53ff6395fe95da398d3c79\n\nFlash instructions:\n  1. If already on v0.6.6d or v0.6.6e, copy image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     If upgrading from <= v0.6.6c or Stock, copy BOTH Midi.bin and image.bin to the USB root.\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for flashing to finish and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.6.7, Power P3.10 v2 (12.61).\n"
+    },
     {
       "version": "v0.6.6e",
       "date": "2026-12-21",
