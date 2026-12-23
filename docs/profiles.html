@@ -776,6 +776,51 @@
   .kofi-badge-link { display: inline-flex; align-items: center; line-height: 0; }
   .kofi-badge-link img { height: 36px; width: auto; border-radius: 4px; }
 
+  .lan-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+  }
+  .lan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .lan-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .lan-input, .lan-select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+    font-family: var(--mono);
+  }
+  .lan-input { flex: 1 1 170px; min-width: 150px; }
+  .lan-select { flex: 0 0 auto; }
+  .lan-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-height: 18px;
+  }
+  .lan-status.ok { color: var(--ok); }
+  .lan-status.err { color: #f08a92; }
+
   /* Modal */
   .modal-bg {
     position: fixed;
@@ -1938,6 +1983,75 @@
     return map[ex.kind] || `${ex.kind}: ${ex.value}`;
   }
 
+  function crc16ccitt(b) {
+    let c = 0xFFFF;
+    for (let i = 0; i < 254; i++) {
+      c ^= (b[i] << 8);
+      for (let k = 0; k < 8; k++) c = (c & 0x8000) ? (((c << 1) ^ 0x1021) & 0xFFFF) : ((c << 1) & 0xFFFF);
+    }
+    return c;
+  }
+
+  function compileV2Hex(prof) {
+    const st = Array.isArray(prof.stages) ? prof.stages : [];
+    if (!st.length || st.length > 12) throw new Error("Profile needs 1..12 stages");
+    const b = new Uint8Array(256);
+    b[0] = 86; // 'V'
+    b[1] = st.length;
+    b[2] = 1;
+    b[3] = 1;
+    const w16 = (o, v) => {
+      v = Math.max(0, Math.min(65535, Math.round(v)));
+      b[o] = v & 255;
+      b[o + 1] = (v >> 8) & 255;
+    };
+    w16(4, (Number(prof.pmax_bar || prof.max_pressure_bar || prof.pmax) || 10) * 10);
+    w16(6, Number(prof.max_vol_ml || prof.max_volume_ml || prof.max_vol) || 120);
+    w16(8, (Number(prof.max_time_s || prof.max_time) || 90) * 10);
+    b[10] = 40; b[11] = 8; b[12] = 10; b[13] = 64; b[14] = 4; b[15] = 12;
+    const M = { pressure: 0, flow: 1, power: 2, duty: 2, pulse: 3 };
+    const X = {
+      none: 0, time: 1,
+      pressure_over: 2, pressure_above: 2,
+      pressure_under: 3, pressure_below: 3,
+      flow_over: 4, flow_above: 4,
+      flow_under: 5, flow_below: 5,
+      volume: 6, total_volume: 7,
+      weight: 8, total_weight: 9,
+    };
+    st.forEach((s, i) => {
+      const o = 16 + i * 20;
+      const md = typeof s.mode === "number" ? s.mode : (M[String(s.mode || "pressure").toLowerCase()] || 0);
+      b[o] = md;
+      let sh = 0;
+      if (s.shape === "spring" || s.shape === 2) sh = 2;
+      else if (s.shape === "linear" || s.shape === "ramp" || s.shape === 1 || Number(s.ramp_s || 0) > 0) sh = 1;
+      b[o + 1] = sh;
+      w16(o + 2, (Number(s.target) || 0) * (md === 2 ? 10 : 10));
+      w16(o + 4, (Number(s.ramp_s || s.ramp) || 0) * (sh === 2 ? 1 : 10));
+      w16(o + 6, (Number(s.limit) || 0) * 10);
+      const ex = Array.isArray(s.exits) ? s.exits : [];
+      for (let k = 0; k < 3 && k < ex.length; k++) {
+        const e = ex[k];
+        const ek = typeof e.kind === "number" ? e.kind : (X[String(e.kind || "none").toLowerCase()] || 0);
+        b[o + 8 + k] = ek;
+        const mult = (ek === 6 || ek === 7) ? 1 : 10;
+        w16(o + 12 + k * 2, (Number(e.value) || 0) * mult);
+      }
+      if (i === 0 && (prof.target_weight_g || prof.yield_g || prof.fweight)) {
+        const fw = Number(prof.target_weight_g || prof.fweight || 0);
+        if (fw > 0) w16(o + 18, fw * 10);
+      }
+    });
+    w16(254, crc16ccitt(b));
+    return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  function normalizeLanHost(raw) {
+    let h = String(raw || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+    return h || "youmod-ota.local";
+  }
+
   function downloadProfile(prof) {
     const clean = { ...prof };
     delete clean.file;
@@ -2039,6 +2153,23 @@
         <button type="button" class="btn" id="modalCompareBtn">${esc(cmpLabel)}</button>
         <a class="btn" href="${esc(ghUrl)}" target="_blank" rel="noopener">View on GitHub &nearr;</a>
       </div>
+      <div class="lan-box">
+        <div class="lan-head">
+          <span>Send to My YOU (ScaleRunner v1.5+ LAN)</span>
+          <span style="color:var(--ok)">Wi-Fi OTA</span>
+        </div>
+        <div class="lan-row">
+          <input type="text" class="lan-input" id="lanHostInput" value="${esc(localStorage.getItem("youmod_sr_host") || "youmod-ota.local")}" placeholder="youmod-ota.local or IP">
+          <select class="lan-select" id="lanSlotSelect" aria-label="Target user slot">
+            ${Array.from({length: 16}, (_, i) => {
+              const saved = Number(localStorage.getItem("youmod_sr_slot") || "0");
+              return `<option value="${i}"${i === saved ? " selected" : ""}>Slot ${i + 1}</option>`;
+            }).join("")}
+          </select>
+          <button type="button" class="btn primary" id="modalLanSendBtn">Send to YOU</button>
+        </div>
+        <div class="lan-status" id="lanSendStatus">Pushes compiled V2 binary directly to your YOU over local Wi-Fi via ScaleRunner.</div>
+      </div>
     `;
 
     document.getElementById("closeModalBtn").onclick = closeModal;
@@ -2057,6 +2188,58 @@
         e.target.textContent = "Copy unavailable";
       }
       setTimeout(() => { e.target.textContent = "Copy JSON"; }, 1400);
+    };
+    document.getElementById("modalLanSendBtn").onclick = async () => {
+      const hostEl = document.getElementById("lanHostInput");
+      const slotEl = document.getElementById("lanSlotSelect");
+      const stEl = document.getElementById("lanSendStatus");
+      const btn = document.getElementById("modalLanSendBtn");
+      const host = normalizeLanHost(hostEl.value);
+      const slot = Math.max(0, Math.min(15, Number(slotEl.value) || 0));
+      try {
+        localStorage.setItem("youmod_sr_host", host);
+        localStorage.setItem("youmod_sr_slot", String(slot));
+      } catch (_) {}
+      btn.disabled = true;
+      stEl.className = "lan-status";
+      stEl.textContent = `Compiling ${prof.name} and pushing to http://${host} (Slot ${slot + 1})…`;
+      try {
+        const hex = compileV2Hex(prof);
+        const base = `http://${host}`;
+        const resp = await fetch(`${base}/api/profile/push`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slot, hex }),
+        });
+        const j = await resp.json();
+        if (!resp.ok || !j.ok) throw new Error(j.msg || `HTTP ${resp.status}`);
+        let polls = 0;
+        const poll = async () => {
+          polls++;
+          const sr = await fetch(`${base}/api/profile/status`);
+          const s = await sr.json();
+          const pct = Math.round(((s.sent || 0) / 256) * 100);
+          stEl.textContent = `Uploading to YOU Slot ${slot + 1}… ${pct}% (${s.msg || "transferring"})`;
+          if (!s.active) {
+            btn.disabled = false;
+            stEl.className = "lan-status " + (s.ok ? "ok" : "err");
+            stEl.textContent = s.ok
+              ? `Uploaded "${prof.name}" to YOU Slot ${slot + 1}!`
+              : `Upload failed: ${s.msg || "unknown error"}`;
+            return;
+          }
+          if (polls < 60) setTimeout(poll, 600);
+          else { btn.disabled = false; stEl.className = "lan-status err"; stEl.textContent = "Timed out waiting for ScaleRunner upload status."; }
+        };
+        setTimeout(poll, 500);
+      } catch (err) {
+        btn.disabled = false;
+        stEl.className = "lan-status err";
+        const mixedHint = (location.protocol === "https:")
+          ? ` Browser may block HTTPS → LAN HTTP fetch; <a href="http://${esc(host)}/" target="_blank" rel="noopener" style="color:var(--accent)">open ScaleRunner locally ↗</a> or click Copy JSON and paste in Profiles OTA.`
+          : "";
+        stEl.innerHTML = `Could not reach <code>http://${esc(host)}</code> (${esc(err.message)}).${mixedHint}`;
+      }
     };
 
     document.getElementById("modalBg").classList.add("open");

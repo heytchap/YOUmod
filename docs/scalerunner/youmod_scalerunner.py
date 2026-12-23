@@ -736,6 +736,17 @@ class ScaleRunner:
         self.auto_tune_lead = False
         self.auto_tare = False
         self.first_drop_adv = False
+        self.stage_weights = ""
+        self.viz_en = False
+        self.viz_user = ""
+        self.viz_pass = ""
+        self.viz_profile = ""
+        self.mqtt_en = False
+        self.mqtt_host = ""
+        self.mqtt_port = 1883
+        self.mqtt_user = ""
+        self.mqtt_pass = ""
+        self.mqtt_prefix = "youmod"
         self.paired_mac = ""
         self.paired_name = ""
         self.learned_loss_ml = 0.0
@@ -785,6 +796,8 @@ class ScaleRunner:
         self.last_loss_ml = 0.0
         self.opv_slope_mlps = 0.0
         self.first_drop_ms = 0
+        self.stage_adv_fired = 0
+        self.viz_last = "idle"
         self._fd_seen = False
         self._sat_seen = False
         self._sat_t0 = 0.0
@@ -860,6 +873,17 @@ class ScaleRunner:
             self.auto_tune_lead = bool(c.get("auto_tune_lead", False))
             self.auto_tare = bool(c.get("auto_tare", False))
             self.first_drop_adv = bool(c.get("first_drop_adv", False))
+            self.stage_weights = str(c.get("stage_weights", "") or "").strip()[:63]
+            self.viz_en = bool(c.get("viz_en", False))
+            self.viz_user = str(c.get("viz_user", "") or "").strip()[:63]
+            self.viz_pass = str(c.get("viz_pass", "") or "").strip()[:63]
+            self.viz_profile = str(c.get("viz_profile", "") or "").strip()[:39]
+            self.mqtt_en = bool(c.get("mqtt_en", False))
+            self.mqtt_host = str(c.get("mqtt_host", "") or "").strip()[:63]
+            self.mqtt_port = int(c.get("mqtt_port", 1883) or 1883)
+            self.mqtt_user = str(c.get("mqtt_user", "") or "").strip()[:39]
+            self.mqtt_pass = str(c.get("mqtt_pass", "") or "").strip()[:39]
+            self.mqtt_prefix = str(c.get("mqtt_prefix", "youmod") or "youmod").strip()[:31]
             self.paired_mac = str(c.get("paired_mac", "") or "").strip()
             self.paired_name = str(c.get("paired_name", "") or "").strip()
             ll = float(c.get("learned_loss_ml", 0.0) or 0.0)
@@ -886,6 +910,17 @@ class ScaleRunner:
                         "auto_tune_lead": self.auto_tune_lead,
                         "auto_tare": self.auto_tare,
                         "first_drop_adv": self.first_drop_adv,
+                        "stage_weights": self.stage_weights,
+                        "viz_en": self.viz_en,
+                        "viz_user": self.viz_user,
+                        "viz_pass": self.viz_pass,
+                        "viz_profile": self.viz_profile,
+                        "mqtt_en": self.mqtt_en,
+                        "mqtt_host": self.mqtt_host,
+                        "mqtt_port": self.mqtt_port,
+                        "mqtt_user": self.mqtt_user,
+                        "mqtt_pass": self.mqtt_pass,
+                        "mqtt_prefix": self.mqtt_prefix,
                         "paired_mac": self.paired_mac,
                         "paired_name": self.paired_name,
                         "learned_loss_ml": round(self.learned_loss_ml, 1),
@@ -907,6 +942,15 @@ class ScaleRunner:
         auto_tune_lead: Optional[bool] = None,
         auto_tare: Optional[bool] = None,
         first_drop_adv: Optional[bool] = None,
+        stage_weights: Optional[str] = None,
+        viz_en: Optional[bool] = None,
+        viz_user: Optional[bool] = None,
+        viz_pass: Optional[bool] = None,
+        viz_profile: Optional[str] = None,
+        mqtt_en: Optional[bool] = None,
+        mqtt_host: Optional[str] = None,
+        mqtt_port: Optional[int] = None,
+        mqtt_prefix: Optional[str] = None,
     ) -> dict:
         with self.lock:
             if enabled is not None:
@@ -921,6 +965,24 @@ class ScaleRunner:
                 self.auto_tare = bool(auto_tare)
             if first_drop_adv is not None:
                 self.first_drop_adv = bool(first_drop_adv)
+            if stage_weights is not None:
+                self.stage_weights = str(stage_weights).strip()[:63]
+            if viz_en is not None:
+                self.viz_en = bool(viz_en)
+            if viz_user is not None:
+                self.viz_user = str(viz_user).strip()[:63]
+            if viz_pass is not None:
+                self.viz_pass = str(viz_pass).strip()[:63]
+            if viz_profile is not None:
+                self.viz_profile = str(viz_profile).strip()[:39]
+            if mqtt_en is not None:
+                self.mqtt_en = bool(mqtt_en)
+            if mqtt_host is not None:
+                self.mqtt_host = str(mqtt_host).strip()[:63]
+            if mqtt_port is not None:
+                self.mqtt_port = max(1, min(65535, int(mqtt_port)))
+            if mqtt_prefix is not None:
+                self.mqtt_prefix = (str(mqtt_prefix).strip() or "youmod")[:31]
             self._save_cfg()
         print(
             f"[{time.strftime('%H:%M:%S')}] Config saved: enabled={self.enabled} override={self.override_g:.1f}g lead={self.lead_s:.2f}s auto_tune={self.auto_tune_lead} auto_tare={self.auto_tare}",
@@ -1041,7 +1103,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.4.0",
+                "version": "1.5.0",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1070,6 +1132,13 @@ class ScaleRunner:
                 "opv_slope_mlps": round(self.opv_slope_mlps, 2),
                 "first_drop_ms": int(self.first_drop_ms),
                 "first_drop_adv": self.first_drop_adv,
+                "stage_weights": self.stage_weights,
+                "stage_adv_fired": self.stage_adv_fired,
+                "viz_en": self.viz_en,
+                "viz_last": self.viz_last,
+                "mqtt_en": self.mqtt_en,
+                "mqtt_host": self.mqtt_host,
+                "mqtt_prefix": self.mqtt_prefix,
                 "you_pwr_ver": self.you_pwr_ver,
                 "you_disp_ver": self.you_disp_ver,
                 "weight_mode": self.weight_mode,
@@ -1128,7 +1197,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -2242,9 +2311,19 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
             raw = json.dumps(obj).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.end_headers()
 
         def do_GET(self):
             p = self.path.split("?", 1)[0]
@@ -2271,6 +2350,15 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
                         auto_tune_lead=req.get("auto_tune_lead"),
                         auto_tare=req.get("auto_tare"),
                         first_drop_adv=req.get("first_drop_adv"),
+                        stage_weights=req.get("stage_weights"),
+                        viz_en=req.get("viz_en"),
+                        viz_user=req.get("viz_user"),
+                        viz_pass=req.get("viz_pass"),
+                        viz_profile=req.get("viz_profile"),
+                        mqtt_en=req.get("mqtt_en"),
+                        mqtt_host=req.get("mqtt_host"),
+                        mqtt_port=req.get("mqtt_port"),
+                        mqtt_prefix=req.get("mqtt_prefix"),
                     )
                     self._send_json(200, {"ok": True, "status": st})
                 except Exception as exc:
@@ -2808,7 +2896,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.4.0" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.5.0" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2944,7 +3032,15 @@ def run_self_test() -> int:
     r_v14.step_bbw_sample(112.0, 14.0, scale_live=True)  # loss = 46.0 ml -> +7 ml / 4 s = 1.75 ml/s -> opv_warn!
     assert r_v14.opv_slope_mlps > 1.0 and r_v14.opv_warn, f"OPV slope monitor failed: {r_v14.opv_slope_mlps}"
 
-    print(f"PASS acaia_bbw_bridge v1.4.0 self-test (all 12 scale protocols incl. Acaia Open Protocol v1.0 + v1.4.0 First-Drop & OPV slope + Stepdown 49mm isolated loss + Varia AKU + Manual sp=5 + C++/Py settle parity + offline_abort guard + blip-proof + Case A/B Virtual-Scale + Bloomy Double live-scale priority + pre-drip anchor guard + result:false check + settle scale_lost trace + OPV outlier guard + post-shot cmd13/14 + Hub cal sync & diagnostics + primary WS:81 stop & ph=3 bounce guard + auto_tare 2x retry + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    # Test Q (v1.5.0): Multi-Stage Weight Exits + Visualizer/MQTT config persistence
+    r_v15 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v15.json")
+    r_v15.update_config(stage_weights="1:0.3,2:18.0,3:28.0", viz_en=True, viz_user="u@ex.com", mqtt_en=True, mqtt_host="192.168.1.10", mqtt_prefix="youmod")
+    s15 = r_v15.snapshot()
+    assert s15["version"] == "1.5.0" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
+    r_v15b = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v15.json")
+    assert r_v15b.stage_weights == "1:0.3,2:18.0,3:28.0" and r_v15b.mqtt_host == "192.168.1.10"
+
+    print(f"PASS acaia_bbw_bridge v1.5.0 self-test (all 12 scale protocols + v1.5.0 Multi-Stage Weight/Viz/MQTT/CORS + v1.4.0 First-Drop & OPV slope + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 

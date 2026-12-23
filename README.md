@@ -71,7 +71,20 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **ext
 - **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.0`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a 3-tab LAN web UI (**ScaleRunner | Profiles OTA | Shot Log & OPV**) with Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and live OPV leak slope monitoring.
 - **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.4.18` / `P12.28`), and a `Force Reboot YOU` control.
 - **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*
-- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
+- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.0`** and opt-in **Early Access `v1.5.0-beta.1`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
+
+---
+
+## Stable vs. Early Access (Beta) Releases
+
+- **Stable *(Default)* — `YOUmod v0.7.2` (`Power 12.64` + `Display v0.7.2` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.1` (`Power 12.65` + `Display v0.8.0-beta` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming features ahead of Stable:
+  - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
+  - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
+  - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
+  - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
+  - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
+  - Roll back to `v0.7.2` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 

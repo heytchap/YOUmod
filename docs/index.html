@@ -280,6 +280,53 @@
   p { margin: 0 0 12px; color: var(--muted); font-size: 0.93rem; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  .chan-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .chan-seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .chan-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .chan-btn:hover { color: var(--text); }
+  .chan-btn.active {
+    background: var(--accent);
+    color: #0d0f13;
+  }
+  .chan-btn.beta.active {
+    background: var(--warn);
+    color: #0d0f13;
+  }
+  .beta-banner {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border-left: 3px solid var(--warn);
+    background: rgba(229, 184, 75, 0.10);
+    color: #f6dc95;
+    font-size: 0.85rem;
+  }
+  .beta-banner.show { display: block; }
   select {
     background: var(--surface-2);
     color: var(--text);
@@ -625,6 +672,14 @@
   <div class="card">
     <h2><span class="step-num">1</span> Select YOUmod Release</h2>
     <p>All patching runs 100% locally in your browser using closed-source binary delta patches (<code>.ympatch</code>) licensed strictly for <strong>personal, non-commercial use</strong> by Sanremo YOU owners (<a href="https://github.com/heytchap/YOUmod/blob/main/LICENSE" target="_blank" rel="noopener">see LICENSE</a>). Zero Sanremo firmware bytes are hosted or uploaded.</p>
+    <div class="chan-bar">
+      <div class="chan-seg" role="tablist" aria-label="Release channel">
+        <button type="button" class="chan-btn active" id="chanStableBtn" role="tab" aria-selected="true">Stable</button>
+        <button type="button" class="chan-btn beta" id="chanBetaBtn" role="tab" aria-selected="false">Beta (Early Access)</button>
+      </div>
+      <span id="chanSummary" style="font-size:0.82rem;color:var(--muted);">Recommended for daily brewing</span>
+    </div>
+    <div class="beta-banner" id="betaBanner"></div>
     <select id="releaseSelect"></select>
     <ul class="highlights" id="highlights"></ul>
   </div>
@@ -730,6 +785,7 @@
 
   let manifest = null;
   let currentRelease = null;
+  let activeChannel = "stable";
   const stockBufs = { display: null, power: null };
   const builtBufs = { display: null, power: null };
 
@@ -994,14 +1050,67 @@
     updateButtons();
   }
 
+  function releaseChannel(r) {
+    return (r && r.channel === "beta") ? "beta" : "stable";
+  }
+
   function selectRelease(ver) {
-    currentRelease = manifest.releases.find(r => r.version === ver) || manifest.releases[0];
-    $("verBadge").textContent = currentRelease.version;
+    const pool = manifest.releases.filter(r => releaseChannel(r) === activeChannel);
+    const fallbackPool = pool.length ? pool : manifest.releases;
+    currentRelease = fallbackPool.find(r => r.version === ver) || fallbackPool[0];
+    const isBeta = releaseChannel(currentRelease) === "beta";
+    $("verBadge").textContent = isBeta ? `${currentRelease.version} · BETA` : currentRelease.version;
     $("highlights").innerHTML = currentRelease.highlights.map(h => `<li>${h}</li>`).join("");
     if (stockBufs.display || stockBufs.power) {
       clearMsg();
       Promise.all([patchOne("display"), patchOne("power")]).then(updateButtons);
     }
+  }
+
+  function setChannel(ch, preferredVer) {
+    activeChannel = ch === "beta" ? "beta" : "stable";
+    $("chanStableBtn").classList.toggle("active", activeChannel === "stable");
+    $("chanStableBtn").setAttribute("aria-selected", activeChannel === "stable" ? "true" : "false");
+    $("chanBetaBtn").classList.toggle("active", activeChannel === "beta");
+    $("chanBetaBtn").setAttribute("aria-selected", activeChannel === "beta" ? "true" : "false");
+
+    const list = manifest.releases.filter(r => releaseChannel(r) === activeChannel);
+    const banner = $("betaBanner");
+    const sel = $("releaseSelect");
+    sel.innerHTML = "";
+
+    if (activeChannel === "beta") {
+      $("chanSummary").textContent = list.length
+        ? `${list.length} early-access build${list.length > 1 ? "s" : ""} available`
+        : "No beta builds active";
+      if (list.length) {
+        banner.innerHTML = "<strong>Early-Access Beta Channel:</strong> New features are SIL-verified before release, but may change before reaching Stable. Keep your official Sanremo D2.13/P3.10 USB backup handy — you can switch back to Stable anytime.";
+        banner.className = "beta-banner show";
+      } else {
+        banner.innerHTML = "<strong>No active beta builds right now</strong> — all recent features have been promoted to <strong>Stable</strong>. Showing the latest Stable releases below.";
+        banner.className = "beta-banner show";
+      }
+    } else {
+      $("chanSummary").textContent = "Recommended for daily brewing";
+      banner.className = "beta-banner";
+    }
+
+    const populate = list.length ? list : manifest.releases.filter(r => releaseChannel(r) === "stable");
+    for (const r of populate) {
+      const opt = document.createElement("option");
+      opt.value = r.version;
+      const tag = releaseChannel(r) === "beta" ? "[BETA] " : "";
+      opt.textContent = `${tag}${r.version} (${r.date}) — ${r.scope}`;
+      sel.appendChild(opt);
+    }
+
+    const want = preferredVer && populate.some(r => r.version === preferredVer)
+      ? preferredVer
+      : (activeChannel === "stable" && populate.some(r => r.version === manifest.latest)
+          ? manifest.latest
+          : (populate[0] ? populate[0].version : manifest.latest));
+    sel.value = want;
+    selectRelease(want);
   }
 
   async function init() {
@@ -1013,14 +1122,14 @@
       `Expected stock <code>Midi.bin</code>: ${manifest.stock.power_sha256}`;
 
     const sel = $("releaseSelect");
-    for (const r of manifest.releases) {
-      const opt = document.createElement("option");
-      opt.value = r.version;
-      opt.textContent = `${r.version} (${r.date}) — ${r.scope}`;
-      sel.appendChild(opt);
-    }
     sel.addEventListener("change", () => selectRelease(sel.value));
-    selectRelease(manifest.latest);
+    $("chanStableBtn").addEventListener("click", () => setChannel("stable"));
+    $("chanBetaBtn").addEventListener("click", () => setChannel("beta"));
+
+    const params = new URLSearchParams(location.search);
+    const reqCh = params.get("channel") === "beta" ? "beta" : "stable";
+    const reqVer = params.get("version") || null;
+    setChannel(reqCh, reqVer);
 
     const dz = $("dropzone");
     const fi = $("fileInput");

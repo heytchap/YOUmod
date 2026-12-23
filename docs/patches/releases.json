@@ -1,5 +1,6 @@
 {
   "latest": "v0.7.2",
+  "latest_beta": "v0.8.0-beta.1",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,7 +9,35 @@
   },
   "releases": [
     {
+      "version": "v0.8.0-beta.1",
+      "channel": "beta",
+      "date": "2026-12-23",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS REQUIRED (Power 12.65 + Display v0.8.0-beta); optional ScaleRunner v1.5.0-beta.1",
+      "display": {
+        "label": "Display YOUmod v0.8.0-beta (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.1/display_v0.8.0-beta.1.ympatch",
+        "sha256": "a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8",
+        "size": 1598752
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.65",
+        "patch": "patches/v0.8.0-beta.1/power_12.65.ympatch",
+        "sha256": "02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da",
+        "size": 97600
+      },
+      "highlights": [
+        "True Volume-Driven Lever Spring (Power 12.65 + Display v0.8.0-beta): Pressure stages now support a 3-way Shape selector (Step | Linear | Spring) with a configurable Spring span (10-120 ml, default 35 ml, Stepdown-scaled). Unlike a time ramp, Spring decays pressure strictly by cumulative water volume pushed through the puck — faithfully replicating mechanical spring-lever physics on both tight and fast pucks.",
+        "Puck Resistance R(t) Overlay & 1-Tap Coach Quick Apply (Display v0.8.0-beta): Shot Summary plots a dotted emerald Puck Resistance R(t) curve alongside Pressure and Flow (tap the Resistance KPI to toggle ON/OFF, plus live R while scrubbing). Shot Coach adds a 1-tap Quick apply tweak pill (+-1 C with atomic linked Group sync, or +-5 g yield synced to your active Bean slot) with instant 1-tap Undo.",
+        "Preventive Maintenance & Health Dashboard (Power 12.65 + Display v0.8.0-beta): Settings -> System & info -> System info gains a < System | Health 2-tab pivot tracking Water filter throughput (L vs configurable 150 / 200 / 300 L capacity, synced live from Power 12.65), Backflush shots, Group gasket shots, Pump flow calibration, puck loss, and boot faults (with 2-tap confirm resets).",
+        "Pressure-Compensated Hot Water Estimator (Power 12.65 + Display v0.8.0-beta): Steam & Water adds an optional Use ml > toggle on the Hot water row (Est. hot water ~30-500 ml) that scales dispense duration by live steam boiler pressure (early-access estimator pending real-cup calibration; toggle back to Use time > anytime for stock seconds).",
+        "ScaleRunner v1.5.0-beta.1 & Web Upgrades (Optional): Adds Multi-Stage Weight Exits (per-stage weight triggers via cmd 15), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery (7 sensors + 4 controls), 1-click Profile Library -> YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.",
+        "Early Access Rollback: Flash v0.7.2 Stable (or Stock D2.13/P3.10) over USB anytime — EEPROM settings, bean slots, and shot history are 100% backwards-compatible."
+      ],
+      "readme": "YOUmod v0.8.0-beta.1 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.65 + Display YOUmod v0.8.0-beta)\n==============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-beta)   sha256 a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8\n  Midi.bin   (Power P3.10 v2 12.65)         sha256 02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da\n\nWhat to test in Early Access:\n  1. Cold flash & normal boot + System Info -> Health tab.\n  2. Stage Editor -> Pressure -> Spring shape (volume-driven lever decay feel).\n  3. Shot Summary R(t) emerald curve + Shot Coach 1-tap Quick apply & Undo.\n  4. Optional: Steam -> Est. hot water (~150 ml) vs a cup on a scale.\n  5. Optional: ScaleRunner v1.5.0-beta.1 (Visualizer.coffee, Home Assistant MQTT, Multi-Stage Weight Exits, 1-click Web Library OTA).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
       "version": "v0.7.2",
+      "channel": "stable",
       "date": "2026-12-22",
       "scope": "BOTH BOARDS RECOMMENDED (Power 12.64 + Display v0.7.2); ScaleRunner v1.4.0 unchanged",
       "display": {

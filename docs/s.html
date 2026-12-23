@@ -40,6 +40,15 @@
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
   th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
   .err { color:var(--danger); font-size:15px; }
+  .bag-box { margin-top:14px; padding:12px; background:var(--card2); border:1px solid var(--line); border-radius:10px; }
+  .bag-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .bag-head strong { font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  .bag-input { width:100%; background:#0e1217; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; margin-bottom:8px; }
+  .bag-row { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; padding:6px 0; border-top:1px solid var(--line); color:var(--muted); }
+  .bag-row b { color:var(--ink); }
+  .bag-ctrl { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); }
+  .bag-clear { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer; }
+  .bag-clear:hover { border-color:var(--danger); color:var(--danger); }
   footer { text-align:center; font-size:12px; color:var(--muted); margin-top:20px; }
   footer a { color:var(--accent); text-decoration:none; }
 </style>
@@ -97,7 +106,31 @@ function renderChart(pArr, fArr, tSec) {
     `</svg><div class="legend"><span class="lp">Pressure (bar)</span><span class="lf">Flow (ml/s)</span></div></div>`;
 }
 
-function renderShot(b) {
+const BAG_KEY = "youmod_bag_history_v1";
+
+function loadBagHistory() {
+  try {
+    const raw = localStorage.getItem(BAG_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+function saveBagHistory(arr) {
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(arr.slice(-30))); } catch (_) {}
+}
+function shotSignature(s) {
+  return `${s.profile}|${s.duration_s.toFixed(1)}|${s.yield_g.toFixed(1)}|${s.peak_bar.toFixed(1)}|${s.avg_flow_mls.toFixed(1)}`;
+}
+function parseUrlHistory(rawH) {
+  if (!rawH) return [];
+  try {
+    const txt = new TextDecoder().decode(b64uToBytes(rawH));
+    const arr = JSON.parse(txt);
+    return Array.isArray(arr) ? arr.slice(0, 6) : [];
+  } catch (_) { return []; }
+}
+
+function renderShot(b, urlHist) {
   // Binary v1 layout:
   // [0]=ver(1) [1]=nameLen(<=16) [2..2+nl-1]=name
   // followed by: u16 t10, u16 vol10, u16 wt10, u8 peak, u8 avgf, u8 res10, u8 dose_half, u8 meta(b0..2=taste,b3..5=reason,b6=has_wt,b7=airbag), u8 br(b0..2=burr,b3..5=roast), u8 npts, npts*(p,f)
@@ -135,23 +168,63 @@ function renderShot(b) {
     trace_bar: pArr, trace_mls: fArr
   };
 
-  const md = [
-    `### Shot Telemetry (Scanned from YOUmod)`,
-    `- **Profile:** ${name}`,
-    `- **Time:** ${tSec.toFixed(1)} s | **Yield:** ${hasWt ? "" : "~"}${outG.toFixed(1)} g (${volMl.toFixed(0)} ml water)${dose ? ` | **Dose:** ${dose.toFixed(1)} g (${ratio})` : ""}`,
-    `- **Peak:** ${peak.toFixed(1)} bar | **Avg Flow:** ${avgf.toFixed(1)} ml/s | **Resistance:** ${res.toFixed(1)}`,
-    `- **Burrs / Roast:** ${BURRS[burr]} / ${ROASTS[roast]}`,
-    `- **Taste:** ${TASTES[taste]} | **Stop:** ${REASONS[reason]}${airbag ? " | **Puck Airbag triggered**" : ""}`,
-    ``,
-    `**Curve (${npts} pts, 0..${tSec.toFixed(1)} s):**`,
-    `Pressure (bar): [${pArr.map(v=>v.toFixed(1)).join(", ")}]`,
-    `Flow (ml/s): [${fArr.map(v=>v.toFixed(1)).join(", ")}]`,
-    ``,
-    `**Tasting notes / grinder / question:**`,
-    `(Add anything else about taste or grinder setting here!)`
-  ].join("\n");
+  // Record this shot into local browser Bag History (deduped by signature)
+  const sig = shotSignature(shotObj);
+  let histAll = loadBagHistory();
+  let curEntry = histAll.find(x => x.sig === sig);
+  const defaultBag = (curEntry && curEntry.bag) || (localStorage.getItem("youmod_last_bag") || name);
+  if (!curEntry) {
+    curEntry = {
+      sig, ts: Date.now(), bag: defaultBag, profile: name,
+      t: Number(tSec.toFixed(1)), g: Number(outG.toFixed(1)), dose: dose || 0,
+      p: Number(peak.toFixed(1)), f: Number(avgf.toFixed(1)), r: Number(res.toFixed(1)),
+      taste: TASTES[taste] || "None", stop: REASONS[reason] || "Done"
+    };
+    histAll.push(curEntry);
+    saveBagHistory(histAll);
+  }
 
-  const ghUrl = `https://github.com/heytchap/YOUmod/discussions/new?category=shot-coach&title=${encodeURIComponent(`Shot Coach: ${name} (${tSec.toFixed(1)}s, ${outG.toFixed(1)}g)`)}&body=${encodeURIComponent(md)}`;
+  let includeBag = true;
+  let activeBag = curEntry.bag || defaultBag;
+
+  function getPriorShots() {
+    const ext = Array.isArray(urlHist) ? urlHist : [];
+    const local = loadBagHistory().filter(x => x.sig !== sig && ((x.bag || x.profile).toLowerCase() === activeBag.toLowerCase()));
+    const combined = [...ext, ...local];
+    return combined.slice(-4);
+  }
+
+  function buildMarkdown() {
+    const priors = includeBag ? getPriorShots() : [];
+    const lines = [
+      `### Shot Telemetry (Scanned from YOUmod)`,
+      `- **Bean / Bag:** ${activeBag} | **Profile:** ${name}`,
+      `- **Time:** ${tSec.toFixed(1)} s | **Yield:** ${hasWt ? "" : "~"}${outG.toFixed(1)} g (${volMl.toFixed(0)} ml water)${dose ? ` | **Dose:** ${dose.toFixed(1)} g (${ratio})` : ""}`,
+      `- **Peak:** ${peak.toFixed(1)} bar | **Avg Flow:** ${avgf.toFixed(1)} ml/s | **Resistance:** ${res.toFixed(1)}`,
+      `- **Burrs / Roast:** ${BURRS[burr]} / ${ROASTS[roast]}`,
+      `- **Taste:** ${TASTES[taste]} | **Stop:** ${REASONS[reason]}${airbag ? " | **Puck Airbag triggered**" : ""}`,
+      ``,
+      `**Curve (${npts} pts, 0..${tSec.toFixed(1)} s):**`,
+      `Pressure (bar): [${pArr.map(v=>v.toFixed(1)).join(", ")}]`,
+      `Flow (ml/s): [${fArr.map(v=>v.toFixed(1)).join(", ")}]`,
+    ];
+    if (priors.length > 0) {
+      lines.push(``, `### Bag Dial-In Trajectory (${priors.length} Prior Shot${priors.length > 1 ? "s" : ""} on "${activeBag}")`);
+      lines.push(`| # | Profile | Time | Yield | Peak | Flow | R | Taste |`);
+      lines.push(`|---|---------|------|-------|------|------|---|-------|`);
+      priors.forEach((s, idx) => {
+        lines.push(`| ${idx + 1} | ${s.profile || name} | ${Number(s.t || 0).toFixed(1)}s | ${Number(s.g || 0).toFixed(1)}g | ${Number(s.p || 0).toFixed(1)}b | ${Number(s.f || 0).toFixed(1)} | ${Number(s.r || 0).toFixed(1)} | ${s.taste || "None"} |`);
+      });
+      lines.push(`| **Now** | **${name}** | **${tSec.toFixed(1)}s** | **${outG.toFixed(1)}g** | **${peak.toFixed(1)}b** | **${avgf.toFixed(1)}** | **${res.toFixed(1)}** | **${TASTES[taste]}** |`);
+    }
+    lines.push(``, `**Tasting notes / grinder / question:**`, `(Add anything else about taste or grinder setting here!)`);
+    return lines.join("\n");
+  }
+
+  function buildGhUrl() {
+    const md = buildMarkdown();
+    return `https://github.com/heytchap/YOUmod/discussions/new?category=shot-coach&title=${encodeURIComponent(`Shot Coach: ${activeBag} — ${name} (${tSec.toFixed(1)}s, ${outG.toFixed(1)}g)`)}&body=${encodeURIComponent(md)}`;
+  }
 
   document.getElementById("kindPill").textContent = "Shot Card";
   document.getElementById("root").innerHTML = `
@@ -171,21 +244,71 @@ function renderShot(b) {
       ${airbag ? `<span class="tag" style="border-color:var(--warn);color:var(--warn)">Puck Airbag</span>` : ""}
     </div>
     <div class="btns">
-      <a class="btn primary" href="${ghUrl}" target="_blank" rel="noopener">Ask AI Shot Coach on GitHub &nearr;</a>
+      <a class="btn primary" id="ghCoachBtn" href="${buildGhUrl()}" target="_blank" rel="noopener">Ask AI Shot Coach on GitHub &nearr;</a>
       <div class="btn-row">
         <button class="btn" id="copyBtn">Copy Summary</button>
         <button class="btn" id="dlBtn">Download JSON</button>
       </div>
+    </div>
+    <div class="bag-box">
+      <div class="bag-head">
+        <strong>Bag-Level Multi-Shot Trajectory</strong>
+        <span id="bagCount" style="font-size:11px;color:var(--accent)"></span>
+      </div>
+      <input class="bag-input" id="bagNameInput" value="${esc(activeBag)}" placeholder="Bean / bag name (groups consecutive QR scans)">
+      <div id="bagList"></div>
+      <div class="bag-ctrl">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="bagIncChk" checked> Include trajectory in AI Shot Coach</label>
+        <button type="button" class="bag-clear" id="bagClearBtn">Clear bag</button>
+      </div>
     </div>`;
 
+  function refreshBagUI() {
+    const priors = getPriorShots();
+    const listEl = document.getElementById("bagList");
+    document.getElementById("bagCount").textContent = priors.length
+      ? `${priors.length} prior + current`
+      : "1st shot on this bag";
+    if (!priors.length) {
+      listEl.innerHTML = `<div class="bag-row"><span>Scan your next shot with the same bag name to build a multi-shot dial-in trajectory for AI Shot Coach.</span></div>`;
+    } else {
+      listEl.innerHTML = priors.map((s, i) => {
+        const dt = (tSec - Number(s.t || 0)).toFixed(1);
+        const dtStr = i === priors.length - 1 ? ` (&Delta;${Number(dt) >= 0 ? "+" : ""}${dt}s)` : "";
+        return `<div class="bag-row"><span><b>#${i + 1}</b> ${esc(s.profile || name)} &middot; ${Number(s.t || 0).toFixed(1)}s &middot; ${Number(s.g || 0).toFixed(1)}g &middot; R ${Number(s.r || 0).toFixed(1)}</span><span>${esc(s.taste || "—")}${dtStr}</span></div>`;
+      }).join("");
+    }
+    document.getElementById("ghCoachBtn").href = buildGhUrl();
+  }
+
+  refreshBagUI();
+
+  document.getElementById("bagNameInput").addEventListener("input", (e) => {
+    activeBag = (e.target.value || "").trim() || name;
+    try { localStorage.setItem("youmod_last_bag", activeBag); } catch (_) {}
+    const all = loadBagHistory();
+    const hit = all.find(x => x.sig === sig);
+    if (hit) { hit.bag = activeBag; saveBagHistory(all); }
+    refreshBagUI();
+  });
+  document.getElementById("bagIncChk").addEventListener("change", (e) => {
+    includeBag = e.target.checked;
+    refreshBagUI();
+  });
+  document.getElementById("bagClearBtn").addEventListener("click", () => {
+    const kept = loadBagHistory().filter(x => x.sig === sig || (x.bag || x.profile).toLowerCase() !== activeBag.toLowerCase());
+    saveBagHistory(kept);
+    refreshBagUI();
+  });
   document.getElementById("copyBtn").onclick = () => {
-    navigator.clipboard.writeText(md);
+    navigator.clipboard.writeText(buildMarkdown());
     document.getElementById("copyBtn").textContent = "Copied!";
     setTimeout(() => document.getElementById("copyBtn").textContent = "Copy Summary", 1800);
   };
   document.getElementById("dlBtn").onclick = () => {
+    const out = { ...shotObj, bag: activeBag, prior_shots: includeBag ? getPriorShots() : [] };
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(shotObj, null, 2)], {type:"application/json"}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type:"application/json"}));
     a.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-shot.json`;
     a.click();
   };
@@ -251,8 +374,11 @@ function renderProfile(b) {
 
 try {
   const h = (location.hash || "").replace(/^#/, "");
-  if (h.startsWith("s=")) renderShot(b64uToBytes(h.slice(2)));
-  else if (h.startsWith("p=")) renderProfile(b64uToBytes(h.slice(2)));
+  const hParams = new URLSearchParams(h);
+  const qParams = new URLSearchParams(location.search);
+  const urlHist = parseUrlHistory(hParams.get("h") || qParams.get("hist"));
+  if (h.startsWith("s=")) renderShot(b64uToBytes(hParams.get("s") || h.slice(2)), urlHist);
+  else if (h.startsWith("p=")) renderProfile(b64uToBytes(hParams.get("p") || h.slice(2)));
 } catch (e) {
   document.getElementById("root").innerHTML = `<p class="err">Could not decode QR payload: ${esc(e.message)}</p>`;
 }
