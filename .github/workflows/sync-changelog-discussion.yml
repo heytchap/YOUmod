@@ -1,0 +1,187 @@
+name: Sync Changelog Discussion (#6)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/patches/releases.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  discussions: write
+
+jobs:
+  sync-discussion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync Discussion #6 from docs/patches/releases.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          owner = os.environ["REPO_OWNER"]
+          repo = os.environ["REPO_NAME"]
+          disc_num = 6
+          marker = "<!-- AUTO-SYNC-END -->"
+          max_chars = 64000
+
+          def gql(query, variables=None):
+              payload = {"query": query}
+              if variables:
+                  payload["variables"] = variables
+              res = subprocess.run(
+                  ["gh", "api", "graphql", "--input", "-"],
+                  input=json.dumps(payload),
+                  text=True,
+                  capture_output=True,
+                  check=True,
+              )
+              out = json.loads(res.stdout)
+              if out.get("errors"):
+                  raise RuntimeError(f"GraphQL errors: {out['errors']}")
+              return out["data"]
+
+          data = gql(
+              """
+              query($owner: String!, $repo: String!, $num: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  discussion(number: $num) { id title body }
+                }
+              }
+              """,
+              {"owner": owner, "repo": repo, "num": disc_num},
+          )
+          disc = data["repository"]["discussion"]
+          if not disc:
+              raise RuntimeError(f"Discussion #{disc_num} not found")
+          old_body = disc["body"]
+          if marker not in old_body:
+              raise RuntimeError(f"Anchor marker {marker!r} missing from Discussion #{disc_num}")
+          tail = old_body[old_body.index(marker) + len(marker):].lstrip("\n")
+
+          rel_data = json.load(open("docs/patches/releases.json", "r", encoding="utf-8"))
+          latest_stable = rel_data.get("latest", "")
+          latest_beta = rel_data.get("latest_beta", "")
+
+          # Collect all releases newer than v0.6.4j (which lives in the archive below the marker)
+          new_rels = []
+          for r in rel_data["releases"]:
+              if r["version"] == "v0.6.4j":
+                  break
+              new_rels.append(r)
+
+          # Only show latest_beta in title if there is at least one active beta entry
+          beta_rels = [r for r in new_rels if r.get("channel", "stable") == "beta"]
+          if not beta_rels:
+              latest_beta = ""
+
+          stable_rels = [r for r in new_rels if r.get("channel", "stable") != "beta"]
+          groups = {}
+          group_order = []
+          for r in stable_rels:
+              ver = r["version"]
+              parts_v = ver.split(".")
+              key = ".".join(parts_v[:2]) + ".x" if len(parts_v) >= 2 else ver
+              if key not in groups:
+                  groups[key] = []
+                  group_order.append(key)
+              groups[key].append(r)
+
+          GROUP_TITLES = {
+              "v0.8.x": "## v0.8.x — Lever Spring, Puck Resistance `R(t)`, Health Dashboard & ScaleRunner v1.5",
+              "v0.7.x": "## v0.7.x — Flow Paddle, 5 s Steam Auto-Purge, Multi-Bean Slots, Blind A/B, Guest Mode & 2-Stage Group Thermal",
+              "v0.6.x": "## v0.6.x — Stepdown Basket Mode, QR Share Cards, Shot Coach Memory, Bauhaus × Braun UI & Pour-Over Pulse",
+          }
+
+          def fmt_rel(r, compact=False):
+              ver = r["version"]
+              ch = r.get("channel", "stable")
+              tag = " *(Early Access Beta)*" if ch == "beta" else ""
+              dt = r.get("date", "")
+              d_lbl = r.get("display", {}).get("label", "").replace(" (D2.13 smooth2)", "")
+              p_lbl = r.get("power", {}).get("label", "").replace("Power P3.10 v2 ", "Power ")
+              lines = [f"### **{ver}**{tag} *({dt} — {d_lbl} + {p_lbl})*"]
+              hl = r.get("highlights", [])
+              if compact and hl:
+                  lines.append(f"- {hl[0]}")
+              else:
+                  for h in hl:
+                      lines.append(f"- {h}")
+              return "\n".join(lines)
+
+          hdr_ver = f"{latest_stable} Stable" + (f" · {latest_beta} Early Access" if latest_beta else "")
+          title = f"YOUmod — Full Changelog & Release History (Day 1 → {hdr_ver})"
+
+          def render_body(compact_keys=()):
+              parts = [
+                  f"# YOUmod — Full Release History & Changelog (Day 1 → {hdr_ver})",
+                  "",
+                  f"A complete, milestone-by-milestone history of **YOUmod** for the Sanremo YOU — from the very first prototypes on November 25, 2026 through **`{latest_stable}` (Stable)**" + (f" and **`{latest_beta}` (Early Access)**." if latest_beta else "."),
+                  "",
+                  "> **Build & Flash Latest Release:** [YOUmod Web Firmware Builder (Stable)](https://heytchap.github.io/YOUmod/#builder) · [Early Access Beta](https://heytchap.github.io/YOUmod/?channel=beta#builder) · [ScaleRunner Web Flasher](https://heytchap.github.io/YOUmod/scalerunner.html) · [User Guide](https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md)",
+                  ">",
+                  "> *Auto-synced from [`docs/patches/releases.json`](https://github.com/heytchap/YOUmod/blob/main/docs/patches/releases.json) via GitHub Actions. License: YOUmod firmware patches & ScaleRunner are All Rights Reserved (personal, non-commercial use by Sanremo YOU owners). The Preset Library and public documentation are open source (MIT).*",
+                  "",
+                  "---",
+                  "",
+              ]
+              if beta_rels:
+                  parts.append("## Early Access (Beta) — Lever Spring, Puck Resistance `R(t)`, Health Dashboard & ScaleRunner v1.5")
+                  parts.append("")
+                  for r in beta_rels:
+                      parts.append(fmt_rel(r))
+                      parts.append("")
+                  parts.append("---")
+                  parts.append("")
+              for k in group_order:
+                  parts.append(GROUP_TITLES.get(k, f"## {k}"))
+                  parts.append("")
+                  for r in groups[k]:
+                      parts.append(fmt_rel(r, compact=(k in compact_keys)))
+                      parts.append("")
+                  if k != group_order[-1]:
+                      parts.append("---")
+                      parts.append("")
+              parts.append(marker)
+              parts.append(tail)
+              return "\n".join(parts)
+
+          body = render_body()
+          # Guard against GitHub's 65,536-char Discussion limit by compacting oldest groups first if needed
+          if len(body) > max_chars:
+              compact = []
+              for k in reversed(group_order):
+                  compact.append(k)
+                  body = render_body(compact)
+                  if len(body) <= max_chars:
+                      break
+          if len(body) > max_chars:
+              raise RuntimeError(f"Generated body ({len(body)} chars) exceeds GitHub limit ({max_chars})")
+
+          if disc["title"] == title and disc["body"].strip() == body.strip():
+              print("Discussion #6 is already up to date (no changes).")
+              sys.exit(0)
+
+          res = gql(
+              """
+              mutation($id: ID!, $title: String!, $body: String!) {
+                updateDiscussion(input: { discussionId: $id, title: $title, body: $body }) {
+                  discussion { url title }
+                }
+              }
+              """,
+              {"id": disc["id"], "title": title, "body": body},
+          )
+          print("Updated:", res["updateDiscussion"]["discussion"]["url"], f"({len(body)} chars)")
+          PY
