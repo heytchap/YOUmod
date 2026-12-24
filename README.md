@@ -47,8 +47,8 @@ Built on top of official Sanremo **Display `D2.13`** and **Power `P3.10`** firmw
 - **Pro Mode** tracks dose, brew ratio, and auto-learns puck water absorption for accurate scale-free volumetric yield estimates.
 
 ### 5. Redesigned Touchscreen UI & Quality-of-Life
-- **4 Themes** (*White, Light Grey, Grey, Dark* — hold top bar to quick-cycle), **6 live-preview accents**, and **4 Home layouts** (*Pro, Pro+, Standard Wide, Standard Compact*).
-- Modern touch gestures (swipe-back, swipe-row actions, hold-and-drag reorder), custom `0–60 min` screensaver with a taller `48×212` clock + boiler status card, and a **Low (ghost-touch filter)** sensitivity mode.
+- **3 Themes** (*Carbon, Graphite, Warm Stone*), **6 live-preview accents**, **6 customizable Standby clock styles**, and **3 Home layouts** (*Pro, Subdued, Standard Wide*) with *4 Quick Slots / Profile Slide / Carousel* pickers.
+- Modern touch gestures (swipe-back, swipe-row actions, hold-and-drag reorder), Settings Search, `Fun stuff` hub (Bar Sign, Roulette, Ratio Calculator, Barista Stats, Blind A/B, Guest Mode), custom `0–60 min` screensaver with automatic pixel-shift, and a **Low (ghost-touch filter)** sensitivity mode.
 
 ### 6. Smart Standby & Time Slots
 - Automatic 3-stage **Smart Standby:** *Low Ready* (`85 °C` brew/group, `95 °C` steam) → *Coffee Eco* → wakeable *Overnight Standby* (plus an opt-in **Deep standby** toggle for native stock screen-off sleep).
@@ -68,23 +68,23 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 ## ScaleRunner — Instant-Stop BLE Brew-by-Weight *(Seeed Studio XIAO ESP32-S3)*
 
 Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **external 5V USB wall adapter** *(recommended — reserve the Sanremo YOU's USB-A port strictly for brief FAT32 USB-stick firmware updates)* into a standalone Brew-by-Weight bridge over Wi-Fi — zero phone or laptop needed:
-- **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.0`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a 3-tab LAN web UI (**ScaleRunner | Profiles OTA | Shot Log & OPV**) with Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and live OPV leak slope monitoring.
-- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.4.18` / `P12.28`), and a `Force Reboot YOU` control.
+- **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.1`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a hardened 3-tab LAN web UI (**ScaleRunner | Profiles OTA | Shot Log & OPV**) with non-blocking Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and live OPV leak slope monitoring.
+- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.7.5` / `P12.68`), and a `Force Reboot YOU` control.
 - **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*
-- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.0`** and opt-in **Early Access `v1.5.0-beta.1`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
+- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.1`** and opt-in **Early Access `v1.5.0-beta.1`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
 
 ---
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.4` (`Power 12.67` + `Display v0.7.4` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Stable *(Default)* — `YOUmod v0.7.5` (`Power 12.68` + `Display v0.7.5` + `ScaleRunner v1.4.1`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
 - **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable:
   - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
   - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.4` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - Roll back to `v0.7.5` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -110,12 +110,26 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.4`
+## Download & Build YOUmod `v0.7.5`
 
-*Update scope: **DISPLAY-ONLY FROM `v0.7.3` / `v0.7.3b`** (`image.bin` Display `v0.7.4`; Power `12.67` unchanged) — **BOTH BOARDS RECOMMENDED** if updating from `v0.7.2` or stock (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.4`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.68` + `image.bin` Display `v0.7.5`) + **ScaleRunner `v1.4.1`** ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.4` — Controlling-vs-Following Graphs, Fun Stuff Hub & Clean Menu Architecture (Display `v0.7.4` + Power `12.67`):**
-- **Controlling vs. Following Curve Visualization ([Discussion #46](https://github.com/heytchap/YOUmod/discussions/46) — Display `v0.7.4` + Web Profile Library):** Across Profile Previews (`Home`, `Library`, `Overview`, `Editor`, `Profile roulette`), Post-Extraction **Shot Summary**, and the **[Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)**, the actively **controlling** curve is drawn **solid & bright** on top while the passive **following** curve is drawn **dashed & dimmed** behind — automatically swapping styles the instant a pressure or flow limiter clamps.
+**What's new in `v0.7.5` — Crisp Controlling-vs-Following Charts & Full-Stack Hardening (Power `12.68` + Display `v0.7.5` + ScaleRunner `v1.4.1`):**
+- **Refined Controlling-vs-Following Curves & Taller Auto-Fit Home Charts (Display `v0.7.5` + Web Profile Library):** Replaced dashed following lines with crisp **bold bright solid (2 px)** controlling curves over **thin muted solid (1 px)** passive curves across every chart (`Home`, `Overview`, `Library`, `Shot Summary`, `Profile roulette`, and the Web Profile Library) — zero visual clutter, instant readability. Home preview charts now expand to **`52 px`** tall (reclaiming unused vertical space beneath `Ready` / `Low ready`) and dynamically auto-fit to each profile's real simulated duration and Pro Mode target yield (`e.g. 50g` stop).
+- **Power `12.68` Safety & Control Hardening:**
+  - Blocks EV7 Steam Auto-Purge from ever triggering during Standby wake or boot (`ost` guard + `swp_req` zeroing on Standby entry/wake).
+  - Fixes Pulse-percolation (`M_PULSE`) dry-run stall safety timer so stalled pulse shots still trip protection reliably.
+  - Hardens TIM2 LED blanking hook on warm reset, rejects `keyTea 246` standby sleep during active brew, and aligns Stepdown headspace physics across all 4 layers.
+- **Display `v0.7.5` Bug Fixes & Guest Mode Enforcement:**
+  - Fixes **Profile Roulette → `Load`** off-by-one slot bug (now loads the exact displayed profile onto Home) and **Ratio Calculator** high-yield (`> 255 g`) truncation.
+  - Enforces **Guest Mode** locks cleanly across Stepdown quick-bar shortcuts, Classic Overview, Library, Home edit/swap gestures, and Shot Summary actions.
+  - Hardens EEPROM profile/theme writes, Settings search bounds, and clean `v0.7.5` version telemetry (`keyTea 33705`, `EXPECTED_PWR_REV = 188`).
+- **ScaleRunner `v1.4.1` & Web Platform Hardening (ESP32-S3 + Python + Web Tools):**
+  - Eliminates ESP32-S3 Visualizer/MQTT stack overflow crashes (dedicated FreeRTOS network task), replaces blocking Wi-Fi Profile OTA with a non-blocking 550 ms state machine, fixes `compileV2()` / Web `compileV2Hex()` binary profile encoding to match Power v2 byte-for-byte across all 47 presets, hardens NimBLE disconnect teardown, enforces strict 10 Hz BBW stepping with mode-switch flow reset and post-stop cup-bump protection, and restricts LAN Hub CORS to explicit trusted origins.
+  - Fixes 10× volume-exit scaling and `Eq bloom` / `Spring` decoding in **[YOUmod Share Card (`s.html`)](https://heytchap.github.io/YOUmod/s.html)** and adds manifest SHA-256 cross-checking + async race guards in the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)**.
+
+**Included from `v0.7.4` — Controlling-vs-Following Graphs, Fun Stuff Hub & Clean Menu Architecture (Display `v0.7.4` + Power `12.67`):**
+- **Controlling vs. Following Curve Visualization ([Discussion #46](https://github.com/heytchap/YOUmod/discussions/46)):** Across Profile Previews (`Home`, `Library`, `Overview`, `Editor`, `Profile roulette`), Post-Extraction **Shot Summary**, and the **[Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)**, the actively **controlling** curve is drawn bright and bold on top while the passive **following** curve recedes behind — automatically swapping roles the instant a pressure or flow limiter clamps.
 - **New `Fun stuff` Hub (`Settings → Fun stuff`, Display `v0.7.4`):**
   - **Machine name (Bar Sign):** Type a custom up-to-20-character name (with 1-tap `Dream` / `Espresso` / `Home Cafe` presets, persisted to EEPROM) shown in accent color above your Standby & Screensaver clock.
   - **Profile roulette ("Surprise me"):** Filter by `Any` / `Flow` / `Press` / `Turbo`, spin a random saved profile with a live controlling-vs-following curve preview, and 1-tap **`Load`** straight onto Home.

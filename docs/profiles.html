@@ -1058,7 +1058,7 @@
     <div class="legend-keys">
       <span><span class="legend-dot" style="background:var(--pressure)"></span>Pressure (bar)</span>
       <span><span class="legend-dot" style="background:var(--flow)"></span>Flow (ml/s)</span>
-      <span title="Solid = controlling variable; dashed = passive/following (swaps automatically when a limiter clamps)">━ Controlling · ┄ Following</span>
+      <span title="Bold solid = controlling variable; thin muted solid = passive/following (swaps automatically when a limiter clamps)">━ Controlling · ─ Following</span>
     </div>
   </div>
 
@@ -1154,10 +1154,11 @@
 
     const dt = 0.25;
     let t = 0, vol = 0, p = 0, f = 0, fill = 0;
-    const maxTime = Math.min(Number(prof.max_time_s) || 60, 180);
-    const maxVol = Number(prof.max_vol_ml) || 120;
-    const pmax = Number(prof.pmax_bar) || 10;
     const stages = Array.isArray(prof.stages) ? prof.stages : [];
+    const pmax = Number(prof.pmax_bar) || 10;
+    const maxVol = Number(prof.max_vol_ml) || 120;
+    const isFilter = pmax <= 3.0 || maxVol >= 150 || stages.some(s => s.mode === "pulse");
+    const maxTime = Math.min(Number(prof.max_time_s) || 60, isFilter ? 300 : 180);
     const pts = [];
     const bounds = [];
     let peakP = 0;
@@ -1168,7 +1169,7 @@
       const t0 = t, v0 = vol, p0 = p, f0 = f;
       if (si > 0) bounds.push(t);
       const ramp = Math.max(0, Number(st.ramp_s) || 0);
-      let stageMaxT = 60;
+      let stageMaxT = isFilter ? 240 : 60;
       for (const ex of (st.exits || [])) {
         if (ex.kind === "time" && Number(ex.value) > 0) {
           stageMaxT = Math.min(stageMaxT, Number(ex.value));
@@ -1177,9 +1178,10 @@
 
       while (t - t0 < stageMaxT && t < maxTime && vol < maxVol) {
         const ts = t - t0;
+        const prevP = p;
         const alpha = (st.shape === "linear" && ramp > 0) ? Math.min(1, ts / ramp) : 1;
         const sat = Math.min(1, fill / 26.0);
-        const R = 1.0 + 2.8 * sat * sat;
+        const R = isFilter ? 0.15 : (1.0 + 2.8 * sat * sat);
 
         const targetVal = Number(st.target) || 0;
         const limitVal = Number(st.limit) || 0;
@@ -1187,7 +1189,15 @@
         let ctrl = "duty";
         let clamped = false;
         if (st.mode === "pressure") {
-          const targetP = p0 + (targetVal - p0) * alpha;
+          let targetP;
+          if (st.shape === "spring") {
+            const spanMl = Math.max(10, ramp || 55);
+            const frac = Math.min(1, Math.max(0, (vol - v0) / spanMl));
+            const pStart = Math.max(p0, pmax * 0.9, targetVal);
+            targetP = pStart + (targetVal - pStart) * frac;
+          } else {
+            targetP = p0 + (targetVal - p0) * alpha;
+          }
           let cmdP = Math.min(targetP, pmax);
           let estF = cmdP / R;
           if (limitVal > 0 && estF > limitVal) {
@@ -1198,7 +1208,28 @@
           ctrl = clamped ? "flow" : "pressure";
           p += (cmdP - p) * 0.45;
           f += (estF - f) * 0.45;
-        } else if (st.mode === "flow" || st.mode === "pulse") {
+        } else if (st.mode === "pulse") {
+          const onS = Math.max(1.0, ramp || 2.0);
+          const offS = Math.max(0.5, Number(st.pause_s) || 2.0);
+          const inPulse = (ts % (onS + offS)) < onS;
+          const capP = limitVal > 0 ? Math.min(limitVal, pmax) : Math.min(0.3, pmax);
+          if (inPulse) {
+            let cmdF = targetVal;
+            let estP = cmdF * R;
+            if (estP > capP) {
+              estP = capP;
+              cmdF = estP / R;
+              clamped = true;
+            }
+            ctrl = clamped ? "pressure" : "flow";
+            p += (estP - p) * 0.45;
+            f += (cmdF - f) * 0.45;
+          } else {
+            ctrl = "flow";
+            p += (0 - p) * 0.5;
+            f += (0 - f) * 0.6;
+          }
+        } else if (st.mode === "flow") {
           const targetF = f0 + (targetVal - f0) * alpha;
           let estP = targetF * R;
           let cmdF = targetF;
@@ -1212,7 +1243,7 @@
           p += (estP - p) * 0.45;
           f += (cmdF - f) * 0.45;
         } else {
-          const d = Math.max(0, Math.min(100, targetVal)) / 100;
+          const d = Math.max(0, Math.min(1000, targetVal)) / (targetVal > 100 ? 1000 : 100);
           const cmdP = d * pmax;
           const cmdF = cmdP / R;
           p += (cmdP - p) * 0.35;
@@ -1234,11 +1265,12 @@
           if (ex.kind === "time" && (t - t0) >= v) hit = true;
           else if (ex.kind === "volume" && (vol - v0) >= v) hit = true;
           else if (ex.kind === "total_volume" && vol >= v) hit = true;
-          else if (ex.kind === "pressure_over" && p >= v) hit = true;
-          else if (ex.kind === "pressure_under" && (t - t0) > 1.0 && p <= v) hit = true;
-          else if (ex.kind === "flow_over" && f >= v) hit = true;
-          else if (ex.kind === "flow_under" && (t - t0) > 1.0 && f <= v) hit = true;
+          else if ((ex.kind === "pressure_over" || ex.kind === "p_gt") && p >= v) hit = true;
+          else if ((ex.kind === "pressure_under" || ex.kind === "p_lt") && (t - t0) > 1.0 && p <= v) hit = true;
+          else if ((ex.kind === "flow_over" || ex.kind === "f_gt") && f >= v) hit = true;
+          else if ((ex.kind === "flow_under" || ex.kind === "f_lt") && (t - t0) > 1.0 && f <= v) hit = true;
           else if ((ex.kind === "weight" || ex.kind === "total_weight") && vol >= v + 22) hit = true;
+          else if ((ex.kind === "dp_flat" || ex.kind === "eq_bloom") && (t - t0) >= Math.max(4.0, v || 6.0) && Math.abs(p - prevP) < 0.04) hit = true;
         }
         if (hit) break;
       }
@@ -1350,8 +1382,10 @@
           tokens.push(`${fmtNum(target)}b`);
         }
         if (target > prevPressure) prevPressure = target;
+      } else if (st.mode === "pulse") {
+        tokens.push(`Pulse ${fmtNum(target)}ml/s`);
       } else {
-        tokens.push(`Duty ${fmtNum(target, 0)}%`);
+        tokens.push(`Duty ${fmtNum(target, 0)}`);
       }
     }
 
@@ -1527,10 +1561,9 @@
       if (clStart !== null) clampBands.push({ t0: clStart, t1: pts[pts.length - 1].t, ctrl: clCtrl });
     }
     const segD = (arr, yFn) => arr.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yFn(pt).toFixed(1)}`).join(" ");
-    const wCtrlP = detailed ? 2.8 : 2.1;
+    const wCtrlP = detailed ? 2.6 : 2.1;
     const wCtrlF = detailed ? 2.6 : 2.0;
-    const wFol = detailed ? 1.5 : 1.2;
-    const dash = detailed ? "4,3.5" : "3,2.5";
+    const wFol = detailed ? 1.2 : 1.0;
 
     let clampRects = "";
     if (detailed) {
@@ -1542,15 +1575,16 @@
         }
       }
     }
+    // Option A (v0.7.5): Bold bright solid = controlling; thin muted solid = following (zero dashes)
     let folPaths = "";
     let ctrlPaths = "";
     for (const run of runs) {
       if (run.pts.length < 2) continue;
       if (run.ctrl === "flow") {
-        folPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${wFol}" stroke-opacity="0.48" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        folPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${wFol}" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round"/>`;
         ctrlPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${wCtrlF}" stroke-linecap="round" stroke-linejoin="round"/>`;
       } else if (run.ctrl === "pressure") {
-        folPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${wFol}" stroke-opacity="0.48" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        folPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${wFol}" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round"/>`;
         ctrlPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${wCtrlP}" stroke-linecap="round" stroke-linejoin="round"/>`;
       } else {
         ctrlPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${detailed ? 2.0 : 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -2039,71 +2073,80 @@
       flow_under: `F < ${ex.value}ml/s`,
       weight: `wt ≥ ${ex.value}g`,
       total_weight: `wt ≥ ${ex.value}g`,
+      dp_flat: `eq bloom (${ex.value}s)`,
+      eq_bloom: `eq bloom (${ex.value}s)`,
     };
     return map[ex.kind] || `${ex.kind}: ${ex.value}`;
-  }
-
-  function crc16ccitt(b) {
-    let c = 0xFFFF;
-    for (let i = 0; i < 254; i++) {
-      c ^= (b[i] << 8);
-      for (let k = 0; k < 8; k++) c = (c & 0x8000) ? (((c << 1) ^ 0x1021) & 0xFFFF) : ((c << 1) & 0xFFFF);
-    }
-    return c;
   }
 
   function compileV2Hex(prof) {
     const st = Array.isArray(prof.stages) ? prof.stages : [];
     if (!st.length || st.length > 12) throw new Error("Profile needs 1..12 stages");
     const b = new Uint8Array(256);
-    b[0] = 86; // 'V'
-    b[1] = st.length;
-    b[2] = 1;
-    b[3] = 1;
     const w16 = (o, v) => {
       v = Math.max(0, Math.min(65535, Math.round(v)));
       b[o] = v & 255;
       b[o + 1] = (v >> 8) & 255;
     };
-    w16(4, (Number(prof.pmax_bar || prof.max_pressure_bar || prof.pmax) || 10) * 10);
-    w16(6, Number(prof.max_vol_ml || prof.max_volume_ml || prof.max_vol) || 120);
-    w16(8, (Number(prof.max_time_s || prof.max_time) || 90) * 10);
-    b[10] = 40; b[11] = 8; b[12] = 10; b[13] = 64; b[14] = 4; b[15] = 12;
+    // Canonical 16-byte header matching Power v2 / simv2.py byte-for-byte
+    b[0] = 86; // 'V'
+    b[1] = st.length;
+    b[2] = Number(prof.armed ?? 2);
+    b[3] = Number(prof.kff ?? 40);
+    w16(4, (Number(prof.pmax_bar ?? prof.max_pressure_bar ?? prof.pmax ?? 10)) * 10);
+    w16(6, Number(prof.max_vol_ml ?? prof.max_volume_ml ?? prof.max_vol ?? 120));
+    w16(8, (Number(prof.max_time_s ?? prof.max_time ?? 90)) * 10);
+    w16(10, Math.round((Number(prof.c_ml_per_bar ?? prof.C ?? 0.8)) * 10));
+    b[12] = Number(prof.kp_p ?? 10);
+    b[13] = Number(prof.ki_p ?? 64);
+    b[14] = Number(prof.kp_f ?? 4);
+    b[15] = Number(prof.ki_f ?? 12);
     const M = { pressure: 0, flow: 1, power: 2, duty: 2, pulse: 3 };
     const X = {
-      none: 0, time: 1,
-      pressure_over: 2, pressure_above: 2,
-      pressure_under: 3, pressure_below: 3,
-      flow_over: 4, flow_above: 4,
-      flow_under: 5, flow_below: 5,
-      volume: 6, total_volume: 7,
-      weight: 8, total_weight: 9,
+      none: 0, time: 1, volume: 2,
+      p_gt: 3, pressure_over: 3, pressure_above: 3,
+      p_lt: 4, pressure_under: 4, pressure_below: 4,
+      f_gt: 5, flow_over: 5, flow_above: 5,
+      f_lt: 6, flow_under: 6, flow_below: 6,
+      total_volume: 7, weight: 8, total_weight: 9,
+      dp_flat: 10, eq_bloom: 10,
     };
+    const lead10 = Math.max(0, Math.min(255, Math.round((Number(prof.weight_lead_s ?? prof.weight_lead ?? 0)) * 10)));
+    const fw10 = Math.round((Number(prof.target_weight_g ?? prof.final_weight ?? prof.fweight ?? 0)) * 10);
     st.forEach((s, i) => {
       const o = 16 + i * 20;
-      const md = typeof s.mode === "number" ? s.mode : (M[String(s.mode || "pressure").toLowerCase()] || 0);
+      const md = typeof s.mode === "number" ? s.mode : (M[String(s.mode || "pressure").toLowerCase()] ?? 0);
       b[o] = md;
       let sh = 0;
-      if (s.shape === "spring" || s.shape === 2) sh = 2;
-      else if (s.shape === "linear" || s.shape === "ramp" || s.shape === 1 || Number(s.ramp_s || 0) > 0) sh = 1;
+      if (md === 3) {
+        sh = Math.max(1, Math.min(20, Math.round((Number(s.pause_s ?? s.pause ?? 2.0)) * 2)));
+      } else if (s.shape === "spring" || s.shape === 2) {
+        sh = 2;
+      } else if (s.shape === "linear" || s.shape === "ramp" || s.shape === 1) {
+        sh = 1;
+      }
       b[o + 1] = sh;
-      w16(o + 2, (Number(s.target) || 0) * (md === 2 ? 10 : 10));
-      w16(o + 4, (Number(s.ramp_s || s.ramp) || 0) * (sh === 2 ? 1 : 10));
+      const tSc = (md === 2) ? 1 : 10;
+      w16(o + 2, (Number(s.target) || 0) * tSc);
+      const rSc = (md === 0 && sh === 2) ? 1 : 10;
+      w16(o + 4, (Number(s.ramp_s ?? s.ramp ?? 0)) * rSc);
       w16(o + 6, (Number(s.limit) || 0) * 10);
       const ex = Array.isArray(s.exits) ? s.exits : [];
       for (let k = 0; k < 3 && k < ex.length; k++) {
         const e = ex[k];
-        const ek = typeof e.kind === "number" ? e.kind : (X[String(e.kind || "none").toLowerCase()] || 0);
+        const rawKind = Array.isArray(e) ? e[0] : (e.kind ?? e.type ?? "none");
+        const rawVal = Array.isArray(e) ? e[1] : (e.value ?? e.val ?? 0);
+        const ek = typeof rawKind === "number" ? rawKind : (X[String(rawKind).toLowerCase()] ?? 0);
         b[o + 8 + k] = ek;
-        const mult = (ek === 6 || ek === 7) ? 1 : 10;
-        w16(o + 12 + k * 2, (Number(e.value) || 0) * mult);
+        w16(o + 12 + k * 2, ek > 0 ? (Number(rawVal) || 0) * 10 : 0);
       }
-      if (i === 0 && (prof.target_weight_g || prof.yield_g || prof.fweight)) {
-        const fw = Number(prof.target_weight_g || prof.fweight || 0);
-        if (fw > 0) w16(o + 18, fw * 10);
+      b[o + 11] = (i === 0) ? lead10 : 0;
+      if (i === 0) {
+        if (fw10 > 0) w16(o + 18, fw10);
+      } else if (Number(s.temp_c || 0) > 0) {
+        w16(o + 18, Number(s.temp_c) * 10);
       }
     });
-    w16(254, crc16ccitt(b));
     return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
   }
 
@@ -2129,10 +2172,12 @@
   function openModal(prof) {
     const meta = classifyProfile(prof);
     const rows = (prof.stages || []).map((st, idx) => {
-      const unit = st.mode === "pressure" ? "bar" : (st.mode === "flow" ? "ml/s" : "%");
-      const limUnit = st.mode === "flow" ? "bar" : "ml/s";
+      const unit = st.mode === "pressure" ? "bar" : (st.mode === "duty" || st.mode === "power" ? "‰" : "ml/s");
+      const limUnit = (st.mode === "flow" || st.mode === "pulse") ? "bar" : "ml/s";
       const lim = st.limit > 0 ? `${st.limit} ${limUnit}` : "—";
-      const ramp = st.ramp_s > 0 ? `${st.ramp_s}s (${st.shape})` : st.shape;
+      const ramp = st.mode === "pulse"
+        ? `${st.ramp_s || 2}s on / ${st.pause_s || 2}s off (pulse)`
+        : (st.shape === "spring" ? `${st.ramp_s || 55}ml (spring)` : (st.ramp_s > 0 ? `${st.ramp_s}s (${st.shape})` : st.shape));
       const temp = st.temp_c ? `${st.temp_c}°C` : "—";
       const exits = (st.exits || []).map(formatExit).join(" OR ") || "—";
       return `<tr>
@@ -2215,7 +2260,7 @@
       </div>
       <div class="lan-box">
         <div class="lan-head">
-          <span>Send to My YOU (ScaleRunner v1.5+ LAN)</span>
+          <span>Send to My YOU (ScaleRunner v1.4.1+ LAN)</span>
           <span style="color:var(--ok)">Wi-Fi OTA</span>
         </div>
         <div class="lan-row">
@@ -2276,20 +2321,27 @@
         let polls = 0;
         const poll = async () => {
           polls++;
-          const sr = await fetch(`${base}/api/profile/status`);
-          const s = await sr.json();
-          const pct = Math.round(((s.sent || 0) / 256) * 100);
-          stEl.textContent = `Uploading to YOU Slot ${slot + 1}… ${pct}% (${s.msg || "transferring"})`;
-          if (!s.active) {
+          try {
+            const sr = await fetch(`${base}/api/profile/status`);
+            if (!sr.ok) throw new Error(`HTTP ${sr.status}`);
+            const s = await sr.json();
+            const pct = Math.round(((s.sent || 0) / 256) * 100);
+            stEl.textContent = `Uploading to YOU Slot ${slot + 1}… ${pct}% (${s.msg || "transferring"})`;
+            if (!s.active) {
+              btn.disabled = false;
+              stEl.className = "lan-status " + (s.ok ? "ok" : "err");
+              stEl.textContent = s.ok
+                ? `Uploaded "${prof.name}" to YOU Slot ${slot + 1}!`
+                : `Upload failed: ${s.msg || "unknown error"}`;
+              return;
+            }
+            if (polls < 60) setTimeout(poll, 600);
+            else { btn.disabled = false; stEl.className = "lan-status err"; stEl.textContent = "Timed out waiting for ScaleRunner upload status."; }
+          } catch (pollErr) {
             btn.disabled = false;
-            stEl.className = "lan-status " + (s.ok ? "ok" : "err");
-            stEl.textContent = s.ok
-              ? `Uploaded "${prof.name}" to YOU Slot ${slot + 1}!`
-              : `Upload failed: ${s.msg || "unknown error"}`;
-            return;
+            stEl.className = "lan-status err";
+            stEl.textContent = `Lost connection while checking upload status (${pollErr.message}).`;
           }
-          if (polls < 60) setTimeout(poll, 600);
-          else { btn.disabled = false; stEl.className = "lan-status err"; stEl.textContent = "Timed out waiting for ScaleRunner upload status."; }
         };
         setTimeout(poll, 500);
       } catch (err) {

@@ -309,7 +309,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">12-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.4.0 &middot; LAN Hub &middot; 12 BLE Scales</span>
+    <span class="badge">v1.4.1 &middot; LAN Hub &middot; 12 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -324,9 +324,10 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.0)</h3>
+      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.1)</h3>
       <ul>
         <li>Supports <strong>12 BLE scale protocols</strong> at <strong>10 Hz</strong>: <strong>Acaia Open Protocol v1.0</strong> (Lunar Classic/2021, Pearl/Pearl S, Pyxis/Pyxis2, Cinco, Cosmo, Onyx, <strong>Umbra / Umbra Duo</strong>), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Varia AKU</strong> (Mini/Micro/Pro/Plus), <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
+        <li><strong>Full-Stack Stability &amp; Protocol Hardening (v1.4.1):</strong> Moves Visualizer HTTPS &amp; MQTT to a dedicated FreeRTOS worker task (eliminating 11 KB stack overflow crashes on ESP32-S3), replaces the blocking Wi-Fi Profile OTA handler with a non-blocking 550 ms paced state machine, fixes `compileV2()` binary encoding to match YOUmod Power v2 byte-for-byte, hardens NimBLE disconnect teardown, gates BBW &amp; trace stepping at strict 10 Hz with fresh-packet checks and mode-switch flow resets, adds 2-sample debounce + 1.8 s cooldown to multi-stage weight exits, adds post-stop cup-bump protection, restricts CORS to explicit trusted origins, and scrubs hardcoded home LAN defaults.</li>
         <li><strong>LAN Companion Hub, Wi-Fi Profile OTA, 12-Shot Journal, OPV Leak Monitor &amp; First-Drop Stage-Advance (v1.4.0):</strong> Upgrades the web UI to a 3-tab LAN Companion Hub (<strong>ScaleRunner | Profiles OTA | Shot Log &amp; OPV</strong>). Push custom profile JSON directly to Power board slots <code>0&ndash;15</code> over Wi-Fi (no USB stick needed), review a 12-shot journal with 1-click <strong>Visualizer JSON</strong> export and 1-click <strong>Open in AI Shot Coach</strong> links, monitor live post-saturation OPV leak slope (<code>opv_slope_mlps</code>), and optionally enable <strong>First-Drop Stage-Advance</strong> (requires Power <code>12.62+</code>) to automatically advance Stage 1 &rarr; Stage 2 the moment espresso drops hit the scale.</li>
         <li><strong>Stepdown &amp; 41 mm LM1 Basket Mode Isolated Learned Loss (v1.3.17):</strong> Decodes active basket diameter (<code>41&ndash;57 mm</code>, including 41 mm LM1 singles) live from YOUmod Power <code>12.59</code> TDM telemetry and maintains an independent Stepdown learned water-loss EMA (<code>learned_loss_sd_ml</code>, seeded with a physics-adjusted headspace prior) separate from your 58 mm EMA &mdash; so swapping between 58 mm, 49/51 mm stepdown, and 41 mm LM1 baskets never corrupts volumetric fallback or triggers false OPV/high-loss alerts.</li>
         <li><strong>Official Acaia Open Protocol v1.0 Compliance (v1.3.16):</strong> Verified <code>127/127</code> against Acaia's official open test vectors (<a href="https://github.com/acaia/AcaiaSDK" target="_blank" rel="noopener"><code>acaia/AcaiaSDK</code></a>). Adds the 3rd Acaia GATT service (<code>0000FE40-...</code> for <strong>Umbra / Umbra Duo, Onyx, Cosmo, Pyxis2</strong>), all 14 official model prefixes, ATT MTU <code>247</code> negotiation, <code>1 s</code> Identify retry until first frame (eliminates silent connects), <code>PROCHBT</code>-only <code>2.0 s</code> heartbeat, automatic ounces&rarr;grams conversion, Cinco/Pyxis status-unit decimals, Key/Battery/4-byte Onyx timer event parsing, and live <strong>scale battery %</strong> in the web UI &amp; diagnostics.</li>
@@ -364,14 +365,14 @@
 
     <div class="flash-box">
       <div class="ch-tabs" role="tablist" aria-label="ScaleRunner release channel">
-        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.0</button>
+        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1</button>
         <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Early Access &middot; v1.5.0-beta.1</button>
       </div>
       <div class="beta-banner" id="srBetaBanner">
         <strong>Early Access (v1.5.0-beta.1):</strong> Adds <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code>), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Pair with YOUmod <code>v0.8.0-beta.1</code> (Power <code>12.65</code>) for full support. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.
       </div>
       <esp-web-install-button id="srInstallBtn" manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.0 (ESP32-S3)</button>
+        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1 (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -388,7 +389,7 @@
         <a class="btn" href="scalerunner/bootloader.bin" download>bootloader.bin (0x0)</a>
         <a class="btn" href="scalerunner/partitions.bin" download>partitions.bin (0x8000)</a>
         <a class="btn" href="scalerunner/boot_app0.bin" download>boot_app0.bin (0xe000)</a>
-        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.0 Stable (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1 Stable (0x10000)</a>
         <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.1 (0x10000)</a>
       </div>
       <pre>esptool.py --chip esp32s3 --baud 460800 write_flash -z \
@@ -397,7 +398,7 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin v1.4.0 Stable (1,098,768 B) SHA-256: 71018db106e4d7e8759ec7cb65a14e92c8be1b5413b5fca1890187750b0d77e1<br>
+        firmware.bin v1.4.1 Stable (1,264,473 B) SHA-256: b7e27cc82d32770de7f66f9236cf6c757d3009a378b240454b2ed505a1a1a1e8<br>
         firmware_beta.bin v1.5.0-beta.1 Early Access (1,250,672 B) SHA-256: 09cfc248686955eff5eed5745064861e6febe63abec254099cef71bfd2488dc7<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
@@ -412,7 +413,7 @@
       <li>Unplug the XIAO ESP32-S3 from your computer and plug it into an <strong>external 5V USB wall power adapter</strong> near your espresso bar (recommended &mdash; reserve the Sanremo YOU's USB-A port strictly for brief USB-stick firmware updates) with the U.FL antenna snapped on.</li>
       <li>On first boot, the board creates a temporary Wi-Fi hotspot named <strong><code>YOUmod-OTA-Setup</code></strong>.</li>
       <li>Join <code>YOUmod-OTA-Setup</code> from your phone or laptop and open <strong><code>http://192.168.4.1</code></strong>.</li>
-      <li>Enter your <strong>home Wi-Fi name &amp; password</strong> and your <strong>Sanremo YOU's static LAN IP</strong> (e.g. <code>192.168.1.162</code>), then click <strong>Save &amp; Reboot</strong>.</li>
+      <li>Enter your <strong>home Wi-Fi name &amp; password</strong> and your <strong>Sanremo YOU's static LAN IP</strong> (e.g. <code>192.168.1.50</code>), then click <strong>Save &amp; Reboot</strong>.</li>
       <li>Reconnect your phone/laptop to your home Wi-Fi and open <strong><code>http://youmod-ota.local/</code></strong> (or the board's LAN IP).</li>
     </ol>
   </div>
@@ -432,7 +433,7 @@
     <h2>Option B: Host on Linux, macOS, Windows, Raspberry Pi, or Meticulous (<code>youmod_scalerunner.py</code>)</h2>
     <p>Don't have a XIAO ESP32-S3 handy, or already have a <strong>Mac, Windows PC, Raspberry Pi, Linux mini-PC, or Meticulous</strong> near your espresso bar? Run the exact same 12-protocol Instant-Stop BLE ScaleRunner in Python 3 (<code>3.9+</code>) with <code>bleak</code>.</p>
     <div class="btn-row">
-      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.5.0)</a>
+      <a class="btn primary" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (v1.4.1)</a>
     </div>
     <p style="font-size:0.86rem;margin-top:12px;">Exposes a local JSON control API on <code>127.0.0.1:8766</code> (<code>GET /status</code>, <code>GET /last_shot_trace</code>, <code>POST /config</code>, <code>POST /tare</code>, <code>POST /tune</code>, <code>POST /scan</code>, <code>POST /pair</code>, <code>POST /unpair</code>). On a Meticulous or Linux host running SIAM, it automatically shares machine state via <code>127.0.0.1:8765/api/state</code> with zero extra HTTP polling load on the YOU (and falls back seamlessly to direct <code>/api/runtime</code> when run standalone).</p>
 
@@ -442,7 +443,7 @@
         <li>Install Python 3 (<code>brew install python</code> or python.org) and <code>bleak</code>, then run:</li>
       </ol>
       <pre>pip3 install bleak
-python3 -u ~/Downloads/youmod_scalerunner.py 192.168.1.162   # replace with your YOU IP</pre>
+python3 -u ~/Downloads/youmod_scalerunner.py 192.168.1.50   # replace with your YOU IP</pre>
       <p style="font-size:0.84rem;margin:6px 0;"><strong>macOS Bluetooth permission:</strong> On first run, allow Bluetooth access for Terminal (or iTerm) under <em>System Settings &rarr; Privacy &amp; Security &rarr; Bluetooth</em>.</p>
       <p style="font-size:0.84rem;margin:6px 0;"><strong>Optional auto-start on login (<code>LaunchAgent</code>):</strong> Save as <code>~/Library/LaunchAgents/com.youmod.scalerunner.plist</code> (update paths &amp; YOU IP) and load with <code>launchctl load -w ~/Library/LaunchAgents/com.youmod.scalerunner.plist</code>:</p>
       <pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
@@ -451,7 +452,7 @@ python3 -u ~/Downloads/youmod_scalerunner.py 192.168.1.162   # replace with your
   &lt;key&gt;Label&lt;/key&gt;&lt;string&gt;com.youmod.scalerunner&lt;/string&gt;
   &lt;key&gt;ProgramArguments&lt;/key&gt;&lt;array&gt;
     &lt;string&gt;/usr/bin/env&lt;/string&gt;&lt;string&gt;python3&lt;/string&gt;&lt;string&gt;-u&lt;/string&gt;
-    &lt;string&gt;/Users/YOURUSER/youmod_scalerunner.py&lt;/string&gt;&lt;string&gt;192.168.1.162&lt;/string&gt;
+    &lt;string&gt;/Users/YOURUSER/youmod_scalerunner.py&lt;/string&gt;&lt;string&gt;192.168.1.50&lt;/string&gt;
   &lt;/array&gt;
   &lt;key&gt;RunAtLoad&lt;/key&gt;&lt;true/&gt;
   &lt;key&gt;KeepAlive&lt;/key&gt;&lt;true/&gt;
@@ -465,10 +466,10 @@ python3 -u ~/Downloads/youmod_scalerunner.py 192.168.1.162   # replace with your
         <li>Open <strong>PowerShell</strong> and run:</li>
       </ol>
       <pre>py -3 -m pip install bleak
-py -3 -u "$HOME\Downloads\youmod_scalerunner.py" 192.168.1.162   # replace with your YOU IP</pre>
+py -3 -u "$HOME\Downloads\youmod_scalerunner.py" 192.168.1.50   # replace with your YOU IP</pre>
       <p style="font-size:0.84rem;margin:6px 0;"><strong>Optional auto-start on login:</strong> Press <code>Win+R</code>, type <code>shell:startup</code>, and drop a tiny <code>youmod_scalerunner.bat</code> file inside:</p>
       <pre>@echo off
-py -3 -u "%USERPROFILE%\Downloads\youmod_scalerunner.py" 192.168.1.162</pre>
+py -3 -u "%USERPROFILE%\Downloads\youmod_scalerunner.py" 192.168.1.50</pre>
     </details>
 
     <details style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
@@ -477,7 +478,7 @@ py -3 -u "%USERPROFILE%\Downloads\youmod_scalerunner.py" 192.168.1.162</pre>
         <li>Ensure BlueZ is running (<code>sudo systemctl enable --now bluetooth</code>), install <code>bleak</code>, and test:</li>
       </ol>
       <pre>pip3 install bleak
-python3 -u youmod_scalerunner.py 192.168.1.162   # replace with your YOU IP
+python3 -u youmod_scalerunner.py 192.168.1.50   # replace with your YOU IP
 
 # Offline self-test (no scale needed):
 python3 youmod_scalerunner.py --self-test</pre>
@@ -489,7 +490,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -u /opt/youmod/youmod_scalerunner.py 192.168.1.162
+ExecStart=/usr/bin/python3 -u /opt/youmod/youmod_scalerunner.py 192.168.1.50
 Restart=always
 RestartSec=3
 
@@ -502,7 +503,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     </details>
 
     <div class="hash">
-      youmod_scalerunner.py v1.5.0 (161,661 B) SHA-256: 91eb8652a20c3c2be589fd05c7ebe46c043a5180d8e0753d72fc8ff1f7edabc6<br>
+      youmod_scalerunner.py v1.4.1 (165,225 B) SHA-256: 083d3b94b50747aca94115c503dc09c73ca6a40939b9e57e2f9474b914bc5906<br>
       License: All Rights Reserved (personal, non-commercial use only; see LICENSE).
     </div>
   </div>
@@ -545,7 +546,7 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     inst.setAttribute("manifest", isBeta ? "scalerunner/manifest_beta.json" : "scalerunner/manifest.json");
     lbl.textContent = isBeta
       ? "Install YOUmod ScaleRunner v1.5.0-beta.1 (Early Access)"
-      : "Install YOUmod ScaleRunner v1.4.0 (ESP32-S3)";
+      : "Install YOUmod ScaleRunner v1.4.1 (ESP32-S3)";
   }
   bStable.addEventListener("click", () => setCh("stable"));
   bBeta.addEventListener("click", () => setCh("beta"));

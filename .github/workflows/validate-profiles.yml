@@ -19,13 +19,14 @@ jobs:
           python3 - <<'PY'
           import json, os, sys
 
-          VALID_MODES = {"pressure", "flow", "duty"}
-          VALID_SHAPES = {"step", "linear"}
+          VALID_MODES = {"pressure", "flow", "duty", "pulse"}
+          VALID_SHAPES = {"step", "linear", "pulse", "spring"}
           VALID_EXITS = {
               "time", "volume", "total_volume",
               "pressure_over", "pressure_under",
               "flow_over", "flow_under",
               "weight", "total_weight",
+              "dp_flat", "eq_bloom",
           }
 
           errors = []

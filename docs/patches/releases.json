@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.4",
+  "latest": "v0.7.5",
   "latest_beta": "v0.8.0-beta.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
@@ -61,6 +61,31 @@
         "Early Access Rollback: Flash v0.7.2 Stable (or Stock D2.13/P3.10) over USB anytime — EEPROM settings, bean slots, and shot history are 100% backwards-compatible."
       ],
       "readme": "YOUmod v0.8.0-beta.1 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.65 + Display YOUmod v0.8.0-beta)\n==============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-beta)   sha256 a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8\n  Midi.bin   (Power P3.10 v2 12.65)         sha256 02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da\n\nWhat to test in Early Access:\n  1. Cold flash & normal boot + System Info -> Health tab.\n  2. Stage Editor -> Pressure -> Spring shape (volume-driven lever decay feel).\n  3. Shot Summary R(t) emerald curve + Shot Coach 1-tap Quick apply & Undo.\n  4. Optional: Steam -> Est. hot water (~150 ml) vs a cup on a scale.\n  5. Optional: ScaleRunner v1.5.0-beta.1 (Visualizer.coffee, Home Assistant MQTT, Multi-Stage Weight Exits, 1-click Web Library OTA).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.5",
+      "channel": "stable",
+      "date": "2026-12-24",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.68 + Display v0.7.5) + ScaleRunner v1.4.1 recommended",
+      "display": {
+        "label": "Display YOUmod v0.7.5 (D2.13 smooth2)",
+        "patch": "patches/v0.7.5/display_v0.7.5.ympatch",
+        "sha256": "5bf3376e3fa54d068a95dd70bd02221f61f4cf85415dd58ea88d32e600804d13",
+        "size": 1599344
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.68",
+        "patch": "patches/v0.7.5/power_12.68.ympatch",
+        "sha256": "1a3b1a9815a9c29546090e84379249774b9a3da94687a9bc1579f69afb97b90c",
+        "size": 98272
+      },
+      "highlights": [
+        "Refined Controlling-vs-Following Curves & Taller Auto-Fit Home Charts (Display v0.7.5 + Web Profile Library): Replaced dashed following curves with crisp bold bright solid (2 px) controlling curves over thin muted solid (1 px) passive curves across Home, Overview, Library, Shot Summary, Roulette, and Web Profile Library — zero visual noise. Home preview charts expand to 52 px tall (reclaiming space under Ready / Low ready) and auto-fit each profile's real simulated duration and Pro Mode target yield.",
+        "Power 12.68 Safety & Control Hardening (Zero Tier-2 Harvest): Closes Standby-wake EV7 steam auto-purge gap (clears state on Standby/Low Ready and requires hot steam boiler >= 100 C), restores dry-run pump stall protection during active M_PULSE pour-over pulses, guards TIM2 LED stall-blanker on non-run states (SLOOP_STATE != 3), hardens keyTea cmd 15 idempotency & heartbeat routing, and unifies Stepdown headspace physics.",
+        "Display v0.7.5 Bug Fixes, SAFE-Mode & Guest Mode Enforcement: Hardens Boot Guard SAFE mode to pure stock ROM font + CPU fill (no DMA2D or far-data decompression on corrupt flash), fixes Profile Roulette -> Load off-by-one slot index and Ratio Calculator >255 g uint8 truncation (up to 350 g), and enforces Guest Mode locks across Stepdown top-bar shortcut, Classic Overview, Library, Home edits/swaps, and Shot Summary actions.",
+        "ScaleRunner v1.4.1 & Web Tools Hardening: Eliminates ESP32-S3 Visualizer/MQTT stack overflow via dedicated FreeRTOS network task, replaces blocking Profile OTA with non-blocking 550 ms state machine, fixes compileV2()/compileV2Hex() binary encoding byte-for-byte across all 47 presets, hardens NimBLE disconnect teardown, enforces 10 Hz BBW with mode-switch flow reset & cup-bump protection, fixes 10x volume exit decode in Share Cards (s.html), and adds manifest SHA-256 cross-checking + async race guards in the Web Builder."
+      ],
+      "readme": "YOUmod v0.7.5 Stable — Crisp Controlling-vs-Following Charts & Full-Stack Hardening (Power 12.68 + Display v0.7.5 + ScaleRunner v1.4.1)\n========================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - BOTH BOARDS RECOMMENDED: Copy BOTH Midi.bin (Power 12.68) and image.bin (Display v0.7.5) to the root of a FAT32 USB drive.\n  - ScaleRunner v1.4.1 recommended (1-click ESP32-S3 flasher & Python script at https://heytchap.github.io/YOUmod/scalerunner.html).\n\nFiles:\n  image.bin  (Display YOUmod v0.7.5)       sha256 5bf3376e3fa54d068a95dd70bd02221f61f4cf85415dd58ea88d32e600804d13\n  Midi.bin   (Power P3.10 v2 12.68)        sha256 1a3b1a9815a9c29546090e84379249774b9a3da94687a9bc1579f69afb97b90c\n\nWhat's new in v0.7.5 (over v0.7.4):\n  1. Option A controlling-vs-following curves (bold bright 2 px solid controlling vs thin muted 1 px solid following, zero dashes) + taller 52 px auto-fit Home preview charts honoring Pro Mode target yield.\n  2. Power 12.68 (zero Tier-2): Standby/Low-Ready & cold-boiler (< 100 C) EV7 auto-purge safety guard, M_PULSE dry-run pump stall fix, TIM2 SLOOP_STATE guard, keyTea cmd 15 & heartbeat hardening.\n  3. Display v0.7.5: SAFE-mode ROM-font/CPU-fill hardening, Profile Roulette Load off-by-one fix, Ratio Calculator >255 g fix, complete Guest Mode guards.\n  4. ScaleRunner v1.4.1 & Web Tools: dedicated Visualizer/MQTT network task, non-blocking Profile OTA, byte-exact 47/47 compileV2(), hardened NimBLE teardown, strict 10 Hz BBW + mode-switch & cup-bump guards, s.html 10x volume exit fix, and Web Builder manifest SHA-256 cross-check.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
     },
     {
       "version": "v0.7.4",

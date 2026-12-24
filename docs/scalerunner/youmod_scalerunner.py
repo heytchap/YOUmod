@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.0).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1).
 
-Supports Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco), Felicita (Arc/Parallel/Incline),
-Bookoo (Themis/Mini/Ultra), Decent Scale, Timemore Black Mirror, DiFluid Microbalance,
-Eureka Precisa / CFS-9002, Skale 2, and Hiroia Jimmy.
-See SCALE_PROTOCOLS.md for the canonical protocol & HTTP API specification.
+Supports 12 BLE espresso scale protocols: Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco/
+Cosmo/Onyx/Umbra), Felicita (Arc/Parallel/Incline), Bookoo (Themis/Mini/Ultra), Decent Scale,
+Timemore Black Mirror, DiFluid Microbalance, Varia AKU, Eureka Precisa / CFS-9002, Skale 2,
+and Hiroia Jimmy.
 
-Runs on Meticulous (192.168.1.151) or any Linux/macOS host alongside Espresso Bar SIAM:
+Runs on any Linux, Raspberry Pi, or macOS host on the same LAN as your Sanremo YOU:
   - Connects directly to any supported BLE espresso scale at 10 Hz (0 ms lag).
-  - Reads Sanremo YOU state from SIAM's local http://127.0.0.1:8765/api/state (zero extra
-    HTTP load on the YOU's Wi-Fi ESP32; falls back to direct /api/runtime if SIAM is down).
+  - Reads Sanremo YOU state from an optional local companion bridge or directly via /api/runtime.
   - Sends a gentle 8 s idle `keyTea` heartbeat so the Sanremo YOU lights its green Scale icon.
   - During an active shot, tares locally, tracks 10 Hz weight + 1.0 s smoothed flow, and fires
-    the YOU's instant stop endpoint (`/api/action/{p1,p2,p3,man}/stop`, < 100 ms latency) when
-    predicted weight (`w_rel + flow * lead_s`) hits target (Override g or YOU Pro Mode Global Output).
-  - Exposes a local JSON control/status API on 127.0.0.1:8766 for SIAM's live ScaleRunner card:
+    the YOU's instant stop endpoint (WebSocket :81 + `/api/action/{p1,p2,p3,man}/stop`, < 100 ms)
+    when predicted weight (`w_rel + flow * lead_s`) hits target (Override g or YOU Pro Mode).
+  - Exposes a local JSON control/status API on 127.0.0.1:8766:
       GET  /status  -> live scale + YOU + BBW + scan_results JSON
       POST /config  -> update {enabled, override_g, lead_s} (persisted to JSON)
       POST /tare    -> send BLE tare command to connected scale
@@ -25,8 +24,8 @@ Runs on Meticulous (192.168.1.151) or any Linux/macOS host alongside Espresso Ba
       POST /unpair  -> clear pinned scale and resume auto-connect
 
 Usage:
-  python3 -u acaia_bbw_bridge.py 192.168.1.162
-  python3 -u acaia_bbw_bridge.py --self-test
+  python3 -u youmod_scalerunner.py 192.168.1.50
+  python3 -u youmod_scalerunner.py --self-test
 """
 import argparse
 import asyncio
@@ -35,6 +34,7 @@ import collections
 import http.client
 import http.server
 import json
+import math
 import os
 import socket
 import socketserver
@@ -825,6 +825,8 @@ class ScaleRunner:
         self._last_trace: dict = {"shot_id": 0, "samples": []}
         self._settle_pending = False
         self._settle_bbw_stopped = False
+        self._settle_seen = False
+        self._settle_prev = 0.0
         self._settle_peak = 0.0
         self._stop_verifying = False
         self._stop_knock_sent = False
@@ -1065,16 +1067,18 @@ class ScaleRunner:
             self.battery_pct = int(pct)
 
     def update_weight(self, w: float, now: Optional[float] = None):
+        if not (isinstance(w, (int, float)) and math.isfinite(w) and -5000.0 <= w <= 5000.0):
+            return
         ts = time.monotonic() if now is None else now
         with self.lock:
-            self.live_g = w
+            self.live_g = float(w)
             self.has_weight = True
             self.last_weight_ts = ts
             self.last_connected_ts = ts
 
     @staticmethod
     def _basket_hs_extra_ml(d: int) -> float:
-        return float(((58 - d) * 4 + 1) // 3) if 41 <= d <= 57 else 0.0
+        return float(((58 - d) * 3 + 2) // 4) if 41 <= d <= 57 else 0.0
 
     def _is_stepdown_locked(self) -> bool:
         return 41 <= self.basket_mm <= 57
@@ -1103,7 +1107,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.5.0",
+                "version": "1.4.1",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1197,7 +1201,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.5.0",
+            "version": "1.4.1",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -1396,6 +1400,8 @@ class ScaleRunner:
                 self._sat_loss0 = 0.0
                 self._settle_pending = False
                 self._settle_bbw_stopped = False
+                self._settle_seen = False
+                self._settle_prev = 0.0
                 self._settle_peak = 0.0
                 self._stop_verifying = False
                 self._stop_knock_sent = False
@@ -1521,12 +1527,16 @@ class ScaleRunner:
             # Never auto-tune lead_s from a modeled/disconnected shot
             self._settle_pending = not self.shot_used_model
             self._settle_bbw_stopped = True
+            self._settle_seen = False
+            self._settle_prev = self._stop_w_rel
             self._settle_peak = self._stop_w_rel
         elif not self.shot_used_model and self._shot_has_w0 and self._scale_is_live_locked(now) and self.rel_g >= 5.0:
             # Manual/volumetric shot with live scale: settle 3.5 s for real weight sync + OPV/loss learning (no lead_s tune!)
             self._stop_ts = now
             self._settle_pending = True
             self._settle_bbw_stopped = False
+            self._settle_seen = False
+            self._settle_prev = self.rel_g
             self._settle_peak = self.rel_g
         if self._trace_cur and not self._settle_pending:
             eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
@@ -1582,14 +1592,16 @@ class ScaleRunner:
                     model_kind = "predicted_prior"
 
             # Decide whether to use live BLE scale or seamless Virtual-Scale model
+            prev_mode = self.weight_mode
             use_live = False
             w_rel = self.rel_g
             if scale_live and live_g is not None and not self._reconnect_rejected:
                 if not self._shot_has_w0:
                     # Late-connect guard: accept any tare in first 3 s before coffee can hit cup,
-                    # OR an auto-tared ~0.0 g scale within 10 s while unanchored (still rejects a 150 g untared cup).
+                    # OR an auto-tared ~0.0 g scale within 10 s while unanchored & < 25 ml (still rejects untared cup).
                     early_win = dt_shot <= 3.0 and (not self._rt_v_valid or self.v_in_ml < 15.0)
-                    auto_tared_zero = (not self._anchor_valid) and dt_shot <= 10.0 and abs(live_g) <= 1.5
+                    auto_tared_zero = (self.auto_tare and (not self._anchor_valid) and dt_shot <= 10.0
+                                       and (not self._rt_v_valid or self.v_in_ml < 25.0) and abs(live_g) <= 1.5)
                     if early_win or auto_tared_zero:
                         self._shot_w0 = live_g
                         self._shot_has_w0 = True
@@ -1620,10 +1632,13 @@ class ScaleRunner:
 
             if use_live and live_g is not None:
                 if dt_shot <= 3.0:
-                    if live_g < self._shot_w0:
+                    if live_g < self._shot_w0 and (self._shot_w0 - live_g) <= 2.0:
                         self._shot_w0 = live_g
-                    elif self.auto_tare and self._shot_w0 < -0.5 and abs(live_g) < 0.5:
+                    elif self.auto_tare and abs(live_g) <= 0.5 and self._live_prev_rel < 1.0 and (not self._rt_v_valid or self.v_in_ml < 25.0):
                         self._shot_w0 = live_g
+                elif (self.auto_tare and dt_shot <= 5.0 and not self._anchor_valid and self._live_prev_rel < 1.0
+                      and abs(live_g) <= 0.5 and abs(self._shot_w0) > 1.5 and (not self._rt_v_valid or self.v_in_ml < 25.0)):
+                    self._shot_w0 = live_g
                 if self._auto_tare_retries > 0:
                     dt_t = now - self._auto_tare_t0
                     if abs(live_g) < 0.5 or dt_shot > 1.8 or (self._rt_v_valid and self.v_in_ml >= 15.0):
@@ -1673,6 +1688,10 @@ class ScaleRunner:
                 self.model_active = False
                 return None
 
+            if self.weight_mode != prev_mode:
+                # Reset sliding flow window & debounce on mode transition (prevents synthetic 15 g/s spike on Live -> PredictedPrior!).
+                self._hist.clear()
+                self._hit_cnt = 0
             self._hist.append((now, w_rel))
             flow = 0.0
             if len(self._hist) >= 2:
@@ -1704,6 +1723,8 @@ class ScaleRunner:
                     self.stops += 1
                     self._settle_pending = not self.shot_used_model
                     self._settle_bbw_stopped = True
+                    self._settle_seen = False
+                    self._settle_prev = w_rel
                     self._stop_ts = now
                     self._stop_w_rel = w_rel
                     self._settle_peak = w_rel
@@ -1740,14 +1761,18 @@ class ScaleRunner:
                     "p": 0.0,
                     "m": 0,
                 })
-            # Cup lifted early — abort lead tuning without corrupting lead_s, still publish trace (parity with C++ bbw_model.h)
+            # Cup lifted early OR bumped/object placed on scale — abort lead tuning without corrupting lead_s (parity with C++ bbw_model.h)
+            step_bump = self._settle_seen and (w_rel > self._settle_prev + 8.0)
+            stop_bump = self._settle_bbw_stopped and (w_rel > self._stop_w_rel + 15.0)
+            self._settle_seen = True
+            self._settle_prev = w_rel
             if w_rel > self._settle_peak:
                 self._settle_peak = w_rel
-            if w_rel < self._settle_peak - 3.0:
+            if w_rel < self._settle_peak - 3.0 or step_bump or stop_bump:
                 self._settle_pending = False
                 eff_c = self._stop_target if self._settle_bbw_stopped else (self.override_g if self.override_g >= 5.0 else self.you_target_g)
                 if self._settle_bbw_stopped:
-                    self.stop_status = "cup_lifted"
+                    self.stop_status = "cup_bumped" if (step_bump or stop_bump) else "cup_lifted"
                 self._last_trace = {
                     "shot_id": self._shot_id,
                     "scale_name": self.scale_name,
@@ -1782,7 +1807,7 @@ class ScaleRunner:
                 self.last_overshoot_g = overshoot_g
                 self.suggested_lead_s = suggested
                 self.last_stop = f"{settled_g:.1f} g ({overshoot_g:+.1f} g vs {self._stop_target:.1f} g)"
-                if self.auto_tune_lead and abs(suggested - self.lead_s) >= 0.03:
+                if self.auto_tune_lead and self._stop_flow >= 0.6 and abs(suggested - self.lead_s) >= 0.03:
                     self.lead_s = suggested
                     cfg_dirty = True
                     auto_applied = True
@@ -2307,22 +2332,46 @@ def start_api_server(runner: ScaleRunner, port: int) -> _ThreadingHTTP:
         def log_message(self, fmt, *args):
             return
 
+        def _send_cors(self) -> bool:
+            org = (self.headers.get("Origin") or "").strip()
+            ok = (
+                org == "https://heytchap.github.io"
+                or org == "http://localhost"
+                or org.startswith("http://localhost:")
+                or org == "http://127.0.0.1"
+                or org.startswith("http://127.0.0.1:")
+            )
+            if ok:
+                self.send_header("Access-Control-Allow-Origin", org)
+                self.send_header("Vary", "Origin")
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+            return ok
+
         def _send_json(self, code: int, obj: dict):
             raw = json.dumps(obj).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self._send_cors()
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
 
         def do_OPTIONS(self):
-            self.send_response(204)
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
-            self.send_header("Access-Control-Allow-Private-Network", "true")
+            org = (self.headers.get("Origin") or "").strip()
+            ok = (
+                org == "https://heytchap.github.io"
+                or org == "http://localhost"
+                or org.startswith("http://localhost:")
+                or org == "http://127.0.0.1"
+                or org.startswith("http://127.0.0.1:")
+            )
+            self.send_response(204 if ok else 403)
+            if ok:
+                self.send_header("Access-Control-Allow-Origin", org)
+                self.send_header("Vary", "Origin")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Private-Network", "true")
             self.end_headers()
 
         def do_GET(self):
@@ -2896,7 +2945,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.5.0" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.4.1" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -2989,7 +3038,7 @@ def run_self_test() -> int:
     rsd.you_dose_g = 18.0
     rsd.learned_loss_ml = 44.0
     rsd.basket_mm = 49
-    assert abs(rsd._effective_loss_prior_locked() - 56.0) < 0.1, f"49mm default prior expected 56.0, got {rsd._effective_loss_prior_locked()}"
+    assert abs(rsd._effective_loss_prior_locked() - 51.0) < 0.1, f"49mm default prior expected 51.0, got {rsd._effective_loss_prior_locked()}"
     rsd.set_scale_connected(True, "ACAIAL163DA", "Lunar Classic", "AA:BB:CC:DD:EE:FF")
     rsd.update_weight(0.0, now=600.0)
     rsd.ingest_you_runtime(600.0, True, True, 1, 3, vol_ml=0.0, p_bar=8.6)
@@ -3015,7 +3064,7 @@ def run_self_test() -> int:
     rsd.basket_mm = 41
     rsd.learned_loss_sd_ml = 0.0
     rsd.you_dose_g = 7.5
-    assert abs(rsd._effective_loss_prior_locked() - (7.5 * 2.0 + 8.0 + 23.0)) < 0.1
+    assert abs(rsd._effective_loss_prior_locked() - (7.5 * 2.0 + 8.0 + 13.0)) < 0.1
 
     # Test P (v1.4.0): First-Drop detection (>= 0.3g) & post-saturation OPV slope monitor
     r_v14 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v14.json")
@@ -3032,15 +3081,32 @@ def run_self_test() -> int:
     r_v14.step_bbw_sample(112.0, 14.0, scale_live=True)  # loss = 46.0 ml -> +7 ml / 4 s = 1.75 ml/s -> opv_warn!
     assert r_v14.opv_slope_mlps > 1.0 and r_v14.opv_warn, f"OPV slope monitor failed: {r_v14.opv_slope_mlps}"
 
-    # Test Q (v1.5.0): Multi-Stage Weight Exits + Visualizer/MQTT config persistence
-    r_v15 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v15.json")
+    # Test Q (v1.4.1): Config persistence + P0-6 mode-switch spike guard + P1-10 weight bounds
+    r_v15 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     r_v15.update_config(stage_weights="1:0.3,2:18.0,3:28.0", viz_en=True, viz_user="u@ex.com", mqtt_en=True, mqtt_host="192.168.1.10", mqtt_prefix="youmod")
     s15 = r_v15.snapshot()
-    assert s15["version"] == "1.5.0" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
-    r_v15b = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v15.json")
+    assert s15["version"] == "1.4.1" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
+    r_v15b = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     assert r_v15b.stage_weights == "1:0.3,2:18.0,3:28.0" and r_v15b.mqtt_host == "192.168.1.10"
+    # P1-10: out-of-bounds / NaN weight rejected
+    r_v15.update_weight(12.3, now=50.0)
+    r_v15.update_weight(99999.0, now=51.0)
+    r_v15.update_weight(float("nan"), now=52.0)
+    assert abs(r_v15.live_g - 12.3) < 1e-4
+    # P0-6: Live -> PredictedPrior transition resets flow window (no synthetic 15 g/s premature auto-stop!)
+    r_p6 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_p06.json")
+    r_p6.enabled = True; r_p6.you_target_g = 36.0; r_p6.lead_s = 1.0; r_p6.learned_loss_ml = 35.0; r_p6.you_c_ml_per_bar = 0.8
+    r_p6.set_scale_connected(True, "LUNAR-P06", "Lunar 2021")
+    r_p6.update_weight(0.0, now=10.0)
+    r_p6.ingest_you_runtime(10.0, True, True, 1, 1, vol_ml=60.0, p_bar=3.0)
+    for k in range(10):
+        r_p6.step_bbw_sample(10.0 + k * 0.1, 0.0, scale_live=True)
+    r_p6.ingest_you_runtime(11.0, True, True, 1, 1, vol_ml=62.0, p_bar=3.0)
+    assert r_p6.step_bbw_sample(11.1, None, scale_live=False) is None
+    assert r_p6.step_bbw_sample(11.2, None, scale_live=False) is None
+    assert r_p6.weight_mode == "predicted_prior" and r_p6.flow_gps < 5.0
 
-    print(f"PASS acaia_bbw_bridge v1.5.0 self-test (all 12 scale protocols + v1.5.0 Multi-Stage Weight/Viz/MQTT/CORS + v1.4.0 First-Drop & OPV slope + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    print(f"PASS youmod_scalerunner v1.4.1 self-test (all 12 scale protocols + P0-6/P1-3/P1-10 hardening + First-Drop & OPV slope + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 
@@ -3300,7 +3366,7 @@ async def run_ble(host: str, name_filter: Optional[str], cfg_path: str, api_port
 def main() -> int:
     default_cfg = "/meticulous-user/metmod/scalerunner_cfg.json" if os.path.isdir("/meticulous-user/metmod") else "./scalerunner_cfg.json"
     ap = argparse.ArgumentParser(description="YOUmod Instant-Stop BLE ScaleRunner (Acaia -> Sanremo YOU)")
-    ap.add_argument("host", nargs="?", help="Sanremo YOU IP address (e.g. 192.168.1.162)")
+    ap.add_argument("host", nargs="?", help="Sanremo YOU IP address (e.g. 192.168.1.50)")
     ap.add_argument("--hz", type=float, default=0.8, help="Legacy arg (kept for systemd compatibility)")
     ap.add_argument("--name", default=None, help="Optional BLE device name substring")
     ap.add_argument("--config", default=default_cfg, help="Path to persisted ScaleRunner JSON config")

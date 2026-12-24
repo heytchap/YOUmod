@@ -23,6 +23,12 @@ __pycache__/
 *.a
 *.zip
 *.tar.gz
+*.apk
+*.ipa
+*.key
+*.pem
+.env
+.env.*
 *.png
 *.jpg
 *.jpeg
@@ -49,6 +55,7 @@ ios/YOUmodApp/.swiftpm/
 /research/
 
 # Legacy experimental mod directories (superseded by mods_agy/)
+/mods*/
 /mods/
 /mods_claudeT23/
 /mods_fix3/

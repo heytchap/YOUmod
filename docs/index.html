@@ -586,21 +586,21 @@
     </div>
   </div>
 
-  <h2 class="section-title">Full-Scope Features &amp; Upgrades <span>Everything YOUmod v0.6.4 adds over stock D2.13 / P3.10</span></h2>
+  <h2 class="section-title">Full-Scope Features &amp; Upgrades <span>Everything YOUmod v0.7.5 adds over stock D2.13 / P3.10</span></h2>
   <div class="features-grid">
     <div class="feat-card">
       <h3>1. Native Closed-Loop Flow &amp; Pressure Profiling</h3>
       <ul>
-        <li><strong>Up to 12 stages per profile</strong> with Pressure, Flow, or Duty control and flexible exit triggers (time, pressure, flow, volume, or weight).</li>
+        <li><strong>Up to 12 stages per profile</strong> with Pressure, Flow, Duty, or <strong>Pulse</strong> control and flexible exit triggers (time, pressure, flow, volume, or weight).</li>
         <li><strong>Limiters &amp; Per-Stage Temperature:</strong> Pressure caps on flow stages, flow caps on pressure stages, and live <strong>Stage 2+ temperature targets</strong> (auto-restored when the shot finishes).</li>
         <li><strong>Rotary-Pump Control Upgrades:</strong> Automatic Fast Fill, slip-compensated low-flow tracking, stiff-puck oscillation damping, smooth post-bloom &amp; linear-ramp slew, zero-flow <strong>Manual &amp; Paddle Bloom</strong>, and live <code>ml/s</code> flow on Paddle, Manual, and Classic shots.</li>
       </ul>
     </div>
     <div class="feat-card">
-      <h3>2. 46-Preset Library &amp; On-Device Physics Preview</h3>
+      <h3>2. 47-Preset Library &amp; On-Device Physics Preview</h3>
       <ul>
-        <li><strong>46 curated profiles</strong> built right onto the machine across 5 categories (<em>Meticulous, Decent, Antigravity, Lever, Turbo</em>) plus <strong>28 personal slots</strong> and a full on-screen 12-stage editor.</li>
-        <li><strong>On-device physics simulator</strong> lets you preview and finger-scrub the expected pressure + flow curve of any profile before you pull a shot.</li>
+        <li><strong>47 curated profiles</strong> built right onto the machine across 5 categories (<em>Meticulous, Decent, Antigravity, Lever, Turbo</em> + Pour-Over) plus <strong>28 personal slots</strong> and a full on-screen 12-stage editor.</li>
+        <li><strong>On-device physics simulator</strong> lets you preview and finger-scrub the expected pressure + flow curve of any profile before you pull a shot (bold solid = controlling variable, thin muted solid = following).</li>
       </ul>
     </div>
     <div class="feat-card">
@@ -623,8 +623,8 @@
     <div class="feat-card">
       <h3>5. Redesigned Touchscreen UI &amp; Quality-of-Life</h3>
       <ul>
-        <li><strong>4 Themes &amp; 6 Accents:</strong> <em>White, Light Grey, Grey, Dark</em> (hold top bar to quick-cycle) + 6 live-preview accent swatches and <strong>4 Home layouts</strong> (<em>Pro, Pro+, Standard Wide, Standard Compact</em>).</li>
-        <li><strong>Modern Gestures &amp; Touch Filter:</strong> Swipe-back, swipe-row actions, hold-and-drag reorder, custom <code>0&ndash;60 min</code> screensaver with a taller <code>48&times;212</code> clock + boiler status card, and a <strong>Low (ghost-touch filter)</strong> sensitivity mode.</li>
+        <li><strong>3 Themes &amp; 6 Accents:</strong> <em>Carbon, Graphite, Warm Stone</em> + 6 live-preview accent swatches, <strong>6 customizable Standby clock styles</strong>, and <strong>3 Home layouts</strong> (<em>Pro, Subdued, Standard Wide</em>) with <em>4 Quick Slots / Profile Slide / Carousel</em> pickers.</li>
+        <li><strong>Modern Gestures &amp; Touch Filter:</strong> Swipe-back, swipe-row actions, hold-and-drag reorder, Settings search, Guest Mode &amp; Fun Stuff hub, custom <code>0&ndash;60 min</code> screensaver with pixel-shift, and a <strong>Low (ghost-touch filter)</strong> sensitivity mode.</li>
       </ul>
     </div>
     <div class="feat-card">
@@ -730,8 +730,8 @@
   </div>
 
   <div class="card" id="scalerunner-download">
-    <h2><span class="step-num">+</span> Optional Add-On: ScaleRunner v1.3.10 (Instant-Stop BLE Brew-by-Weight)</h2>
-    <p>Pair any of <strong>10 supported Bluetooth scales</strong> (Acaia, Bookoo, Felicita, Decent, Timemore, DiFluid, Eureka, Skale 2, Hiroia) at 10 Hz for hands-free instant Brew-by-Weight stop, Self-Tuning Drip Lead, and Auto-Tare on Brew Start &mdash; run standalone on a <strong>Seeed XIAO ESP32-S3</strong> or on any <strong>Mac, Windows, Linux, Raspberry Pi, or Meticulous</strong> host.</p>
+    <h2><span class="step-num">+</span> Optional Add-On: ScaleRunner v1.4.1 (Instant-Stop BLE Brew-by-Weight)</h2>
+    <p>Pair any of <strong>12 supported Bluetooth scales</strong> (Acaia Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, DiFluid, Eureka, Skale 2, Hiroia) at 10 Hz for hands-free instant Brew-by-Weight stop, Self-Tuning Drip Lead, Wi-Fi Profile OTA, and Auto-Tare on Brew Start &mdash; run standalone on a <strong>Seeed XIAO ESP32-S3</strong> or on any <strong>Mac, Windows, Linux, or Raspberry Pi</strong> host.</p>
     <div class="btn-row">
       <a class="btn primary" href="scalerunner.html">Flash XIAO ESP32-S3 (1-Click Web Flasher) &rarr;</a>
       <a class="btn" href="scalerunner/youmod_scalerunner.py" download="youmod_scalerunner.py">Download youmod_scalerunner.py (Mac / Win / Linux)</a>
@@ -741,7 +741,7 @@
 
   <div class="card" id="user-guide" style="border-color: rgba(217, 130, 69, 0.45); background: linear-gradient(135deg, rgba(217, 130, 69, 0.08), rgba(28, 34, 46, 0.95));">
     <h2>Introduction to YOUmod &mdash; Complete User Guide</h2>
-    <p>New to YOUmod? Our plain-English <strong>Introduction to YOUmod</strong> guide walks you through your first 5 minutes after flashing, every touch gesture, brewing flows, Shot Coach, the 45-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, the complete Settings directory, and troubleshooting.</p>
+    <p>New to YOUmod? Our plain-English <strong>Introduction to YOUmod</strong> guide walks you through your first 5 minutes after flashing, every touch gesture, brewing flows, Shot Coach, the 47-preset library, building your own 12-stage profiles, Pro Mode, Smart Brew, ScaleRunner BBW, the complete Settings directory, and troubleshooting.</p>
     <div class="btn-row">
       <a class="btn primary" href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md" target="_blank" rel="noopener">Read the Complete User Guide &nearr;</a>
       <a class="btn" href="https://github.com/heytchap/YOUmod/blob/main/USER_GUIDE.md#your-first-5-minutes-after-installing" target="_blank" rel="noopener">Your First 5 Minutes &nearr;</a>
@@ -786,10 +786,12 @@
   let manifest = null;
   let currentRelease = null;
   let activeChannel = "stable";
+  let patchGen = 0;
   const stockBufs = { display: null, power: null };
   const builtBufs = { display: null, power: null };
 
   const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
   function showMsg(text, kind) {
     const el = $("msgBox");
@@ -953,18 +955,25 @@
     const pdv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
     let pos = 0;
     for (let i = 0; i < numHunks; i++) {
+      if (pos + 8 > payload.length) throw new Error(`Patch payload truncated at hunk ${i}`);
       const off = pdv.getUint32(pos, true);
       const len = pdv.getUint32(pos + 4, true);
       pos += 8;
+      if (len > payload.length - pos || off > dstSize || len > dstSize - off) {
+        throw new Error(`Patch hunk ${i} out of bounds (off=${off}, len=${len}, dst=${dstSize})`);
+      }
       dst.set(payload.subarray(pos, pos + len), off);
       pos += len;
+    }
+    if (pos !== payload.length) {
+      throw new Error(`Patch payload trailing bytes (${payload.length - pos} B unexpected)`);
     }
 
     const gotDstSha = await sha256Hex(dst);
     if (gotDstSha !== expectedDstSha) {
       throw new Error(`Output SHA-256 verification failed! Got ${gotDstSha.slice(0, 12)}…`);
     }
-    return { data: dst, sha256: gotDstSha };
+    return { data: dst, sha256: gotDstSha, srcSha256: gotSrcSha };
   }
 
   function triggerDownload(blob, filename) {
@@ -978,7 +987,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  async function patchOne(kind) {
+  async function patchOne(kind, myGen) {
     const src = stockBufs[kind];
     const pill = $(kind === "display" ? "dispPill" : "pwrPill");
     const hashEl = $(kind === "display" ? "dispHash" : "pwrHash");
@@ -991,19 +1000,34 @@
       return;
     }
 
+    const rel = currentRelease;
+    const meta = rel[kind];
     try {
       pill.textContent = "Patching…";
       pill.className = "pill wait";
-      const meta = currentRelease[kind];
       const resp = await fetch(meta.patch);
+      if (myGen !== patchGen) return;
       if (!resp.ok) throw new Error(`Failed to fetch ${meta.patch} (HTTP ${resp.status})`);
       const patchBytes = new Uint8Array(await resp.arrayBuffer());
+      if (myGen !== patchGen) return;
       const res = await applyYmPatch(src, patchBytes);
+      if (myGen !== patchGen) return;
+      const expStockSha = manifest && manifest.stock ? manifest.stock[kind + "_sha256"] : null;
+      if (expStockSha && res.srcSha256 !== expStockSha) {
+        throw new Error(`Stock SHA-256 mismatch against manifest (got ${res.srcSha256.slice(0, 12)}…, expected ${expStockSha.slice(0, 12)}…)`);
+      }
+      if (meta.sha256 && res.sha256 !== meta.sha256) {
+        throw new Error(`Patched ${kind} SHA-256 mismatch against manifest (got ${res.sha256.slice(0, 12)}…, expected ${meta.sha256.slice(0, 12)}…)`);
+      }
+      if (meta.size && res.data.length !== meta.size) {
+        throw new Error(`Patched ${kind} size mismatch against manifest (got ${res.data.length} B, expected ${meta.size} B)`);
+      }
       builtBufs[kind] = res.data;
       pill.textContent = "Verified ✓";
       pill.className = "pill ok";
       hashEl.textContent = `${meta.label} — ${res.data.length.toLocaleString()} B — SHA-256: ${res.sha256}`;
     } catch (err) {
+      if (myGen !== patchGen) return;
       pill.textContent = "Error";
       pill.className = "pill err";
       hashEl.textContent = err.message;
@@ -1022,6 +1046,7 @@
 
   async function handleFiles(files) {
     clearMsg();
+    const myGen = ++patchGen;
     for (const file of files) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const lower = file.name.toLowerCase();
@@ -1045,9 +1070,9 @@
         showMsg("Unrecognized file: " + file.name + " (expected official ZIP, image.bin, or Midi.bin)", "err");
       }
     }
-    await patchOne("display");
-    await patchOne("power");
-    updateButtons();
+    if (myGen !== patchGen) return;
+    await Promise.all([patchOne("display", myGen), patchOne("power", myGen)]);
+    if (myGen === patchGen) updateButtons();
   }
 
   function releaseChannel(r) {
@@ -1055,15 +1080,27 @@
   }
 
   function selectRelease(ver) {
+    const myGen = ++patchGen;
+    builtBufs.display = null;
+    builtBufs.power = null;
+    updateButtons();
     const pool = manifest.releases.filter(r => releaseChannel(r) === activeChannel);
     const fallbackPool = pool.length ? pool : manifest.releases;
     currentRelease = fallbackPool.find(r => r.version === ver) || fallbackPool[0];
     const isBeta = releaseChannel(currentRelease) === "beta";
     $("verBadge").textContent = isBeta ? `${currentRelease.version} · BETA` : currentRelease.version;
-    $("highlights").innerHTML = currentRelease.highlights.map(h => `<li>${h}</li>`).join("");
+    const hl = $("highlights");
+    hl.textContent = "";
+    for (const h of currentRelease.highlights) {
+      const li = document.createElement("li");
+      li.textContent = h;
+      hl.appendChild(li);
+    }
     if (stockBufs.display || stockBufs.power) {
       clearMsg();
-      Promise.all([patchOne("display"), patchOne("power")]).then(updateButtons);
+      Promise.all([patchOne("display", myGen), patchOne("power", myGen)]).then(() => {
+        if (myGen === patchGen) updateButtons();
+      });
     }
   }
 

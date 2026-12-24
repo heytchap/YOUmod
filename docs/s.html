@@ -68,7 +68,9 @@ const ROASTS = ["Auto","Super Light","Light","Light-Med","Medium","Med-Dark","Da
 const TASTES = ["None","Sour","Thin","Bitter","Dry","Great","Bright","Sour + Dry"];
 const REASONS = ["Done","Finished","Stop volume","Max time","Weight target","Stopped","Done","Pressure ceiling"];
 const MODES = ["Pressure","Flow","Duty","Pulse"];
-const EXITS = ["None","Time","Volume","P >","P <","F >","F <","Total vol","Weight","Total wt"];
+const MODE_KEYS = ["pressure","flow","duty","pulse"];
+const EXITS = ["None","Time","Volume","P >","P <","F >","F <","Total vol","Weight","Total wt","Eq bloom"];
+const EXIT_KEYS = ["none","time","volume","pressure_over","pressure_under","flow_over","flow_under","total_volume","weight","total_weight","dp_flat"];
 
 function b64uToBytes(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -126,7 +128,7 @@ function parseUrlHistory(rawH) {
   try {
     const txt = new TextDecoder().decode(b64uToBytes(rawH));
     const arr = JSON.parse(txt);
-    return Array.isArray(arr) ? arr.slice(0, 6) : [];
+    return Array.isArray(arr) ? arr.filter(x => x && typeof x === "object").slice(0, 6) : [];
   } catch (_) { return []; }
 }
 
@@ -134,9 +136,11 @@ function renderShot(b, urlHist) {
   // Binary v1 layout:
   // [0]=ver(1) [1]=nameLen(<=16) [2..2+nl-1]=name
   // followed by: u16 t10, u16 vol10, u16 wt10, u8 peak, u8 avgf, u8 res10, u8 dose_half, u8 meta(b0..2=taste,b3..5=reason,b6=has_wt,b7=airbag), u8 br(b0..2=burr,b3..5=roast), u8 npts, npts*(p,f)
+  if (b.length < 2) throw new Error("Shot QR payload truncated");
   let o = 0;
   const ver = b[o++]; if (ver !== 1) throw new Error("Unsupported shot format v" + ver);
   const nl = b[o++];
+  if (o + nl + 13 > b.length) throw new Error("Shot QR payload truncated");
   const name = new TextDecoder().decode(b.slice(o, o + nl)) || "Shot"; o += nl;
   const t10 = u16(b, o); o += 2;
   const vol10 = u16(b, o); o += 2;
@@ -201,8 +205,8 @@ function renderShot(b, urlHist) {
       `- **Bean / Bag:** ${activeBag} | **Profile:** ${name}`,
       `- **Time:** ${tSec.toFixed(1)} s | **Yield:** ${hasWt ? "" : "~"}${outG.toFixed(1)} g (${volMl.toFixed(0)} ml water)${dose ? ` | **Dose:** ${dose.toFixed(1)} g (${ratio})` : ""}`,
       `- **Peak:** ${peak.toFixed(1)} bar | **Avg Flow:** ${avgf.toFixed(1)} ml/s | **Resistance:** ${res.toFixed(1)}`,
-      `- **Burrs / Roast:** ${BURRS[burr]} / ${ROASTS[roast]}`,
-      `- **Taste:** ${TASTES[taste]} | **Stop:** ${REASONS[reason]}${airbag ? " | **Puck Airbag triggered**" : ""}`,
+      `- **Burrs / Roast:** ${BURRS[burr] || "Auto"} / ${ROASTS[roast] || "Auto"}`,
+      `- **Taste:** ${TASTES[taste] || "None"} | **Stop:** ${REASONS[reason] || "Done"}${airbag ? " | **Puck Airbag triggered**" : ""}`,
       ``,
       `**Curve (${npts} pts, 0..${tSec.toFixed(1)} s):**`,
       `Pressure (bar): [${pArr.map(v=>v.toFixed(1)).join(", ")}]`,
@@ -215,7 +219,7 @@ function renderShot(b, urlHist) {
       priors.forEach((s, idx) => {
         lines.push(`| ${idx + 1} | ${s.profile || name} | ${Number(s.t || 0).toFixed(1)}s | ${Number(s.g || 0).toFixed(1)}g | ${Number(s.p || 0).toFixed(1)}b | ${Number(s.f || 0).toFixed(1)} | ${Number(s.r || 0).toFixed(1)} | ${s.taste || "None"} |`);
       });
-      lines.push(`| **Now** | **${name}** | **${tSec.toFixed(1)}s** | **${outG.toFixed(1)}g** | **${peak.toFixed(1)}b** | **${avgf.toFixed(1)}** | **${res.toFixed(1)}** | **${TASTES[taste]}** |`);
+      lines.push(`| **Now** | **${name}** | **${tSec.toFixed(1)}s** | **${outG.toFixed(1)}g** | **${peak.toFixed(1)}b** | **${avgf.toFixed(1)}** | **${res.toFixed(1)}** | **${TASTES[taste] || "None"}** |`);
     }
     lines.push(``, `**Tasting notes / grinder / question:**`, `(Add anything else about taste or grinder setting here!)`);
     return lines.join("\n");
@@ -229,7 +233,7 @@ function renderShot(b, urlHist) {
   document.getElementById("kindPill").textContent = "Shot Card";
   document.getElementById("root").innerHTML = `
     <h2 class="title">${esc(name)}</h2>
-    <p class="sub">${tSec.toFixed(1)} s &middot; ${hasWt ? "" : "~"}${outG.toFixed(1)} g${dose ? ` (${dose.toFixed(1)} g in &rarr; ${ratio})` : ""} &middot; ${esc(REASONS[reason])}</p>
+    <p class="sub">${tSec.toFixed(1)} s &middot; ${hasWt ? "" : "~"}${outG.toFixed(1)} g${dose ? ` (${dose.toFixed(1)} g in &rarr; ${ratio})` : ""} &middot; ${esc(REASONS[reason] || "Done")}</p>
     ${renderChart(pArr, fArr, tSec)}
     <div class="grid">
       <div class="stat"><div class="k">Peak</div><div class="v p">${peak.toFixed(1)} <small>bar</small></div></div>
@@ -238,9 +242,9 @@ function renderShot(b, urlHist) {
     </div>
     <div class="meta">
       <span class="tag">Water: ${volMl.toFixed(0)} ml</span>
-      <span class="tag">Burrs: ${esc(BURRS[burr])}</span>
-      <span class="tag">Roast: ${esc(ROASTS[roast])}</span>
-      ${taste ? `<span class="tag">Taste: ${esc(TASTES[taste])}</span>` : ""}
+      <span class="tag">Burrs: ${esc(BURRS[burr] || "Auto")}</span>
+      <span class="tag">Roast: ${esc(ROASTS[roast] || "Auto")}</span>
+      ${taste ? `<span class="tag">Taste: ${esc(TASTES[taste] || "None")}</span>` : ""}
       ${airbag ? `<span class="tag" style="border-color:var(--warn);color:var(--warn)">Puck Airbag</span>` : ""}
     </div>
     <div class="btns">
@@ -317,10 +321,12 @@ function renderShot(b, urlHist) {
 function renderProfile(b) {
   // Binary v1 profile layout:
   // [0]=ver(1) [1]=nl [2..]=name, u16 pmax, u16 max_vol, u16 max_time, u16 fweight, u8 nst,
-  // per stage (8 B): u8 mode_shape(b0..1=mode,b2=shape), u16 tgt, u16 ramp, u8 lim, u8 xk0, u16 xv0 (9 B)
+  // per stage (9 B): u8 mode_shape(b0..1=mode,b2..3=shape/pause), u16 tgt, u16 ramp, u8 lim, u8 xk0, u16 xv0
+  if (b.length < 2) throw new Error("Profile QR payload truncated");
   let o = 0;
   const ver = b[o++]; if (ver !== 1) throw new Error("Unsupported profile format v" + ver);
   const nl = b[o++];
+  if (o + nl + 9 > b.length) throw new Error("Profile QR payload truncated");
   const name = new TextDecoder().decode(b.slice(o, o + nl)) || "Profile"; o += nl;
   const pmax = u16(b, o) / 10; o += 2;
   const max_vol = u16(b, o); o += 2;
@@ -328,24 +334,51 @@ function renderProfile(b) {
   const fweight = u16(b, o) / 10; o += 2;
   const nst = b[o++];
   const stages = [];
+  const exportStages = [];
   for (let i = 0; i < nst && o + 8 < b.length; i++) {
-    const ms = b[o++], mode = ms & 3, shape = (ms >> 2) & 1;
+    const ms = b[o++], mode = ms & 3, shapeCode = (ms >> 2) & 3;
     const tgt = u16(b, o); o += 2;
-    const ramp = u16(b, o) / 10; o += 2;
+    const rampRaw = u16(b, o); o += 2;
     const lim = b[o++] / 10;
     const xk = b[o++];
     const xv = u16(b, o); o += 2;
+    const isSpring = (mode === 0 && shapeCode === 2);
+    const isPulse = (mode === 3);
+    const shapeLabel = isPulse ? "Pulse" : (isSpring ? "Spring" : (shapeCode === 1 ? "Linear" : "Step"));
+    const shapeKey = isPulse ? "pulse" : (isSpring ? "spring" : (shapeCode === 1 ? "linear" : "step"));
+    const rampVal = isSpring ? rampRaw : rampRaw / 10;
+    const exitVal = xk > 0 ? xv / 10 : 0;
+    const targetVal = mode === 2 ? tgt : tgt / 10;
     stages.push({
-      stage: i + 1, mode: MODES[mode] || "Pressure", shape: shape ? "Linear" : "Step",
-      target: mode === 2 ? tgt : tgt / 10,
+      stage: i + 1, mode: MODES[mode] || "Pressure", shape: shapeLabel,
+      target: targetVal,
       unit: mode === 0 ? "bar" : mode === 2 ? "permille" : "ml/s",
-      ramp_s: ramp, limit: lim || null,
+      ramp_s: rampVal, ramp_unit: isSpring ? "ml" : "s", limit: lim || null,
       exit_kind: EXITS[xk] || "None",
-      exit_val: (xk === 1 || xk === 3 || xk === 4 || xk === 5 || xk === 6 || xk >= 8) ? xv / 10 : xv
+      exit_val: exitVal
     });
+    const expSt = {
+      mode: MODE_KEYS[mode] || "pressure",
+      shape: shapeKey,
+      target: targetVal,
+      ramp_s: rampVal,
+      limit: lim || 0,
+      exits: xk > 0 ? [{ kind: EXIT_KEYS[xk] || "time", value: exitVal }] : []
+    };
+    if (isPulse) expSt.pause_s = Math.max(0.5, shapeCode * 0.5 || 2.0);
+    exportStages.push(expSt);
   }
-  const profObj = { source: "YOUmod QR v1", name, max_pressure_bar: pmax, max_vol_ml: max_vol, max_time_s: max_time, target_weight_g: fweight || null, stages };
-  const rows = stages.map(s => `<tr><td>${s.stage}</td><td>${esc(s.mode)}</td><td><b>${s.target}</b> ${s.unit}${s.ramp_s ? ` (${s.ramp_s}s)` : ""}</td><td>${s.limit ? s.limit : "—"}</td><td>${esc(s.exit_kind)} ${s.exit_kind!=="None" ? s.exit_val : ""}</td></tr>`).join("");
+  const profObj = {
+    schema: "youmod.profile.v1",
+    source: "YOUmod QR v1",
+    name,
+    pmax_bar: pmax,
+    max_vol_ml: max_vol,
+    max_time_s: max_time,
+    ...(fweight ? { target_weight_g: fweight } : {}),
+    stages: exportStages
+  };
+  const rows = stages.map(s => `<tr><td>${s.stage}</td><td>${esc(s.mode)}</td><td><b>${s.target}</b> ${s.unit}${s.ramp_s ? ` (${s.ramp_s}${s.ramp_unit})` : ""}</td><td>${s.limit ? s.limit : "—"}</td><td>${esc(s.exit_kind)} ${s.exit_kind!=="None" ? s.exit_val : ""}</td></tr>`).join("");
 
   document.getElementById("kindPill").textContent = "Profile Share";
   document.getElementById("root").innerHTML = `
@@ -377,8 +410,8 @@ try {
   const hParams = new URLSearchParams(h);
   const qParams = new URLSearchParams(location.search);
   const urlHist = parseUrlHistory(hParams.get("h") || qParams.get("hist"));
-  if (h.startsWith("s=")) renderShot(b64uToBytes(hParams.get("s") || h.slice(2)), urlHist);
-  else if (h.startsWith("p=")) renderProfile(b64uToBytes(hParams.get("p") || h.slice(2)));
+  if (hParams.has("s")) renderShot(b64uToBytes(hParams.get("s")), urlHist);
+  else if (hParams.has("p")) renderProfile(b64uToBytes(hParams.get("p")));
 } catch (e) {
   document.getElementById("root").innerHTML = `<p class="err">Could not decode QR payload: ${esc(e.message)}</p>`;
 }
