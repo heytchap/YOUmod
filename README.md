@@ -77,14 +77,14 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **ext
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.3` (`Power 12.67` + `Display v0.7.3` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Stable *(Default)* — `YOUmod v0.7.3b` (`Power 12.67` + `Display v0.7.3b` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
 - **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (includes everything in `v0.7.3` plus):
   - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
   - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.3` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - Roll back to `v0.7.3b` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -110,12 +110,18 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.3`
+## Download & Build YOUmod `v0.7.3b`
 
-*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.3`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY-ONLY FROM `v0.7.3`** (`image.bin` Display `v0.7.3b`; Power `12.67` unchanged) — **BOTH BOARDS RECOMMENDED** if updating from `v0.7.2` or stock (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.3b`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.3` — Settings Search, Custom Standby Clocks, Standby Wake Fix & 25% LED Fix (Power `12.67` + Display `v0.7.3`):**
-- **Settings Search (`🔍`, Display `v0.7.3`):** Tap the magnifying-glass icon in the top-right of **Settings** to search all 47 settings by name or keyword (`led`, `airbag`, `paddle`, `clock`, `stepdown`, `guest`, etc.) with title-first live filtering, popular quick jumps, and direct navigation to sheets and sub-menus.
+**What's new in `v0.7.3b` — Full Settings UI Polish, Expanded Roasts, Top-Bar Date & Screensaver Anti-Burn-In (Display `v0.7.3b` + Power `12.67`):**
+- **Zero-Clipping 2-Line Settings & Grouped Controls (Display `v0.7.3b`):** Consistent left-column 2-line wrapping across **Brewing** (`Bean slots`, `Pro mode`, `Smart Brew`, `Basket`, `Blind A/B test`); decluttered **Pro mode** into 6 calm grouped rows (top 3 `[OFF|ON]` toggles + bottom 3 `val >` sheets, replacing the cramped `- OFF +` inline stepper with a dedicated **`Volumetric stop`** `Off | Auto | Manual` sheet); grouped **Machine & water** into top 3 bare config values + bottom 3 `>` sheets/screens; unified `66 px` row spacing across all 6-row Settings screens.
+- **Expanded Roasts & Coffee Bag Labels (Display `v0.7.3b`):** **`Bean slots → Edit bean`** now supports **11 roast levels** (`Auto → Nordic → Super Light → Light → City → Med-Light → Medium → Full City → Med-Dark → Dark → French`) mapped accurately onto Shot Coach physics, plus **18 bag labels** adding `Light Roast`, `Med-Light`, `Medium Roast`, `Med-Dark`, `Dark Roast`, `City Roast`, `Full City`, and `Nordic`.
+- **Optional Top-Bar & Screensaver Date Display (#44, Display `v0.7.3b`):** **`Settings → Display → Customization → Date display`** cycles `Screensaver` (default) / `Top bar + SS` / `Off` (searchable in Settings Search), showing compact date next to time (e.g. `09:42 · 24 Dec`) while staying clear of the Stepdown bar. Also fixes Poster Text Top Bar clock reading RTC hour/minute.
+- **Automatic Screensaver Pixel-Shift (#45, Display `v0.7.3b`):** Subtly shifts the Screensaver & Standby clock, date, and thermal columns every 2 minutes automatically to prevent LCD image persistence while keeping the Standby `300 ms` Hold-to-Wake hitbox rock-solid.
+
+**Included from `v0.7.3` — Settings Search, Custom Standby Clocks, Standby Wake Fix & 25% LED Fix (Power `12.67` + Display `v0.7.3`):**
+- **Settings Search (`🔍`, Display `v0.7.3+`):** Tap the magnifying-glass icon in the top-right of **Settings** to search all 48 settings by name or keyword (`led`, `airbag`, `paddle`, `clock`, `date`, `stepdown`, `guest`, etc.) with title-first live filtering, popular quick jumps, and direct navigation to sheets and sub-menus.
 - **Customizable Standby & Screensaver Clocks (Display `v0.7.3`):** **`Settings → Display → Customization → Clock style`** adds a live-preview picker with **6 clock styles** (`Inter`, `Inter stacked`, `Barlow`, `Barlow stacked`, `Thin line`, `Compact`) × **3 weights** (`Light`, `Regular`, `Bold`) × **3 sizes** (`Small`, `Medium`, `Large`), rendered with smooth anti-aliased scaling and persisted across power cycles.
 - **Zero-Touch Spontaneous Power-On Fix + Standby Hold-to-Wake Guard (Power `12.67` + Display `v0.7.3`):** Smart Standby now persists its sleep state (`CFG[0xE6] = 1`) to EEPROM so a brief AC flicker, brownout, or Power-board reset can never spontaneously boot the machine ON with zero touch input; Display Standby Wake now requires a deliberate `300 ms` stationary hold inside the `Wake machine` pill (with live accent progress bar) and drops raw release-triggered wake, eliminating phantom capacitive/moisture ghost wakes.
 - **Deck LED 25% Pulse/Strobe Fix (Power `12.67`):** Raised the TIM2 EEPROM stall-blanking guard from `3 ms` (`2.01 ms` quantized) to `8 ms` so normal `2–5 ms` superloop passes never chop sparse `25%` ON pulses while still blanking well inside any `15–45 ms` blocking EEPROM write.
@@ -303,7 +309,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.3`, `1,598,640 B`): `ab08a309ed68060e31aa304a5c690c3faf92dc606f140435149e149dd4ad4833`
+   - **Display `image.bin`** (`YOUmod v0.7.3b`, `1,598,720 B`): `b9d47c1f2430732bf07cafe2fee2e0a05407e0637ead79838e94c1d2242db300`
    - **Power `Midi.bin`** (`P3.10 v2 12.67`, `98,288 B`): `c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

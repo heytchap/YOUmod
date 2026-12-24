@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.3",
+  "latest": "v0.7.3b",
   "latest_beta": "v0.8.0-beta.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
@@ -61,6 +61,33 @@
         "Early Access Rollback: Flash v0.7.2 Stable (or Stock D2.13/P3.10) over USB anytime — EEPROM settings, bean slots, and shot history are 100% backwards-compatible."
       ],
       "readme": "YOUmod v0.8.0-beta.1 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.65 + Display YOUmod v0.8.0-beta)\n==============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-beta)   sha256 a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8\n  Midi.bin   (Power P3.10 v2 12.65)         sha256 02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da\n\nWhat to test in Early Access:\n  1. Cold flash & normal boot + System Info -> Health tab.\n  2. Stage Editor -> Pressure -> Spring shape (volume-driven lever decay feel).\n  3. Shot Summary R(t) emerald curve + Shot Coach 1-tap Quick apply & Undo.\n  4. Optional: Steam -> Est. hot water (~150 ml) vs a cup on a scale.\n  5. Optional: ScaleRunner v1.5.0-beta.1 (Visualizer.coffee, Home Assistant MQTT, Multi-Stage Weight Exits, 1-click Web Library OTA).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.3b",
+      "channel": "stable",
+      "date": "2026-12-24",
+      "scope": "DISPLAY-ONLY FROM v0.7.3 (Power 12.67 unchanged); BOTH BOARDS FROM v0.7.2 OR EARLIER; ScaleRunner v1.4.0 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.3b (D2.13 smooth2)",
+        "patch": "patches/v0.7.3b/display_v0.7.3b.ympatch",
+        "sha256": "b9d47c1f2430732bf07cafe2fee2e0a05407e0637ead79838e94c1d2242db300",
+        "size": 1598720
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.67",
+        "patch": "patches/v0.7.3b/power_12.67.ympatch",
+        "sha256": "c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8",
+        "size": 98288
+      },
+      "highlights": [
+        "Full Settings UI Polish & Zero-Clipping 2-Line Layout (Display v0.7.3b): Automatic 2-line subtitle wrapping with consistent left-column alignment across Brewing (Bean slots, Pro mode, Smart Brew, Basket, Blind A/B test), eliminating every subtitle/value collision and vertical chevron mismatch.",
+        "Grouped Pro Mode & Machine & Water (Display v0.7.3b): Decluttered Pro mode from 7 interleaved rows to 6 calm rows (top 3 [OFF|ON] toggles stacked together + bottom 3 val > sheets stacked together) with a new dedicated Volumetric stop (Off | Auto | Manual) sheet replacing the cramped inline stepper; grouped Machine & water cleanly into top 3 bare config values + bottom 3 > sheets/screens with unified 66 px row spacing across all 6-row Settings screens.",
+        "Expanded Coffee Roasts & Bag Labels (Display v0.7.3b): Expanded Edit bean to 11 roast levels in progression order (Auto -> Nordic -> Super Light -> Light -> City -> Med-Light -> Medium -> Full City -> Med-Dark -> Dark -> French) mapped onto Shot Coach physics, plus 18 coffee bag labels adding Light Roast, Med-Light, Medium Roast, Med-Dark, Dark Roast, City Roast, Full City, and Nordic.",
+        "Optional Top-Bar & Screensaver Date Display (#44, Display v0.7.3b): Settings -> Display -> Customization -> Date display cycles Screensaver (default) / Top bar + SS / Off (searchable in Settings Search), showing compact date next to time (e.g. 09:42 · 24 Dec) while staying clear of the Stepdown bar; also fixes Poster Text Top Bar clock reading RTC hour/minute.",
+        "Automatic Screensaver Pixel-Shift (#45, Display v0.7.3b): Subtly shifts the Screensaver & Standby clock, date, and thermal columns every 2 minutes automatically to prevent LCD image persistence while keeping the 300 ms Hold-to-Wake hitbox rock-solid.",
+        "Includes all v0.7.3 fixes: Settings Search (48 settings), 6x3x3 Custom Standby Clocks, Zero-Touch Smart Standby EEPROM Fix (Power 12.67), Standby 300 ms Hold-to-Wake Guard, and Deck LED 25% Pulse/Strobe Fix (Power 12.67)."
+      ],
+      "readme": "YOUmod v0.7.3b Stable — Settings UI Polish, Expanded Roasts, Top-Bar Date & Screensaver Anti-Burn-In (Power 12.67 + Display v0.7.3b)\n===================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - Already on v0.7.3 (Power 12.67)? Copy just image.bin (Display v0.7.3b) to FAT32 USB.\n  - Updating from v0.7.2 or stock? Copy BOTH Midi.bin (Power 12.67) and image.bin (Display v0.7.3b).\n\nFiles:\n  image.bin  (Display YOUmod v0.7.3b)      sha256 b9d47c1f2430732bf07cafe2fee2e0a05407e0637ead79838e94c1d2242db300\n  Midi.bin   (Power P3.10 v2 12.67)        sha256 c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8\n\nWhat's new in v0.7.3b (over v0.7.3):\n  1. Full Settings UI polish: consistent 2-line left-column wrapping across Brewing (zero clipping), grouped 3+3 Pro mode with dedicated Volumetric stop sheet, grouped 3+3 Machine & water, and unified 66 px spacing across all 6-row Settings panes.\n  2. 11 roast levels (incl. Nordic, City, Full City, French) + 18 coffee bag labels in Bean slots -> Edit bean.\n  3. Optional Date display in Top bar & Screensaver (Settings -> Display -> Customization -> Date display, #44) + Poster top-bar clock fix.\n  4. Automatic 2-minute Screensaver & Standby pixel-shift anti-burn-in (#45).\n  5. All v0.7.3 features (Settings Search, 6x3x3 Custom Clocks, Standby EEPROM + Hold-to-Wake fix, 25% LED fix).\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
     },
     {
       "version": "v0.7.3",
