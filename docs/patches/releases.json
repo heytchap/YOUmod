@@ -1,6 +1,6 @@
 {
   "latest": "v0.7.2",
-  "latest_beta": "v0.8.0-beta.1",
+  "latest_beta": "v0.8.0-beta.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,33 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.2",
+      "channel": "beta",
+      "date": "2026-12-23",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS REQUIRED (Power 12.66 + Display v0.8.0-b2); optional ScaleRunner v1.5.0-beta.1",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b2 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.2/display_v0.8.0-beta.2.ympatch",
+        "sha256": "68cd6c1c8a75da570e156a7a3cbb870a52a0520e677f870a4fadac6818287678",
+        "size": 1598864
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.66",
+        "patch": "patches/v0.8.0-beta.2/power_12.66.ympatch",
+        "sha256": "f8fc90b539e503a97219510c8616e30a10b688eed4022d3acac2a642dc0f7e91",
+        "size": 97616
+      },
+      "highlights": [
+        "Settings Search (Display v0.8.0-b2): Tap the new magnifying-glass icon in the top-right of Settings to search all 48 settings by name or keyword (e.g. led, airbag, filter, paddle, clock, stepdown) with title-first live filtering, popular quick jumps, and direct navigation to sheets, sub-menus, and the System -> Health tab.",
+        "Customizable Standby & Screensaver Clocks (Display v0.8.0-b2): Settings -> Display -> Customization -> Clock style adds a live-preview picker with 6 clock styles (Inter, Inter stacked, Barlow, Barlow stacked, Thin line, Compact), 3 weights (Light, Regular, Bold), and 3 sizes (Small, Medium, Large) rendered with smooth anti-aliased scaling and persisted across power cycles.",
+        "Zero-Touch Spontaneous Power-On Fix + Standby Hold-to-Wake Guard (Power 12.66 + Display v0.8.0-b2): Power 12.66 now persists CFG[0xE6]=1 to EEPROM when Smart Standby puts the machine to sleep so a brief AC flicker, brownout, or Power-board reset can never spontaneously turn the machine ON with zero touch input. On Display, Standby Wake now requires a clean 300 ms stationary hold inside the Wake pill (with animated progress bar) and drops raw G_RELEASE wake, eliminating phantom capacitive/moisture ghost-touch wakes.",
+        "Deck LED 25% Pulse/Strobe Fix (Power 12.66): Raised the TIM2 EEPROM stall-blanking threshold from 3 ms (2.01 ms quantized) to 8 ms so normal 2-5 ms superloop passes never chop sparse 25% ON pulses while still blanking well inside any 15-45 ms blocking EEPROM write.",
+        "Cleaner Settings Root (Display v0.8.0-b2): Moved Guest mode off the Settings root into Settings -> System & info so Settings root is a pure 7-row category list with zero outlier toggles.",
+        "Includes all v0.8.0-beta.1 features: True Volume-Driven Lever Spring (M_SPRING), Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard, and Est. hot water (~ml)."
+      ],
+      "readme": "YOUmod v0.8.0-beta.2 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.66 + Display YOUmod v0.8.0-b2)\n============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b2)     sha256 68cd6c1c8a75da570e156a7a3cbb870a52a0520e677f870a4fadac6818287678\n  Midi.bin   (Power P3.10 v2 12.66)         sha256 f8fc90b539e503a97219510c8616e30a10b688eed4022d3acac2a642dc0f7e91\n\nWhat's new in v0.8.0-beta.2:\n  1. Settings Search (magnifying glass top-right of Settings) indexing all 48 settings.\n  2. Customizable Standby/Screensaver Clock style (Settings -> Display -> Customization -> Clock style): 6 styles x 3 weights x 3 sizes with live preview.\n  3. Zero-touch Smart Standby EEPROM persistence fix (Power 12.66) + 300 ms Hold-to-Wake Standby guard (Display).\n  4. Deck LED 25% pulse/strobe fix (Power 12.66, 8 ms TIM2 stall-blank guard).\n  5. Guest mode moved from Settings root into System & info.\n  6. All v0.8.0-beta.1 features (M_SPRING lever, R(t) curve, 1-Tap Coach Quick Apply, Health Dashboard, Est. hot water ~ml).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.1",
       "channel": "beta",
