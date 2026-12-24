@@ -1058,6 +1058,7 @@
     <div class="legend-keys">
       <span><span class="legend-dot" style="background:var(--pressure)"></span>Pressure (bar)</span>
       <span><span class="legend-dot" style="background:var(--flow)"></span>Flow (ml/s)</span>
+      <span title="Solid = controlling variable; dashed = passive/following (swaps automatically when a limiter clamps)">━ Controlling · ┄ Following</span>
     </div>
   </div>
 
@@ -1183,6 +1184,8 @@
         const targetVal = Number(st.target) || 0;
         const limitVal = Number(st.limit) || 0;
 
+        let ctrl = "duty";
+        let clamped = false;
         if (st.mode === "pressure") {
           const targetP = p0 + (targetVal - p0) * alpha;
           let cmdP = Math.min(targetP, pmax);
@@ -1190,10 +1193,12 @@
           if (limitVal > 0 && estF > limitVal) {
             estF = limitVal;
             cmdP = estF * R;
+            clamped = true;
           }
+          ctrl = clamped ? "flow" : "pressure";
           p += (cmdP - p) * 0.45;
           f += (estF - f) * 0.45;
-        } else if (st.mode === "flow") {
+        } else if (st.mode === "flow" || st.mode === "pulse") {
           const targetF = f0 + (targetVal - f0) * alpha;
           let estP = targetF * R;
           let cmdF = targetF;
@@ -1201,7 +1206,9 @@
           if (estP > capP) {
             estP = capP;
             cmdF = estP / R;
+            clamped = true;
           }
+          ctrl = clamped ? "pressure" : "flow";
           p += (estP - p) * 0.45;
           f += (cmdF - f) * 0.45;
         } else {
@@ -1219,7 +1226,7 @@
         const cf = Math.max(0, f);
         if (cp > peakP) peakP = cp;
         if (cf > peakF) peakF = cf;
-        pts.push({ t, p: cp, f: cf });
+        pts.push({ t, p: cp, f: cf, ctrl, clamped });
 
         let hit = false;
         for (const ex of (st.exits || [])) {
@@ -1496,8 +1503,60 @@
     const yP = (p) => padT + ph - (Math.min(p, maxP) / maxP) * ph;
     const yF = (f) => padT + ph - (Math.min(f, maxF) / maxF) * ph;
 
-    const pPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yP(pt.p).toFixed(1)}`).join(" ");
-    const fPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yF(pt.f).toFixed(1)}`).join(" ");
+    // Discussion #46: split into contiguous controlling-variable runs so Solid = Controlling, Dashed/Dimmed = Following (swapping on limiter clamp)
+    const runs = [];
+    const clampBands = [];
+    if (pts.length > 0) {
+      let cur = { ctrl: pts[0].ctrl || "duty", pts: [pts[0]] };
+      let clStart = pts[0].clamped ? pts[0].t : null;
+      let clCtrl = pts[0].ctrl;
+      for (let i = 1; i < pts.length; i++) {
+        const pt = pts[i];
+        const c = pt.ctrl || "duty";
+        if (c !== cur.ctrl) {
+          cur.pts.push(pt);
+          runs.push(cur);
+          cur = { ctrl: c, pts: [pt] };
+        } else {
+          cur.pts.push(pt);
+        }
+        if (pt.clamped && clStart === null) { clStart = pt.t; clCtrl = c; }
+        else if (!pt.clamped && clStart !== null) { clampBands.push({ t0: clStart, t1: pt.t, ctrl: clCtrl }); clStart = null; }
+      }
+      runs.push(cur);
+      if (clStart !== null) clampBands.push({ t0: clStart, t1: pts[pts.length - 1].t, ctrl: clCtrl });
+    }
+    const segD = (arr, yFn) => arr.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.t).toFixed(1)},${yFn(pt).toFixed(1)}`).join(" ");
+    const wCtrlP = detailed ? 2.8 : 2.1;
+    const wCtrlF = detailed ? 2.6 : 2.0;
+    const wFol = detailed ? 1.5 : 1.2;
+    const dash = detailed ? "4,3.5" : "3,2.5";
+
+    let clampRects = "";
+    if (detailed) {
+      for (const cb of clampBands) {
+        const x1 = xOf(cb.t0), x2 = xOf(cb.t1);
+        if (x2 - x1 >= 2) {
+          const fill = cb.ctrl === "pressure" ? "rgba(230,162,76,0.10)" : "rgba(72,198,224,0.10)";
+          clampRects += `<rect x="${x1.toFixed(1)}" y="${padT}" width="${(x2 - x1).toFixed(1)}" height="${ph}" fill="${fill}"/>`;
+        }
+      }
+    }
+    let folPaths = "";
+    let ctrlPaths = "";
+    for (const run of runs) {
+      if (run.pts.length < 2) continue;
+      if (run.ctrl === "flow") {
+        folPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${wFol}" stroke-opacity="0.48" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        ctrlPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${wCtrlF}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (run.ctrl === "pressure") {
+        folPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${wFol}" stroke-opacity="0.48" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        ctrlPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${wCtrlP}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else {
+        ctrlPaths += `<path d="${segD(run.pts, (pt) => yF(pt.f))}" fill="none" stroke="#48c6e0" stroke-width="${detailed ? 2.0 : 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        ctrlPaths += `<path d="${segD(run.pts, (pt) => yP(pt.p))}" fill="none" stroke="#e6a24c" stroke-width="${detailed ? 2.0 : 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
 
     let grid = "";
     for (const g of [3, 6, 9]) {
@@ -1521,10 +1580,11 @@
     }
 
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prof.name)} pressure and flow curve">
+      ${clampRects}
       ${grid}
       ${stageLines}
-      <path d="${fPath}" fill="none" stroke="#48c6e0" stroke-width="${detailed ? 2.2 : 1.7}" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${pPath}" fill="none" stroke="#e6a24c" stroke-width="${detailed ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round"/>
+      ${folPaths}
+      ${ctrlPaths}
       ${timeAxis}
     </svg>`;
   }

@@ -77,14 +77,14 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **ext
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.3b` (`Power 12.67` + `Display v0.7.3b` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
-- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (includes everything in `v0.7.3` plus):
+- **Stable *(Default)* — `YOUmod v0.7.4` (`Power 12.67` + `Display v0.7.4` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable:
   - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
   - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.3b` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - Roll back to `v0.7.4` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -110,11 +110,21 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.3b`
+## Download & Build YOUmod `v0.7.4`
 
-*Update scope: **DISPLAY-ONLY FROM `v0.7.3`** (`image.bin` Display `v0.7.3b`; Power `12.67` unchanged) — **BOTH BOARDS RECOMMENDED** if updating from `v0.7.2` or stock (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.3b`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **DISPLAY-ONLY FROM `v0.7.3` / `v0.7.3b`** (`image.bin` Display `v0.7.4`; Power `12.67` unchanged) — **BOTH BOARDS RECOMMENDED** if updating from `v0.7.2` or stock (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.4`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.3b` — Full Settings UI Polish, Expanded Roasts, Top-Bar Date & Screensaver Anti-Burn-In (Display `v0.7.3b` + Power `12.67`):**
+**What's new in `v0.7.4` — Controlling-vs-Following Graphs, Fun Stuff Hub & Clean Menu Architecture (Display `v0.7.4` + Power `12.67`):**
+- **Controlling vs. Following Curve Visualization ([Discussion #46](https://github.com/heytchap/YOUmod/discussions/46) — Display `v0.7.4` + Web Profile Library):** Across Profile Previews (`Home`, `Library`, `Overview`, `Editor`, `Profile roulette`), Post-Extraction **Shot Summary**, and the **[Web Profile Library](https://heytchap.github.io/YOUmod/profiles.html)**, the actively **controlling** curve is drawn **solid & bright** on top while the passive **following** curve is drawn **dashed & dimmed** behind — automatically swapping styles the instant a pressure or flow limiter clamps.
+- **New `Fun stuff` Hub (`Settings → Fun stuff`, Display `v0.7.4`):**
+  - **Machine name (Bar Sign):** Type a custom up-to-20-character name (with 1-tap `Dream` / `Espresso` / `Home Cafe` presets, persisted to EEPROM) shown in accent color above your Standby & Screensaver clock.
+  - **Profile roulette ("Surprise me"):** Filter by `Any` / `Flow` / `Press` / `Turbo`, spin a random saved profile with a live controlling-vs-following curve preview, and 1-tap **`Load`** straight onto Home.
+  - **Ratio calculator:** Dial `Dose (g)` and `Brew ratio (1:1.0–1:18.0)` (plus `1:1.5`, `1:2`, `1:2.5`, `1:15` quick chips) to compute target yield & style (`Ristretto` through `Filter`), with 1-tap **`Apply`** to your active bean & Pro mode.
+  - **Barista stats:** Trophy dashboard computed from Shot History showing Logged shots, Great %, Best/current Great streak, Average pull time/yield, and Most-pulled profile.
+  - **Blind A/B test** & **Guest mode** grouped neatly inside `Fun stuff` (all **52** settings searchable via Settings Search).
+- **Streamlined Settings Architecture (Display `v0.7.4`):** `Fun stuff` placed cleanly above `Power & standby` (grouping daily/user features at top and machine/system below); **Brewing** trimmed to 5 zero-scroll rows (`Pro mode`, `Smart Brew`, `Brew behavior`, `Bean slots`, `Basket`); **Auto-backflush** moved into **Machine & water**; **System & info** is now a pure 5-row list.
+
+**Included from `v0.7.3b` — Full Settings UI Polish, Expanded Roasts, Top-Bar Date & Screensaver Anti-Burn-In:**
 - **Zero-Clipping 2-Line Settings & Grouped Controls (Display `v0.7.3b`):** Consistent left-column 2-line wrapping across **Brewing** (`Bean slots`, `Pro mode`, `Smart Brew`, `Basket`, `Blind A/B test`); decluttered **Pro mode** into 6 calm grouped rows (top 3 `[OFF|ON]` toggles + bottom 3 `val >` sheets, replacing the cramped `- OFF +` inline stepper with a dedicated **`Volumetric stop`** `Off | Auto | Manual` sheet); grouped **Machine & water** into top 3 bare config values + bottom 3 `>` sheets/screens; unified `66 px` row spacing across all 6-row Settings screens.
 - **Expanded Roasts & Coffee Bag Labels (Display `v0.7.3b`):** **`Bean slots → Edit bean`** now supports **11 roast levels** (`Auto → Nordic → Super Light → Light → City → Med-Light → Medium → Full City → Med-Dark → Dark → French`) mapped accurately onto Shot Coach physics, plus **18 bag labels** adding `Light Roast`, `Med-Light`, `Medium Roast`, `Med-Dark`, `Dark Roast`, `City Roast`, `Full City`, and `Nordic`.
 - **Optional Top-Bar & Screensaver Date Display (#44, Display `v0.7.3b`):** **`Settings → Display → Customization → Date display`** cycles `Screensaver` (default) / `Top bar + SS` / `Off` (searchable in Settings Search), showing compact date next to time (e.g. `09:42 · 24 Dec`) while staying clear of the Stepdown bar. Also fixes Poster Text Top Bar clock reading RTC hour/minute.
@@ -309,7 +319,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.3b`, `1,598,720 B`): `b9d47c1f2430732bf07cafe2fee2e0a05407e0637ead79838e94c1d2242db300`
+   - **Display `image.bin`** (`YOUmod v0.7.4`, `1,598,752 B`): `ac0f5fc883422b1d7575b707c4383f983c1d183bb87d8cefbe08eb8b4a8a28bd`
    - **Power `Midi.bin`** (`P3.10 v2 12.67`, `98,288 B`): `c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.3b",
+  "latest": "v0.7.4",
   "latest_beta": "v0.8.0-beta.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
@@ -61,6 +61,31 @@
         "Early Access Rollback: Flash v0.7.2 Stable (or Stock D2.13/P3.10) over USB anytime — EEPROM settings, bean slots, and shot history are 100% backwards-compatible."
       ],
       "readme": "YOUmod v0.8.0-beta.1 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.65 + Display YOUmod v0.8.0-beta)\n==============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-beta)   sha256 a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8\n  Midi.bin   (Power P3.10 v2 12.65)         sha256 02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da\n\nWhat to test in Early Access:\n  1. Cold flash & normal boot + System Info -> Health tab.\n  2. Stage Editor -> Pressure -> Spring shape (volume-driven lever decay feel).\n  3. Shot Summary R(t) emerald curve + Shot Coach 1-tap Quick apply & Undo.\n  4. Optional: Steam -> Est. hot water (~150 ml) vs a cup on a scale.\n  5. Optional: ScaleRunner v1.5.0-beta.1 (Visualizer.coffee, Home Assistant MQTT, Multi-Stage Weight Exits, 1-click Web Library OTA).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.4",
+      "channel": "stable",
+      "date": "2026-12-24",
+      "scope": "DISPLAY-ONLY FROM v0.7.3 / v0.7.3b (Power 12.67 unchanged); BOTH BOARDS FROM v0.7.2 OR EARLIER; ScaleRunner v1.4.0 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.4 (D2.13 smooth2)",
+        "patch": "patches/v0.7.4/display_v0.7.4.ympatch",
+        "sha256": "ac0f5fc883422b1d7575b707c4383f983c1d183bb87d8cefbe08eb8b4a8a28bd",
+        "size": 1598752
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.67",
+        "patch": "patches/v0.7.4/power_12.67.ympatch",
+        "sha256": "c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8",
+        "size": 98288
+      },
+      "highlights": [
+        "Controlling vs. Following Curve Visualization (Discussion #46 — Display v0.7.4 + Web Profile Library): Across Home, Library, Overview, Editor, Profile roulette, Post-Extraction Shot Summary, and the Web Profile Library, the actively controlling curve is drawn solid & bright on top while the passive following curve is drawn dashed & dimmed behind — automatically swapping styles whenever a pressure or flow limiter clamps.",
+        "New Fun stuff Hub (Settings -> Fun stuff, Display v0.7.4): Adds Machine name (custom up-to-20-char Bar Sign persisted to EEPROM and shown in accent color above your Standby & Screensaver clock), Profile roulette (spin a random saved profile filtered by Any / Flow / Press / Turbo with live curve preview & 1-tap Load on Home), Ratio calculator (Dose x Brew ratio 1:1.0..1:18.0 with quick chips & 1-tap Apply to active bean), and Barista stats (logged shots, Great %, best/current Great streak, avg pull & most-pulled profile), alongside Blind A/B test & Guest mode.",
+        "Clean Top-to-Bottom Settings Menu Architecture (Display v0.7.4): Settings root groups daily experience at top (Brewing, Display, Fun stuff) and machine/system below (Power & standby, Machine & water, System & info, Technician, USB update); Brewing trimmed to 5 zero-scroll rows (Pro mode, Smart Brew, Brew behavior, Bean slots, Basket); Auto-backflush moved into Machine & water (3+4 grouped); System & info is now a pure 5-row list; all 52 settings searchable via Settings Search.",
+        "Includes all v0.7.3b & v0.7.3 upgrades: Zero-clipping 2-line Settings layout, grouped 3+3 Pro mode with dedicated Volumetric stop sheet, 11 roast levels + 18 bag labels, optional Top-Bar & Screensaver Date display (#44), automatic 2-min Screensaver anti-burn-in pixel-shift (#45), Settings Search, 6x3x3 Custom Clocks, Zero-Touch Standby EEPROM Fix (Power 12.67), 300 ms Hold-to-Wake Guard, and 25% Deck LED Fix (Power 12.67)."
+      ],
+      "readme": "YOUmod v0.7.4 Stable — Controlling-vs-Following Graphs, Fun Stuff Hub & Clean Menu Architecture (Power 12.67 + Display v0.7.4)\n==============================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - Already on v0.7.3 or v0.7.3b (Power 12.67)? Copy just image.bin (Display v0.7.4) to FAT32 USB.\n  - Updating from v0.7.2 or stock? Copy BOTH Midi.bin (Power 12.67) and image.bin (Display v0.7.4).\n\nFiles:\n  image.bin  (Display YOUmod v0.7.4)       sha256 ac0f5fc883422b1d7575b707c4383f983c1d183bb87d8cefbe08eb8b4a8a28bd\n  Midi.bin   (Power P3.10 v2 12.67)        sha256 c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8\n\nWhat's new in v0.7.4 (over v0.7.3b):\n  1. Controlling vs. Following Curves (Discussion #46): solid controlling curve + dashed dimmed following curve (swapping on limiter clamp) across Display Profile Previews, Post-Extraction Shot Summary, and Web Profile Library.\n  2. New Fun stuff hub: Machine name Bar Sign (Standby/Screensaver), Profile roulette, Ratio calculator, Barista stats, Blind A/B test, and Guest mode.\n  3. Clean menu organization: Fun stuff above Power & standby; Brewing trimmed to 5 zero-scroll rows; Auto-backflush moved into Machine & water; System & info pure 5-row nav.\n  4. All v0.7.3b & v0.7.3 features (2-line Settings polish, 11 roasts + 18 coffee labels, #44 Date display, #45 2-min pixel shift, Settings Search, Custom Clocks, Standby & 25% LED fixes).\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
     },
     {
       "version": "v0.7.3b",
