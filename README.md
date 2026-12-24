@@ -77,16 +77,14 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **ext
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.2` (`Power 12.64` + `Display v0.7.2` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
-- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming features ahead of Stable:
-  - **Settings Search (`🔍`) & Customizable Standby Clocks:** Search all 48 settings from Settings root; pick from **6 clock styles** (`Inter`, `Inter stacked`, `Barlow`, `Barlow stacked`, `Thin line`, `Compact`) × **3 weights** (`Light`, `Regular`, `Bold`) × **3 sizes** (`Small`, `Medium`, `Large`) with live preview under **Display → Customization → Clock style**.
-  - **Standby Auto-Wake & 25% Deck LED Fixes (`Power 12.66` + `Display v0.8.0-b2`):** Smart Standby now persists sleep state to EEPROM (preventing zero-touch wake after AC dips/resets), Standby Wake uses a `300 ms` hold-to-wake progress bar, `25%` Deck LEDs are strobe-free (`8 ms` stall-blank guard), and **Guest mode** lives cleanly inside **System & info**.
+- **Stable *(Default)* — `YOUmod v0.7.3` (`Power 12.67` + `Display v0.7.3` + `ScaleRunner v1.4.0`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (includes everything in `v0.7.3` plus):
   - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
   - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.2` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - Roll back to `v0.7.3` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -112,11 +110,18 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.2`
+## Download & Build YOUmod `v0.7.3`
 
-*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.64` + `image.bin` Display `v0.7.2`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.67` + `image.bin` Display `v0.7.3`). **ScaleRunner `v1.4.0`** unchanged ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
 
-**What's new in `v0.7.2` — 2-Stage Group Fast-Approach Brake, Zero-Wait Low-Ready Group & Honest Preheat ETA (Power `12.64` + Display `v0.7.2`):**
+**What's new in `v0.7.3` — Settings Search, Custom Standby Clocks, Standby Wake Fix & 25% LED Fix (Power `12.67` + Display `v0.7.3`):**
+- **Settings Search (`🔍`, Display `v0.7.3`):** Tap the magnifying-glass icon in the top-right of **Settings** to search all 47 settings by name or keyword (`led`, `airbag`, `paddle`, `clock`, `stepdown`, `guest`, etc.) with title-first live filtering, popular quick jumps, and direct navigation to sheets and sub-menus.
+- **Customizable Standby & Screensaver Clocks (Display `v0.7.3`):** **`Settings → Display → Customization → Clock style`** adds a live-preview picker with **6 clock styles** (`Inter`, `Inter stacked`, `Barlow`, `Barlow stacked`, `Thin line`, `Compact`) × **3 weights** (`Light`, `Regular`, `Bold`) × **3 sizes** (`Small`, `Medium`, `Large`), rendered with smooth anti-aliased scaling and persisted across power cycles.
+- **Zero-Touch Spontaneous Power-On Fix + Standby Hold-to-Wake Guard (Power `12.67` + Display `v0.7.3`):** Smart Standby now persists its sleep state (`CFG[0xE6] = 1`) to EEPROM so a brief AC flicker, brownout, or Power-board reset can never spontaneously boot the machine ON with zero touch input; Display Standby Wake now requires a deliberate `300 ms` stationary hold inside the `Wake machine` pill (with live accent progress bar) and drops raw release-triggered wake, eliminating phantom capacitive/moisture ghost wakes.
+- **Deck LED 25% Pulse/Strobe Fix (Power `12.67`):** Raised the TIM2 EEPROM stall-blanking guard from `3 ms` (`2.01 ms` quantized) to `8 ms` so normal `2–5 ms` superloop passes never chop sparse `25%` ON pulses while still blanking well inside any `15–45 ms` blocking EEPROM write.
+- **Cleaner Settings Root (Display `v0.7.3`):** Moved **Guest mode** off the Settings root into **`Settings → System & info`** so Settings root is a pure 7-row category list.
+
+**Included from `v0.7.2` — 2-Stage Group Fast-Approach Brake, Zero-Wait Low-Ready Group & Honest Preheat ETA (Power `12.64` + Display `v0.7.2`):**
 - **2-Stage Group Fast-Approach → Stock Overshoot Brake (Power `12.64`):** During cold boot or large upward temperature jumps (`≥ 2.0 °C` below target), gently narrows the RAM group proportional band (`CFG+0xBA` `KB 40 → 30`) for `+3.5 °C` longer full 300 W heating and `+25–40%` more mid-ramp power while still freeing `10–65%` of each `2.0 s` window for the 120V `C/S` Steam boiler starting at `~84 °C`. The instant the grouphead crosses `target − 2.0 °C`, it flips immediately back to **100% stock `KB = 40`** (triggering an active derivative brake tap and a full `2.0 °C` stock braking runway — zero cold-start overshoot and zero post-shot overshoot since normal `< 2.0 °C` post-shot dips stay 100% stock `KB = 40`).
 - **Zero-Wait Low-Ready Group Hold (Power `12.64`):** Holds the heavy brass grouphead at its `saved` target (`0.0 °C` drop) during Low Ready (Coffee still drops to `85 °C`, Steam to `95 °C`) so waking from Low Ready is instant for the grouphead (`0 s` group wait) with zero overshoot.
 - **Honest Group Preheat ETA (Display `v0.7.2`):** Fixed a double-subtraction bug (`eta_g -= el_s`) in the Preheat screen that drove the Group estimate to `"About 5 s"` after ~10 s and left it pinned there for ~1 min while brass finished soaking under stock `KB = 40`. Now uses a realistic `~65 s/°C` braking fallback and live measured climb rate once `≥ 0.2 °C` is gained.
@@ -298,8 +303,8 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.2`, `1,598,400 B`): `795c3ca58a05e6899ef3324316eea1e769f6e1c54cf289e0edb075f71ec29f73`
-   - **Power `Midi.bin`** (`P3.10 v2 12.64`, `98,272 B`): `d55694c68f0b1e2d928a3f1f2534265b8fd1be1d4afcc16e20416ed37f8914b3`
+   - **Display `image.bin`** (`YOUmod v0.7.3`, `1,598,640 B`): `ab08a309ed68060e31aa304a5c690c3faf92dc606f140435149e149dd4ad4833`
+   - **Power `Midi.bin`** (`P3.10 v2 12.67`, `98,288 B`): `c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]

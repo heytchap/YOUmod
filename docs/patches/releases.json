@@ -1,5 +1,5 @@
 {
-  "latest": "v0.7.2",
+  "latest": "v0.7.3",
   "latest_beta": "v0.8.0-beta.2",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
@@ -61,6 +61,33 @@
         "Early Access Rollback: Flash v0.7.2 Stable (or Stock D2.13/P3.10) over USB anytime — EEPROM settings, bean slots, and shot history are 100% backwards-compatible."
       ],
       "readme": "YOUmod v0.8.0-beta.1 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.65 + Display YOUmod v0.8.0-beta)\n==============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-beta)   sha256 a4b326f465b28f9ff228e38d4e2cd8f14f2c2ee01536413bfd1dbee3961c63c8\n  Midi.bin   (Power P3.10 v2 12.65)         sha256 02483a52ef43570af6ee04afe88b9d71c3b642b3439503b6862e2331923234da\n\nWhat to test in Early Access:\n  1. Cold flash & normal boot + System Info -> Health tab.\n  2. Stage Editor -> Pressure -> Spring shape (volume-driven lever decay feel).\n  3. Shot Summary R(t) emerald curve + Shot Coach 1-tap Quick apply & Undo.\n  4. Optional: Steam -> Est. hot water (~150 ml) vs a cup on a scale.\n  5. Optional: ScaleRunner v1.5.0-beta.1 (Visualizer.coffee, Home Assistant MQTT, Multi-Stage Weight Exits, 1-click Web Library OTA).\n\nRollback:\n  Flash v0.7.2 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.3",
+      "channel": "stable",
+      "date": "2026-12-23",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.67 + Display v0.7.3); ScaleRunner v1.4.0 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.3 (D2.13 smooth2)",
+        "patch": "patches/v0.7.3/display_v0.7.3.ympatch",
+        "sha256": "ab08a309ed68060e31aa304a5c690c3faf92dc606f140435149e149dd4ad4833",
+        "size": 1598640
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.67",
+        "patch": "patches/v0.7.3/power_12.67.ympatch",
+        "sha256": "c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8",
+        "size": 98288
+      },
+      "highlights": [
+        "Settings Search (Display v0.7.3): Tap the new magnifying-glass icon in the top-right of Settings to search all 47 settings by name or keyword (e.g. led, airbag, paddle, clock, stepdown, guest) with title-first live filtering, popular quick jumps, and direct navigation to sheets and sub-menus.",
+        "Customizable Standby & Screensaver Clocks (Display v0.7.3): Settings -> Display -> Customization -> Clock style adds a live-preview picker with 6 clock styles (Inter, Inter stacked, Barlow, Barlow stacked, Thin line, Compact), 3 weights (Light, Regular, Bold), and 3 sizes (Small, Medium, Large) rendered with smooth anti-aliased scaling and persisted across power cycles.",
+        "Zero-Touch Spontaneous Power-On Fix + Standby Hold-to-Wake Guard (Power 12.67 + Display v0.7.3): Power 12.67 persists CFG[0xE6]=1 to EEPROM when Smart Standby puts the machine to sleep so a brief AC flicker, brownout, or Power-board reset can never spontaneously boot the machine ON with zero touch input. On Display, Standby Wake now requires a clean 300 ms stationary hold inside the Wake pill (with animated progress bar) and drops raw G_RELEASE wake, eliminating phantom capacitive/moisture ghost-touch wakes.",
+        "Deck LED 25% Pulse/Strobe Fix (Power 12.67): Raised the TIM2 EEPROM stall-blanking threshold from 3 ms (2.01 ms quantized) to 8 ms so normal 2-5 ms superloop passes never chop sparse 25% ON pulses while still blanking well inside any 15-45 ms blocking EEPROM write.",
+        "Cleaner Settings Root (Display v0.7.3): Moved Guest mode off the Settings root into Settings -> System & info so Settings root is a pure 7-row category list with zero outlier toggles.",
+        "Update Scope: BOTH BOARDS RECOMMENDED (copy BOTH Midi.bin Power 12.67 and image.bin Display v0.7.3 to USB root; zero stock flash harvested). ScaleRunner v1.4.0 is unchanged from v0.7.0."
+      ],
+      "readme": "YOUmod v0.7.3 — BOTH BOARDS RECOMMENDED (Power P3.10 v2 12.67 + Display YOUmod v0.7.3 + unchanged ScaleRunner v1.4.0)\n====================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.7.3)   sha256 ab08a309ed68060e31aa304a5c690c3faf92dc606f140435149e149dd4ad4833\n  Midi.bin   (Power P3.10 v2 12.67)    sha256 c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8\n\nWhat's new in v0.7.3:\n  1. Settings Search (magnifying glass top-right of Settings) indexing all 47 settings.\n  2. Customizable Standby/Screensaver Clock style (Settings -> Display -> Customization -> Clock style): 6 styles x 3 weights x 3 sizes with live preview.\n  3. Zero-touch Smart Standby EEPROM persistence fix (Power 12.67) + 300 ms Hold-to-Wake Standby guard (Display v0.7.3).\n  4. Deck LED 25% pulse/strobe fix (Power 12.67, 8 ms TIM2 stall-blank guard).\n  5. Guest mode moved from Settings root into System & info.\n\nFlash instructions:\n  1. Copy BOTH Midi.bin and image.bin to the root of a FAT32 USB drive (MBR, <= 32 GB).\n     Plug the USB stick directly into the machine (avoid USB extender cables).\n  2. Trigger via Settings -> USB update -> Update, OR power OFF the machine, insert USB, and power ON.\n  3. Wait for BOTH boards to finish flashing and return to Home.\n  4. Verify in Settings -> System & info -> System info: Firmware YOUmod v0.7.3, Power P3.10 v2 (12.67).\n"
     },
     {
       "version": "v0.7.2",
