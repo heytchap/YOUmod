@@ -319,7 +319,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.4`, `1,598,752 B`): `ac0f5fc883422b1d7575b707c4383f983c1d183bb87d8cefbe08eb8b4a8a28bd`
+   - **Display `image.bin`** (`YOUmod v0.7.4`, `1,598,752 B`): `817eac68447a79bf12c2c397005045eb43c0b3b5b1fca4a2dcec65ce17918346`
    - **Power `Midi.bin`** (`P3.10 v2 12.67`, `98,288 B`): `c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
