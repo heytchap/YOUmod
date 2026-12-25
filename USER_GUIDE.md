@@ -4,8 +4,8 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Stable Firmware:** Display **`YOUmod v0.7.5`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.68)`** + optional ScaleRunner **`v1.4.1`**
-> **Early Access (Beta):** Opt-in **`YOUmod v0.8.0-beta.2`** (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`) is available via the **Beta (Early Access)** toggle on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**.
+> **Current Stable Firmware (`v0.7.6`):** Display **`YOUmod v0.7.5`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.69)`** + optional ScaleRunner **`v1.4.1`**
+> **Early Access (Beta):** Opt-in **`YOUmod v0.8.0-beta.3`** (`Power 12.70` + `Display v0.8.0-b3` + `ScaleRunner v1.5.0-beta.1`) is available via the **Beta (Early Access)** toggle on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -31,7 +31,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.7.5** and `Power` shows **P3.10 v2 (12.68)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.7.5** and `Power` shows **P3.10 v2 (12.69)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -50,7 +50,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
 4. **Verify:** Open **Settings → System & info → System info** and check:
    - `Firmware`: **YOUmod v0.7.5**
    - `Display`: **D2.13 smooth2**
-   - `Power`: **P3.10 v2 (12.68)**
+   - `Power`: **P3.10 v2 (12.69)**
 
 > **Safety & Stock Rollback:** All factory Sanremo protections (alarms, thermal cutoffs, pressure limits, watchdogs) remain active. If the display ever fails to boot 3 times in a row, the built-in **Boot Guard** automatically falls back to stock **SAFE** mode. To return to factory firmware at any time, simply flash the official Sanremo `P3.10` (`Midi.bin`) and `D2.13` (`image.bin`) files from a FAT32 USB drive.
 
@@ -338,7 +338,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 - **My plumbed-in machine skips Preinfusion immediately!**
   If your house water line is higher than a profile's Preinfusion exit pressure, Preinfusion finishes instantly. Install an inline pressure regulator set to **2.0–2.5 bar**, enable **Settings → Machine & water → Line pressure → Auto (Sensor)**, or raise the profile's Preinfusion pressure exit threshold.
 - **The screen stayed at `XPV43 BOOT PROGRESS: 100%` during a USB update.**
-  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.7.5` and `P3.10 v2 (12.68)` appear in **Settings → System & info → System info**.
+  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.7.5` and `P3.10 v2 (12.69)` appear in **Settings → System & info → System info**.
 - **The screen registers random taps when steaming or wiping it down.**
   Go to **Settings → Display → Touch duration** and select **`Low (filter)`**.
 - **My Bluetooth scale won't connect to ScaleRunner.**

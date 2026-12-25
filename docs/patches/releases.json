@@ -1,6 +1,6 @@
 {
-  "latest": "v0.7.5",
-  "latest_beta": "v0.8.0-beta.2",
+  "latest": "v0.7.6",
+  "latest_beta": "v0.8.0-beta.3",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,56 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.3",
+      "channel": "beta",
+      "date": "2026-12-24",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS REQUIRED (Power 12.70 + Display v0.8.0-b3); optional ScaleRunner v1.5.0-beta.1",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b3 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.3/display_v0.8.0-beta.3.ympatch",
+        "sha256": "b8b40809559557e80a25ae8544074779407dad5e001363fbe83a3a379ac0193a",
+        "size": 1599536
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.70",
+        "patch": "patches/v0.8.0-beta.3/power_12.70.ympatch",
+        "sha256": "ea95d28455ece7663bbd014fd20635def87c60509ea4c2604f74696f835ae64e",
+        "size": 97696
+      },
+      "highlights": [
+        "Reliable Non-Zero Wi-Fi Wake & ScaleRunner Heartbeat-Safe Remote Commands (Power 12.70): Adds non-zero unconditional Wi-Fi wake (keyTea cmd 1 val = 3) that exits Standby (persisting CFG[0xE6] = 0 to EEPROM), Low Ready, and Coffee Eco in one shot without ever sending keyTea/0, and preserves in-flight multi-step Wi-Fi commands when a ScaleRunner keyTea/246 heartbeat interleaves mid-command — eliminating companion-app 'stuck on Waking' failures.",
+        "Authoritative Live Heater-State & Standby Telemetry (Power 12.70 — Issue #42): Broadcasts live Coffee/Group & Steam heater-OFF switches (CFG+0xE4/E5), authoritative Standby status, and live SSR heater relay state via keyTea 17000..17127 (every 8 s awake, every 4 s when any heater is OFF or in Standby, alongside live Group temp in Standby) so companion apps accurately show Off / Standby instead of Heating.",
+        "Full v0.7.3b, v0.7.4 & v0.7.5 Display & Power Rollup into Beta (Display v0.8.0-b3 + Power 12.70): Brings crisp Option A bold/thin solid controlling-vs-following curves, 52 px auto-fit Home preview charts, the new Fun stuff hub (Machine name Bar Sign, Profile roulette, Ratio calculator, Barista stats, Blind A/B, Guest mode), clean Settings menu grouping + 2-line zero-clip layout, 11 roast levels + 18 bag labels, #44 Top-Bar/Screensaver Date display, #45 2-min anti-burn-in pixel shift, SAFE-mode hardening, and all Power 12.68 safety fixes (Standby/cold-boiler EV7 auto-purge guard, M_PULSE dry-run stall fix, TIM2 guard, cmd 15 idempotency) into Early Access.",
+        "Includes all v0.8.0 Early Access features: True Volume-Driven Lever Spring (M_SPRING), Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard, Est. hot water (~ml), Settings Search, and 6x3x3 Custom Standby Clocks."
+      ],
+      "readme": "YOUmod v0.8.0-beta.3 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.70 + Display YOUmod v0.8.0-b3)\n============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b3)     sha256 b8b40809559557e80a25ae8544074779407dad5e001363fbe83a3a379ac0193a\n  Midi.bin   (Power P3.10 v2 12.70)         sha256 ea95d28455ece7663bbd014fd20635def87c60509ea4c2604f74696f835ae64e\n\nWhat's new in v0.8.0-beta.3:\n  1. Power 12.70: Non-zero unconditional Wi-Fi wake (keyTea cmd 1 val = 3), ScaleRunner keyTea/246 heartbeat-safe remote commands, and authoritative Issue #42 HeaterState telemetry (keyTea 17000..17127, live in Standby too).\n  2. Display v0.8.0-b3 + Power 12.70 rollup of ALL v0.7.3b / v0.7.4 / v0.7.5 upgrades (Option A bold/thin solid controlling-vs-following curves, 52 px auto-fit Home charts, Fun stuff hub, 11 roasts, #44 Date display, #45 pixel shift, SAFE-mode & Guest Mode hardening, Power 12.68 EV7 & M_PULSE safety fixes).\n  3. All v0.8.0 Early Access features (M_SPRING lever, R(t) curve, 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Clocks).\n\nRollback:\n  Flash v0.7.6 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.6",
+      "channel": "stable",
+      "date": "2026-12-24",
+      "scope": "POWER-ONLY FROM v0.7.5 (Power 12.69, Display v0.7.5 unchanged); BOTH BOARDS FROM v0.7.4 OR EARLIER; ScaleRunner v1.4.1 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.5 (D2.13 smooth2)",
+        "patch": "patches/v0.7.6/display_v0.7.5.ympatch",
+        "sha256": "5bf3376e3fa54d068a95dd70bd02221f61f4cf85415dd58ea88d32e600804d13",
+        "size": 1599344
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.69",
+        "patch": "patches/v0.7.6/power_12.69.ympatch",
+        "sha256": "891bfe6b6a77bbb35c82da512d6b8abe7acbf763f7e5f50202d120c3690a1760",
+        "size": 98288
+      },
+      "highlights": [
+        "Reliable Non-Zero Wi-Fi Wake & ScaleRunner Heartbeat-Safe Remote Commands (Power 12.69 — Zero Tier-2 Harvest): Adds non-zero unconditional Wi-Fi wake (keyTea cmd 1 val = 3) that wakes Standby (persisting CFG[0xE6] = 0 to EEPROM), Low Ready, and Coffee Eco in one shot without ever emitting keyTea/0, and stops ScaleRunner keyTea/246 heartbeats from wiping an in-flight multi-step Wi-Fi command — eliminating companion-app 'stuck on Waking' failures.",
+        "Authoritative Live Heater-State & Standby Telemetry (Power 12.69 — Issue #42): Publishes individual Coffee/Group & Steam heater-OFF flags (CFG+0xE4/E5), authoritative Standby status, and live SSR heater relay mask via keyTea 17000..17127 every 8 s awake, every 4 s when any heater switch is OFF, and every 4 s in Standby (alongside live Group temp in Standby) so companion apps accurately display Off / Standby instead of Heating.",
+        "Remote-Stop Latch Expiry Cleanup (Power 12.69): Fixes a latent timer-expiry check for the Wi-Fi & Display remote-stop latches so stale stop deadlines always clear cleanly on schedule.",
+        "Fast Power-Only Update from v0.7.5: Display v0.7.5 (image.bin) and ScaleRunner v1.4.1 are unchanged — if you are already on v0.7.5, just copy Midi.bin to your FAT32 USB drive (~10 s update). Updating from v0.7.4 or earlier? Copy both Midi.bin and image.bin."
+      ],
+      "readme": "YOUmod v0.7.6 Stable — Reliable Wi-Fi Wake, Heartbeat-Safe Commands & Authoritative Heater Telemetry (Power 12.69 + Unchanged Display v0.7.5 + ScaleRunner v1.4.1)\n====================================================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - Already on v0.7.5? POWER-ONLY (~10 s): Copy just Midi.bin (Power 12.69) to the root of a FAT32 USB drive.\n  - Updating from v0.7.4 or earlier (or Stock)? Copy BOTH Midi.bin (Power 12.69) and image.bin (Display v0.7.5).\n  - ScaleRunner v1.4.1 is unchanged from v0.7.5.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.5)       sha256 5bf3376e3fa54d068a95dd70bd02221f61f4cf85415dd58ea88d32e600804d13\n  Midi.bin   (Power P3.10 v2 12.69)        sha256 891bfe6b6a77bbb35c82da512d6b8abe7acbf763f7e5f50202d120c3690a1760\n\nWhat's new in v0.7.6 (Power 12.69 over v0.7.5 Power 12.68, zero Tier-2 harvest):\n  1. Non-zero unconditional Wi-Fi wake (keyTea cmd 1 val = 3): exits Standby (persisting CFG[0xE6]=0), Low Ready, and Coffee Eco without emitting keyTea/0 (val=0 kept compatible).\n  2. ScaleRunner keyTea/246 heartbeat-safe command parser: 246 heartbeats arriving mid-command refresh heartbeat state without aborting an active multi-step Wi-Fi command (cmd 5 val=246 104.6 C preserved).\n  3. Authoritative Issue #42 HeaterState telemetry (keyTea 17000..17127): broadcasts Steam OFF, Coffee/Group OFF, Standby, and SSR mask every 8 s awake, every 4 s with heaters OFF, and every 4 s in Standby (alongside live Group temp in Standby).\n  4. Fixed remote-stop deadline expiry check for Wi-Fi & Display stop latches.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.2",
       "channel": "beta",

@@ -69,7 +69,7 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 
 Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **external 5V USB wall adapter** *(recommended — reserve the Sanremo YOU's USB-A port strictly for brief FAT32 USB-stick firmware updates)* into a standalone Brew-by-Weight bridge over Wi-Fi — zero phone or laptop needed:
 - **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.1`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a hardened 3-tab LAN web UI (**ScaleRunner | Profiles OTA | Shot Log & OPV**) with non-blocking Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and live OPV leak slope monitoring.
-- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.7.5` / `P12.68`), and a `Force Reboot YOU` control.
+- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.7.5` / `P12.69`), and a `Force Reboot YOU` control.
 - **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*
 - **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.1`** and opt-in **Early Access `v1.5.0-beta.1`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
 
@@ -77,14 +77,14 @@ Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **ext
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.5` (`Power 12.68` + `Display v0.7.5` + `ScaleRunner v1.4.1`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
-- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.2` (`Power 12.66` + `Display v0.8.0-b2` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable:
+- **Stable *(Default)* — `YOUmod v0.7.6` (`Power 12.69` + `Display v0.7.5` + `ScaleRunner v1.4.1`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.3` (`Power 12.70` + `Display v0.8.0-b3` + `ScaleRunner v1.5.0-beta.1`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (now including all `v0.7.3b`–`v0.7.6` Display & Power upgrades):
   - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
   - **ScaleRunner `v1.5.0-beta.1` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.5` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - Roll back to `v0.7.6` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -110,11 +110,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.5`
+## Download & Build YOUmod `v0.7.6`
 
-*Update scope: **BOTH BOARDS RECOMMENDED** (`Midi.bin` Power `12.68` + `image.bin` Display `v0.7.5`) + **ScaleRunner `v1.4.1`** ([ScaleRunner page](https://heytchap.github.io/YOUmod/scalerunner.html)).*
+*Update scope: **POWER-ONLY from `v0.7.5`** (`Midi.bin` Power `12.69`, ~10 s — Display `v0.7.5` & ScaleRunner `v1.4.1` unchanged); **BOTH BOARDS** from `v0.7.4` or earlier (`Midi.bin` Power `12.69` + `image.bin` Display `v0.7.5`).*
 
-**What's new in `v0.7.5` — Crisp Controlling-vs-Following Charts & Full-Stack Hardening (Power `12.68` + Display `v0.7.5` + ScaleRunner `v1.4.1`):**
+**What's new in `v0.7.6` — Reliable Wi-Fi Wake, Heartbeat-Safe Commands & Authoritative Heater Telemetry (Power `12.69` + Unchanged Display `v0.7.5` + ScaleRunner `v1.4.1`):**
+- **Non-Zero Unconditional Wi-Fi Wake (`keyTea cmd 1 val = 3`, Power `12.69` — Zero Tier-2 Harvest):** Wakes the machine cleanly out of Standby (persisting `CFG[0xE6] = 0` to EEPROM), Low Ready, and Coffee Eco in a single command without ever emitting `keyTea/0` (keeping legacy `val = 0` fully compatible).
+- **ScaleRunner `keyTea/246` Heartbeat-Safe Remote Commands (Power `12.69`):** Stops periodic ScaleRunner `246` heartbeats from aborting an in-flight multi-step Wi-Fi command (while preserving `cmd 5 val = 246` = `104.6 °C` group temp), eliminating companion-app `"stuck on Waking"` failures.
+- **Authoritative Live Heater-State & Standby Telemetry ([Issue #42](https://github.com/heytchap/YOUmod/issues/42), Power `12.69`):** Broadcasts live Steam & Coffee/Group heater-OFF flags (`CFG+0xE4/E5`), authoritative Standby state, and live SSR heater relay state via `keyTea 17000..17127` every `8 s` awake, every `4 s` when any heater is OFF, and every `4 s` in Standby (alongside live Group temp in Standby) so companion apps accurately show `Off` / `Standby` instead of `Heating`.
+- **Remote-Stop Latch Expiry Fix (Power `12.69`):** Fixes a latent deadline-expiry check for the Wi-Fi and Display remote-stop latches so expired deadlines always clear reliably.
+
+**Included from `v0.7.5` — Crisp Controlling-vs-Following Charts & Full-Stack Hardening (Power `12.68` + Display `v0.7.5` + ScaleRunner `v1.4.1`):**
 - **Refined Controlling-vs-Following Curves & Taller Auto-Fit Home Charts (Display `v0.7.5` + Web Profile Library):** Replaced dashed following lines with crisp **bold bright solid (2 px)** controlling curves over **thin muted solid (1 px)** passive curves across every chart (`Home`, `Overview`, `Library`, `Shot Summary`, `Profile roulette`, and the Web Profile Library) — zero visual clutter, instant readability. Home preview charts now expand to **`52 px`** tall (reclaiming unused vertical space beneath `Ready` / `Low ready`) and dynamically auto-fit to each profile's real simulated duration and Pro Mode target yield (`e.g. 50g` stop).
 - **Power `12.68` Safety & Control Hardening:**
   - Blocks EV7 Steam Auto-Purge from ever triggering during Standby wake or boot (`ost` guard + `swp_req` zeroing on Standby entry/wake).
@@ -333,9 +339,9 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.4`, `1,598,752 B`): `817eac68447a79bf12c2c397005045eb43c0b3b5b1fca4a2dcec65ce17918346`
-   - **Power `Midi.bin`** (`P3.10 v2 12.67`, `98,288 B`): `c026f8a4a8827cc54c63c752bbb93edd5e884dd29425bd62442e283b44823cf8`
-4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
+   - **Display `image.bin`** (`YOUmod v0.7.5`, `1,599,344 B`): `5bf3376e3fa54d068a95dd70bd02221f61f4cf85415dd58ea88d32e600804d13`
+   - **Power `Midi.bin`** (`P3.10 v2 12.69`, `98,288 B`): `891bfe6b6a77bbb35c82da512d6b8abe7acbf763f7e5f50202d120c3690a1760`
+4. Copy `Midi.bin` (if already on `v0.7.5`) or **BOTH** `Midi.bin` and `image.bin` (from `v0.7.4` or earlier / Stock) to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 
 > [!TIP]
 > **New to YOUmod? Read [Introduction to YOUmod — Complete User Guide](USER_GUIDE.md)**
