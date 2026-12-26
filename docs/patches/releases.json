@@ -1,6 +1,6 @@
 {
-  "latest": "v0.7.6",
-  "latest_beta": "v0.8.0-beta.3",
+  "latest": "v0.7.7",
+  "latest_beta": "v0.8.0-beta.4",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,56 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.4",
+      "channel": "beta",
+      "date": "2026-12-26",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS REQUIRED (Power 12.72 + Display v0.8.0-b4); optional ScaleRunner v1.5.0-beta.1",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b4 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.4/display_v0.8.0-beta.4.ympatch",
+        "sha256": "82c404f07df63de4e74f51bc2d8f601871a2147a0d3e5cc8b8231d855ab9d584",
+        "size": 1599552
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.72",
+        "patch": "patches/v0.8.0-beta.4/power_12.72.ympatch",
+        "sha256": "a800cd168ca32d24b0843f8fdad79a08626c654ee220b52dc30057f0e0021818",
+        "size": 97712
+      },
+      "highlights": [
+        "Closed-Loop Verified Settings Sync & 300 ms Link Timeout (Display v0.8.0-b4 — Issue #49): Every Display-to-Power setting change (Standby ON/OFF, Standby timer, Coffee/Group target temperature, Steam pressure, Water mix) is now automatically read back and verified against the Power board, retrying up to 6 times if a link message is dropped or queued during a busy window and reconciling the screen to Power truth on persistent rejection. Raises Display link response timeout from 100 ms to 300 ms so end-of-shot EEPROM writes never falsely flush queued changes.",
+        "Guarded Thermal Editor Against 80.0 C Floor Clamping (Display v0.8.0-b4 — Issue #49): Prevents the Home Coffee/Group thermal editor and Shot Coach quick-tweak from ever clamping a transient uninitialized temperature reading down to the 80.0 C minimum and saving 80.0 C to the machine.",
+        "Verified Power EEPROM Persistence (Power 12.72 — Issue #49): Retries Power-board EEPROM writes on transient I2C NACK and refuses to let Power RAM diverge from EEPROM on persistent write failure so Standby and temperature settings remain consistent across power cycles.",
+        "Includes all v0.8.0 Early Access features (True Volume-Driven Lever Spring M_SPRING, Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Standby Clocks) plus all v0.7.6 Wi-Fi Wake and Issue #42 Heater-State telemetry upgrades."
+      ],
+      "readme": "YOUmod v0.8.0-beta.4 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.72 + Display YOUmod v0.8.0-b4)\n============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b4)     sha256 82c404f07df63de4e74f51bc2d8f601871a2147a0d3e5cc8b8231d855ab9d584\n  Midi.bin   (Power P3.10 v2 12.72)         sha256 a800cd168ca32d24b0843f8fdad79a08626c654ee220b52dc30057f0e0021818\n\nWhat's new in v0.8.0-beta.4 (Fixes GitHub Issue #49):\n  1. Display v0.8.0-b4: Closed-loop read-back verification + auto-retry for all Display-to-Power setting writes, 300 ms link response timeout (was 100 ms), and guarded Coffee/Group thermal editor & Shot Coach against transient 80.0 C floor clamping.\n  2. Power 12.72: Verified Power-board EEPROM persistence with retry on transient I2C NACK and no silent RAM/EEPROM divergence.\n  3. All v0.8.0 Early Access features (M_SPRING lever, R(t) curve, 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Clocks) + all v0.7.6 Wi-Fi Wake & Heater-State telemetry upgrades.\n\nRollback:\n  Flash v0.7.7 Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.7",
+      "channel": "stable",
+      "date": "2026-12-26",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.71 + Display v0.7.7); ScaleRunner v1.4.1 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.7 (D2.13 smooth2)",
+        "patch": "patches/v0.7.7/display_v0.7.7.ympatch",
+        "sha256": "a809099dd5dd50f68c1871170d29d3ee91c11be62ce504b0e6a4b28adc13df07",
+        "size": 1599360
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.71",
+        "patch": "patches/v0.7.7/power_12.71.ympatch",
+        "sha256": "d5f9b982c04deff902fb43475041f9acef78541907bf707e6e631141bad4cf66",
+        "size": 98304
+      },
+      "highlights": [
+        "Closed-Loop Verified Settings Sync & 300 ms Link Timeout (Display v0.7.7 — Issue #49): Every Display-to-Power setting change (Standby ON/OFF, Standby timer, Coffee/Group target temperature, Steam pressure, Water mix) is now automatically read back and verified against the Power board, retrying seamlessly if a link message is ever dropped or queued during a busy window and reconciling the display to Power truth on persistent rejection. Raises the Display link response timeout from 100 ms to 300 ms so end-of-shot Power EEPROM saves never cause false timeouts that flush queued changes.",
+        "Guarded Thermal Editor Against 80.0 C Floor Clamping (Display v0.7.7 — Issue #49): Prevents the Home Coffee/Group thermal screen and Shot Coach quick-tweak from ever clamping a transient uninitialized temperature reading down to the 80.0 C minimum and writing 80.0 C back to the machine.",
+        "Verified Power EEPROM Persistence (Power 12.71 — Zero Tier-2 Harvest, Issue #49): Retries Power-board EEPROM writes on transient I2C NACK and refuses to let Power RAM silently diverge from EEPROM on persistent write failure, keeping Standby OFF and target temperatures rock-solid across power cycles.",
+        "Both Boards Recommended: Flash BOTH Midi.bin (Power 12.71) and image.bin (Display v0.7.7) via FAT32 USB. ScaleRunner v1.4.1 is unchanged from v0.7.5 / v0.7.6."
+      ],
+      "readme": "YOUmod v0.7.7 Stable — Settings Persistence & Standby/Temperature Reliability Fix (Power 12.71 + Display v0.7.7 + ScaleRunner v1.4.1)\n======================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - BOTH BOARDS RECOMMENDED: Copy BOTH Midi.bin (Power 12.71) and image.bin (Display v0.7.7) to the root of a FAT32 USB drive.\n  - ScaleRunner v1.4.1 is unchanged from v0.7.5 / v0.7.6.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.7)       sha256 a809099dd5dd50f68c1871170d29d3ee91c11be62ce504b0e6a4b28adc13df07\n  Midi.bin   (Power P3.10 v2 12.71)        sha256 d5f9b982c04deff902fb43475041f9acef78541907bf707e6e631141bad4cf66\n\nWhat's new in v0.7.7 (Fixes GitHub Issue #49 — Standby / Coffee Temperature Reliability):\n  1. Display v0.7.7: Closed-loop read-back verification + auto-retry for all Display-to-Power setting writes, with screen reconciliation on persistent rejection.\n  2. Display v0.7.7: Link response timeout raised from 100 ms to 300 ms so routine end-of-shot Power EEPROM saves never flush queued changes.\n  3. Display v0.7.7: Guarded Coffee/Group thermal editor & Shot Coach quick-tweak against transient 80.0 C floor clamping.\n  4. Power 12.71 (zero Tier-2 harvest): Verified Power-board EEPROM persistence with retry on transient I2C NACK and no silent RAM/EEPROM divergence.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.3",
       "channel": "beta",
