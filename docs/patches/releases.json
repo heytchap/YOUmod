@@ -1,6 +1,6 @@
 {
-  "latest": "v0.7.6c",
-  "latest_beta": "v0.8.0-beta.5",
+  "latest": "v0.7.6d",
+  "latest_beta": "v0.8.0-beta.6",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,54 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.6",
+      "channel": "beta",
+      "date": "2026-12-27",
+      "scope": "EARLY ACCESS BETA — DISPLAY-ONLY FROM v0.8.0-beta.5 (Display v0.8.0-b6; Power 12.74 unchanged); BOTH BOARDS FROM EARLIER",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b6 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.6/display_v0.8.0-beta.6.ympatch",
+        "sha256": "719f1411956b8867566ba106aa5bcd6537b0e62576e215fbf83e53719ea056f4",
+        "size": 1599728
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.74",
+        "patch": "patches/v0.8.0-beta.6/power_12.74.ympatch",
+        "sha256": "3c8c607fb86f0c061cddff50563144994fc70014084f64793c5088bb3b6c2bc9",
+        "size": 97712
+      },
+      "highlights": [
+        "Streamlined 2-Slider Wand Purge Sheet (Display v0.8.0-b6): Removed redundant preset buttons for a clean, calm Bauhaus layout with two matching direct tap-or-drag sliders — Delay after steaming (2 s – 15 s in 1 s steps, default 5 s) and Purge burst (0.5 s – 1.5 s in 0.1 s steps) — plus an Auto-purge ON/OFF toggle that remembers both values.",
+        "Settings & Search Placement (Display v0.8.0-b6): Added Steam wand purge directly inside Settings -> Machine & water (right next to Auto-backflush) and indexed it in Settings Search (steam, wand, purge), while keeping the quick shortcut on Home -> Steam. Renamed Brew behavior -> Purge duration to Group purge for clarity.",
+        "Power 12.74 Unchanged from v0.8.0-beta.5: Includes Issue #50 earlier Group cold-start braking handoff (target - 7.0 C), all v0.8.0 Early Access features (M_SPRING lever, R(t) curve, 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Clocks), and all v0.7.6b Issue #49 upgrades."
+      ],
+      "readme": "YOUmod v0.8.0-beta.6 (EARLY ACCESS) — DISPLAY-ONLY FROM v0.8.0-beta.5 (Display v0.8.0-b6 + Power 12.74 unchanged)\n=================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b6)     sha256 719f1411956b8867566ba106aa5bcd6537b0e62576e215fbf83e53719ea056f4\n  Midi.bin   (Power P3.10 v2 12.74)         sha256 3c8c607fb86f0c061cddff50563144994fc70014084f64793c5088bb3b6c2bc9\n\nWhat's new in v0.8.0-beta.6 (Display-only UI polish from v0.8.0-beta.5):\n  1. Streamlined 2-slider Wand purge sheet (Delay 2–15 s + Burst 0.5–1.5 s in 0.1 s steps; zero redundant buttons).\n  2. Added Steam wand purge to Settings -> Machine & water (next to Auto-backflush) and Settings Search; kept Home -> Steam shortcut; renamed Brew behavior -> Group purge.\n  3. Power 12.74 unchanged from v0.8.0-beta.5 (Issue #50 Group braking handoff + all v0.8.0 Early Access features).\n\nRollback:\n  Flash v0.7.6d Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.6d",
+      "channel": "stable",
+      "date": "2026-12-27",
+      "scope": "DISPLAY-ONLY FROM v0.7.6c (Display v0.7.6d; Power 12.73 unchanged); BOTH BOARDS FROM v0.7.6b OR EARLIER; ScaleRunner v1.4.1b unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.6d (D2.13 smooth2)",
+        "patch": "patches/v0.7.6d/display_v0.7.6d.ympatch",
+        "sha256": "2e989355991451802f01e9a1bdf8052a9d5dac95a1dc0c532225823abd2b0212",
+        "size": 1599568
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.73",
+        "patch": "patches/v0.7.6d/power_12.73.ympatch",
+        "sha256": "18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e",
+        "size": 98304
+      },
+      "highlights": [
+        "Streamlined 2-Slider Wand Purge Sheet (Display v0.7.6d): Removed redundant preset buttons for a clean, calm Bauhaus layout with two matching direct tap-or-drag sliders — Delay after steaming (2 s – 15 s in 1 s steps, default 5 s) and Purge burst (0.5 s – 1.5 s in 0.1 s steps) — plus an Auto-purge ON/OFF toggle that remembers both values.",
+        "Settings & Search Placement (Display v0.7.6d): Added Steam wand purge directly inside Settings -> Machine & water (right next to Auto-backflush) and indexed it in Settings Search (steam, wand, purge), while keeping the quick shortcut on Home -> Steam. Renamed Brew behavior -> Purge duration to Group purge so grouphead flush and steam wand purge are never confused.",
+        "Display-Only from v0.7.6c: Power 12.73 (Issue #50 earlier Group cold-start braking handoff, pure sector-4 build) and ScaleRunner v1.4.1b are unchanged from v0.7.6c. Upgrading from v0.7.6b or earlier? Flash BOTH image.bin and Midi.bin."
+      ],
+      "readme": "YOUmod v0.7.6d Stable — Clean 2-Slider Wand Purge Sheet & Settings Placement (Display v0.7.6d + Power 12.73 + ScaleRunner v1.4.1b)\n==================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.7.6c: If you already flashed v0.7.6c (Power 12.73), you only need image.bin (Display v0.7.6d).\n  - BOTH BOARDS FROM v0.7.6b OR EARLIER: Copy BOTH Midi.bin (Power 12.73) and image.bin (Display v0.7.6d) to the root of a FAT32 USB drive.\n  - ScaleRunner v1.4.1b is unchanged.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.6d)      sha256 2e989355991451802f01e9a1bdf8052a9d5dac95a1dc0c532225823abd2b0212\n  Midi.bin   (Power P3.10 v2 12.73)        sha256 18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e\n\nWhat's new in v0.7.6d (Display-only UI polish from v0.7.6c):\n  1. Streamlined 2-slider Wand purge sheet (Delay 2–15 s + Burst 0.5–1.5 s in 0.1 s steps; zero redundant buttons).\n  2. Added Steam wand purge to Settings -> Machine & water (next to Auto-backflush) and Settings Search; kept Home -> Steam shortcut; renamed Brew behavior -> Group purge.\n  3. Includes Power 12.73 (Issue #50 Group braking handoff) and all v0.7.6b Issue #49 upgrades.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.5",
       "channel": "beta",
