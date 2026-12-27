@@ -1,6 +1,6 @@
 {
-  "latest": "v0.7.6b",
-  "latest_beta": "v0.8.0-beta.4",
+  "latest": "v0.7.6c",
+  "latest_beta": "v0.8.0-beta.5",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,54 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.5",
+      "channel": "beta",
+      "date": "2026-12-27",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS REQUIRED (Power 12.74 + Display v0.8.0-b5); ScaleRunner v1.5.0-beta.2 unchanged",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b5 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.5/display_v0.8.0-beta.5.ympatch",
+        "sha256": "b79de8f2739a53c9c1da5f7dfd0fc7ef20fd16c35edf7557c8e60aabe2bd40d5",
+        "size": 1599744
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.74",
+        "patch": "patches/v0.8.0-beta.5/power_12.74.ympatch",
+        "sha256": "3c8c607fb86f0c061cddff50563144994fc70014084f64793c5088bb3b6c2bc9",
+        "size": 97712
+      },
+      "highlights": [
+        "Earlier Group Cold-Start Braking Handoff (Power 12.74 — Issue #50): Keeps fast cold-start heating through ~target - 8.8 C, then hands off back to the stock Group PID braking curve much earlier (at target - 7.0 C instead of target - 2.0 C), giving the E61 brass grouphead a full 7.0 C braking runway to settle cleanly on target without cold-start overshoot.",
+        "Configurable Steam Wand Auto-Purge Delay & One-Touch Sheet (Display v0.8.0-b5 + Power 12.74): Tapping Steam -> Steam wand purge (Standard & Poster layouts) opens a dedicated Wand purge sheet with zero multi-tap cycling: Auto-purge ON/OFF toggle (remembers saved delay & burst), Delay after steaming (2 s – 15 s, default 5 s) with a direct tap-or-drag slider plus 6 one-tap preset pills (2s, 3s, 5s, 8s, 10s, 15s), and 3 one-tap Purge burst pills (0.5 s / 1.0 s / 1.5 s). Persists across power cycles and stays backward-compatible with default 5 s.",
+        "Includes all v0.8.0 Early Access features (True Volume-Driven Lever Spring M_SPRING, Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Standby Clocks) plus all v0.7.6b Issue #49 settings persistence and v0.7.6 Wi-Fi Wake / Issue #42 Heater-State telemetry upgrades."
+      ],
+      "readme": "YOUmod v0.8.0-beta.5 (EARLY ACCESS) — BOTH BOARDS REQUIRED (Power P3.10 v2 12.74 + Display YOUmod v0.8.0-b5)\n============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b5)     sha256 b79de8f2739a53c9c1da5f7dfd0fc7ef20fd16c35edf7557c8e60aabe2bd40d5\n  Midi.bin   (Power P3.10 v2 12.74)         sha256 3c8c607fb86f0c061cddff50563144994fc70014084f64793c5088bb3b6c2bc9\n\nWhat's new in v0.8.0-beta.5:\n  1. Power 12.74 (Issue #50): Earlier Group cold-start braking handoff at target - 7.0 C (full 7.0 C braking runway eliminates cold-start overshoot while keeping fast approach).\n  2. Display v0.8.0-b5 + Power 12.74: Configurable Steam wand auto-purge delay (2–15 s) with a dedicated one-touch Wand purge sheet (direct tap-or-drag slider + 6 quick delay pills + 3 burst pills + ON/OFF toggle; zero multi-tap cycling).\n  3. Includes all v0.8.0 Early Access features (M_SPRING lever, R(t) curve, 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, Settings Search, 6x3x3 Custom Clocks) + all v0.7.6b Issue #49 & v0.7.6 Wi-Fi Wake / Heater-State upgrades.\n\nRollback:\n  Flash v0.7.6c Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.6c",
+      "channel": "stable",
+      "date": "2026-12-27",
+      "scope": "BOTH BOARDS RECOMMENDED (Power 12.73 + Display v0.7.6c); ScaleRunner v1.4.1b unchanged",
+      "display": {
+        "label": "Display YOUmod v0.7.6c (D2.13 smooth2)",
+        "patch": "patches/v0.7.6c/display_v0.7.6c.ympatch",
+        "sha256": "14bdcf9a617a7580a3c45196253de953c94edc59e857bf625fbcc483bd2c911f",
+        "size": 1599520
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.73",
+        "patch": "patches/v0.7.6c/power_12.73.ympatch",
+        "sha256": "18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e",
+        "size": 98304
+      },
+      "highlights": [
+        "Earlier Group Cold-Start Braking Handoff (Power 12.73 — Zero Tier-2 Harvest, Issue #50): Keeps fast cold-start heating through ~target - 8.8 C, then hands off back to the stock Group PID braking curve much earlier (at target - 7.0 C instead of target - 2.0 C), giving the E61 brass grouphead a full 7.0 C braking runway to settle cleanly on target without cold-start overshoot.",
+        "Configurable Steam Wand Auto-Purge Delay & One-Touch Sheet (Display v0.7.6c + Power 12.73): Tapping Steam -> Steam wand purge (Standard & Poster layouts) opens a dedicated Wand purge sheet with zero multi-tap cycling: Auto-purge ON/OFF toggle (remembers saved delay & burst), Delay after steaming (2 s – 15 s, default 5 s) with a direct tap-or-drag slider plus 6 one-tap preset pills (2s, 3s, 5s, 8s, 10s, 15s), and 3 one-tap Purge burst pills (0.5 s / 1.0 s / 1.5 s). Persists across power cycles and stays backward-compatible with default 5 s.",
+        "Both Boards Recommended: Flash BOTH Midi.bin (Power 12.73) and image.bin (Display v0.7.6c) via FAT32 USB. ScaleRunner v1.4.1b is unchanged from v0.7.6b."
+      ],
+      "readme": "YOUmod v0.7.6c Stable — Group Cold-Start Overshoot Fix & Configurable Steam Wand Purge (Power 12.73 + Display v0.7.6c + ScaleRunner v1.4.1b)\n============================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - BOTH BOARDS RECOMMENDED: Copy BOTH Midi.bin (Power 12.73) and image.bin (Display v0.7.6c) to the root of a FAT32 USB drive.\n  - ScaleRunner v1.4.1b is unchanged from v0.7.6b.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.6c)      sha256 14bdcf9a617a7580a3c45196253de953c94edc59e857bf625fbcc483bd2c911f\n  Midi.bin   (Power P3.10 v2 12.73)        sha256 18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e\n\nWhat's new in v0.7.6c:\n  1. Power 12.73 (zero Tier-2 harvest, Issue #50): Earlier Group cold-start braking handoff at target - 7.0 C (full 7.0 C braking runway eliminates cold-start overshoot while keeping fast approach).\n  2. Display v0.7.6c + Power 12.73: Configurable Steam wand auto-purge delay (2–15 s) with a dedicated one-touch Wand purge sheet (direct tap-or-drag slider + 6 quick delay pills + 3 burst pills + ON/OFF toggle; zero multi-tap cycling).\n  3. Includes all v0.7.6b Issue #49 settings persistence fixes, v0.7.6 Wi-Fi Wake / Issue #42 telemetry upgrades, and ScaleRunner v1.4.1b.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.4",
       "channel": "beta",
