@@ -1,6 +1,6 @@
 {
-  "latest": "v0.7.6d",
-  "latest_beta": "v0.8.0-beta.6",
+  "latest": "v0.7.6e",
+  "latest_beta": "v0.8.0-beta.7",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,54 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.7",
+      "channel": "beta",
+      "date": "2026-12-27",
+      "scope": "EARLY ACCESS BETA — BOTH BOARDS RECOMMENDED (Power 12.75 + Display v0.8.0-b7) + ScaleRunner v1.5.0-beta.3",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b7 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.7/display_v0.8.0-beta.7.ympatch",
+        "sha256": "cfe40921f1d7a08d48372ea8d3ece1107815be6b9f36493bdd7fcc2626ca853a",
+        "size": 1599872
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.75",
+        "patch": "patches/v0.8.0-beta.7/power_12.75.ympatch",
+        "sha256": "e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3",
+        "size": 97760
+      },
+      "highlights": [
+        "Unified Auto-Scaled Dual-Axis Charts Across Shot Summary, History & Profile Preview (Display v0.8.0-b7): Post-shot Summary, Shot History, and Profile Preview (both v2 Flow/Pressure and Classic profiles) now share crisp Option C dual Y-axes with explicit bar (orange, left) and ml/s (blue, right) headers, subtle horizontal gridlines, and independent clean ceilings (4/6/8/10/12/16 bar and 4/6/8/10/12 ml/s) so low-pressure blooming and filter pulls fill the chart cleanly.",
+        "Spring Pressure Stage-1 / Low-Entry Safety Fix (Power 12.75 + Display v0.8.0-b7): Fixed a deadlock where placing Spring Pressure (volume-driven lever decay) on Stage 1 or after a 0 bar bloom left pressure stuck at 0.0 bar in both the preview simulator and on-machine execution; Power 12.75 and the simulator now smoothly ramp over 1.5 s when entered below 0.5 bar, and the Profile Editor hides Spring on Stage 1 for new stages.",
+        "Free-Glide Steam Wand Purge Sliders & Edge-Swipe Protection (Display v0.8.0-b7): Symmetrically inset both Wand purge sliders, enabled smooth 1 px free-glide dragging with zero deadzone, locked out left-edge back-swipe strictly inside the slider band, and fixed drag-state interference when opened from Settings -> Machine & water. Pairs with ScaleRunner v1.5.0-beta.3 (calibrated 0.85 ml/s + 20% Hydraulic Drift check for 9-bar Hall-impeller ripples)."
+      ],
+      "readme": "YOUmod v0.8.0-beta.7 (EARLY ACCESS) — BOTH BOARDS RECOMMENDED (Power 12.75 + Display v0.8.0-b7 + ScaleRunner v1.5.0-beta.3)\n==========================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b7)     sha256 cfe40921f1d7a08d48372ea8d3ece1107815be6b9f36493bdd7fcc2626ca853a\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's new in v0.8.0-beta.7:\n  1. Unified Option C auto-scaled dual-axis charts (bar / ml/s headers + clean even ceilings) across Shot Summary, History, and Profile Preview.\n  2. Power 12.75 + Display v0.8.0-b7: Fixed Spring Pressure Stage-1 / low-entry 0 bar deadlock (smooth 1.5 s ramp fallback when entered < 0.5 bar; Stage 1 editor shows Step | Linear).\n  3. Free-glide 1 px Wand purge sliders inset from edges with slider-band edge-swipe lockout and Settings drag fix.\n  4. Pairs with ScaleRunner v1.5.0-beta.3 (calibrated 0.85 ml/s + 20% Hydraulic Drift check for healthy 9-bar Hall-impeller ripples).\n\nRollback:\n  Flash v0.7.6e Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.7.6e",
+      "channel": "stable",
+      "date": "2026-12-27",
+      "scope": "DISPLAY-ONLY FROM v0.7.6c/d (Display v0.7.6e; Power 12.73 unchanged); BOTH BOARDS FROM v0.7.6b OR EARLIER; ScaleRunner v1.4.1c",
+      "display": {
+        "label": "Display YOUmod v0.7.6e (D2.13 smooth2)",
+        "patch": "patches/v0.7.6e/display_v0.7.6e.ympatch",
+        "sha256": "18b41e35c5d11fbc3da854eab49b4f9d0397666bf603c30c7c12985cf8dc22f9",
+        "size": 1599712
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.73",
+        "patch": "patches/v0.7.6e/power_12.73.ympatch",
+        "sha256": "18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e",
+        "size": 98304
+      },
+      "highlights": [
+        "Unified Auto-Scaled Dual-Axis Charts Across Shot Summary, History & Profile Preview (Display v0.7.6e): Post-shot Summary, Shot History, and Profile Preview (both v2 Flow/Pressure and Classic profiles) now share crisp Option C dual Y-axes with explicit bar (orange, left) and ml/s (blue, right) headers, subtle horizontal gridlines, and independent clean ceilings (4/6/8/10/12/16 bar and 4/6/8/10/12 ml/s) so low-pressure blooming and filter pulls fill the chart cleanly.",
+        "Free-Glide Steam Wand Purge Sliders & Edge-Swipe Protection (Display v0.7.6e): Symmetrically inset both Wand purge sliders (Delay 2–15 s and Burst 0.5–1.5 s), enabled smooth 1 px free-glide dragging with zero deadzone, locked out left-edge back-swipe strictly inside the slider band while preserving edge-swipe back above/below, and fixed drag-state interference when opened from Settings -> Machine & water.",
+        "Display-Only from v0.7.6c/d + ScaleRunner v1.4.1c: Power 12.73 (Issue #50 earlier Group cold-start braking handoff, pure sector-4 build) is unchanged from v0.7.6c/d. ScaleRunner v1.4.1c raises the Hydraulic Drift base threshold (0.85 ml/s + 20% K-factor tolerance) to eliminate false [Leak?] alerts from normal 9-bar Hall-impeller ripples on healthy machines."
+      ],
+      "readme": "YOUmod v0.7.6e Stable — Auto-Scaled Dual-Axis Charts, Free-Glide Wand Purge Sliders & ScaleRunner v1.4.1c (Display v0.7.6e + Power 12.73)\n=========================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.7.6c / v0.7.6d: If you already flashed v0.7.6c or v0.7.6d (Power 12.73), you only need image.bin (Display v0.7.6e).\n  - BOTH BOARDS FROM v0.7.6b OR EARLIER: Copy BOTH Midi.bin (Power 12.73) and image.bin (Display v0.7.6e) to the root of a FAT32 USB drive.\n  - ScaleRunner updated to v1.4.1c.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.6e)      sha256 18b41e35c5d11fbc3da854eab49b4f9d0397666bf603c30c7c12985cf8dc22f9\n  Midi.bin   (Power P3.10 v2 12.73)        sha256 18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e\n\nWhat's new in v0.7.6e:\n  1. Unified Option C auto-scaled dual-axis charts (bar / ml/s headers + clean even ceilings) across Shot Summary, History, and Profile Preview.\n  2. Free-glide 1 px Wand purge sliders inset from screen edges with slider-band edge-swipe lockout and Settings drag fix.\n  3. ScaleRunner v1.4.1c calibrated Hydraulic Drift check (0.85 ml/s + 20% K-factor tolerance) eliminating false [Leak?] alerts on healthy 9-bar Hall-impeller ripples.\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.6",
       "channel": "beta",

@@ -68,23 +68,23 @@ See [USER_GUIDE.md](USER_GUIDE.md) for full gesture and feature documentation, o
 ## ScaleRunner — Instant-Stop BLE Brew-by-Weight *(Seeed Studio XIAO ESP32-S3)*
 
 Turn a **Seeed Studio XIAO ESP32-S3** (8 MB flash) powered by any standard **external 5V USB wall adapter** *(recommended — reserve the Sanremo YOU's USB-A port strictly for brief FAT32 USB-stick firmware updates)* into a standalone Brew-by-Weight bridge over Wi-Fi — zero phone or laptop needed:
-- **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.1b`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a hardened LAN web UI (**ScaleRunner | Profiles OTA | Shot Log | Integrations**) with non-blocking Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and compliance-adjusted **Hydraulic Drift / 3-Way Check** monitoring.
-- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.7.6d` / `P12.73`), and a `Force Reboot YOU` control.
+- **Instant-Stop BLE ScaleRunner & LAN Companion Hub (`v1.4.1c`):** Connects directly to 12 BLE scale protocols (Acaia Official Open Protocol v1.0, Bookoo, Felicita, Decent, Varia AKU, Timemore, Eureka, Hiroia, Skale, SmartChef, Difluid, Generic) at 10 Hz over BLE, auto-syncs `Pro Mode → Global output` (up to `350 g` Pour-Over + isolated Stepdown learned loss), fires `< 100 ms` WebSocket instant stop, supports opt-in **First-Drop Stage-Advance** (`Power 12.62+`), and serves a hardened LAN web UI (**ScaleRunner | Profiles OTA | Shot Log | Integrations**) with non-blocking Wi-Fi JSON profile push to slots `0..15`, 12-shot journal, Visualizer JSON export, 1-click AI Shot Coach links, and compliance-adjusted **Hydraulic Drift / 3-Way Check** monitoring.
+- **Live Zero-Reload Dashboard (`http://youmod-ota.local/`):** Displays live weight, flow, shot phase, **Installed on YOU** Display & Power versions (`YOUmod v0.7.6e` / `P12.73`), and a `Force Reboot YOU` control.
 - **Required Hardware:** **Seeed Studio XIAO ESP32-S3** (8 MB flash, OPI PSRAM) + its included **U.FL external antenna** (snap on before powering up) + a USB cable for 5V power. *(Note: Wireless Virtual-USB firmware flashing is not supported on the Sanremo YOU — firmware updates still use a standard FAT32 USB flash drive.)*
-- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.1b`** and opt-in **Early Access `v1.5.0-beta.2`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
+- **1-Click Browser Flasher & Setup Guide:** **[heytchap.github.io/YOUmod/scalerunner.html](https://heytchap.github.io/YOUmod/scalerunner.html)** (supports both **Stable `v1.4.1c`** and opt-in **Early Access `v1.5.0-beta.3`** with Multi-Stage Weight Exits, Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, and 1-click Web Profile Library LAN OTA — flash straight from Chrome/Edge, then join the `YOUmod-OTA-Setup` hotspot at `http://192.168.4.1` to enter your Wi-Fi and YOU IP).
 
 ---
 
 ## Stable vs. Early Access (Beta) Releases
 
-- **Stable *(Default)* — `YOUmod v0.7.6d` (`Power 12.73` + `Display v0.7.6d` + `ScaleRunner v1.4.1b`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
-- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.6` (`Power 12.74` + `Display v0.8.0-b6` + `ScaleRunner v1.5.0-beta.2`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (now including all `v0.7.3b`–`v0.7.6d` Display & Power upgrades):
-  - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Pressure stages (`10–120 ml` span, Stepdown-scaled).
+- **Stable *(Default)* — `YOUmod v0.7.6e` (`Power 12.73` + `Display v0.7.6e` + `ScaleRunner v1.4.1c`):** Recommended for daily drivers. Pre-selected by default on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**.
+- **Early Access *(Opt-In Beta)* — `YOUmod v0.8.0-beta.7` (`Power 12.75` + `Display v0.8.0-b7` + `ScaleRunner v1.5.0-beta.3`):** Switch the channel toggle to **Beta (Early Access)** (or open **[?channel=beta](https://heytchap.github.io/YOUmod/?channel=beta#builder)** / **[ScaleRunner Beta](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**) to test upcoming `v0.8.0` features ahead of Stable (now including all `v0.7.3b`–`v0.7.6e` Display & Power upgrades + `Spring Pressure` Stage-1 low-entry safety fix):
+  - **True Volume-Driven Lever Spring (`M_SPRING`):** 3-way `Step | Linear | Spring` shape on Stage 2+ Pressure stages (`10–120 ml` span, Stepdown-scaled, with automatic 1.5 s ramp guard if entered below `0.5 bar`).
   - **Puck Resistance `R(t)` Overlay & 1-Tap Coach Quick Apply + Undo** on Shot Summary & Shot Coach.
   - **Preventive Maintenance & Health Dashboard (`System | Health`):** Live Water filter usage bar (`150 / 200 / 300 L`), Backflush & Group gasket counters, and Pump calibration status.
   - **Pressure-Compensated Hot Water Estimator (`Est. hot water ~ml`)** in Steam & Water (optional toggle alongside stock seconds).
-  - **ScaleRunner `v1.5.0-beta.2` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, compliance-adjusted Hydraulic Drift / 3-Way Check, and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
-  - Roll back to `v0.7.6d` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
+  - **ScaleRunner `v1.5.0-beta.3` & Web Platform:** Multi-Stage Weight Exits (`cmd 15`), idle-only Visualizer.coffee auto-upload, Home Assistant MQTT auto-discovery, 1-click Web Profile Library → YOU LAN OTA, calibrated compliance-adjusted Hydraulic Drift / 3-Way Check (`0.85 ml/s` + `20%` K-factor tolerance), and Bag-Level Multi-Shot Trajectory in AI Shot Coach Share Cards.
+  - Roll back to `v0.7.6e` Stable anytime via USB — EEPROM settings, bean slots, and shot history are 100% backwards-compatible.
 
 ---
 
@@ -110,13 +110,17 @@ YOUmod is an independent, free community project. Help me fund development costs
 
 ---
 
-## Download & Build YOUmod `v0.7.6d`
+## Download & Build YOUmod `v0.7.6e`
 
-*Update scope: **DISPLAY-ONLY FROM `v0.7.6c`** (`image.bin` Display `v0.7.6d`; Power `12.73` unchanged). **BOTH BOARDS** from `v0.7.6b` or earlier (`Midi.bin` Power `12.73` + `image.bin` Display `v0.7.6d`). ScaleRunner **`v1.4.1b`** unchanged.*
+*Update scope: **DISPLAY-ONLY FROM `v0.7.6c` / `v0.7.6d`** (`image.bin` Display `v0.7.6e`; Power `12.73` unchanged). **BOTH BOARDS** from `v0.7.6b` or earlier (`Midi.bin` Power `12.73` + `image.bin` Display `v0.7.6e`). ScaleRunner updated to **`v1.4.1c`**.*
 
-**What's new in `v0.7.6d` — Streamlined 2-Slider Wand Purge & Settings Placement (Display `v0.7.6d` + Power `12.73` + ScaleRunner `v1.4.1b`):**
-- **Clean 2-Slider Wand Purge Sheet (Display `v0.7.6d`):** Removed the redundant preset pills for two matching direct tap-or-drag sliders — **`Delay after steaming`** (`2 s – 15 s`, `1 s` steps, default `5 s`) and **`Purge burst`** (`0.5 s – 1.5 s`, `0.1 s` steps) — plus an **`Auto-purge` ON/OFF** toggle that remembers both values across power cycles.
-- **Settings & Search Placement (Display `v0.7.6d`):** Added **`Steam wand purge`** directly under **Settings → Machine & water** (right next to **Auto-backflush**) and indexed it in **Settings Search** (`steam`, `wand`, `purge`), while keeping the quick shortcut on **Home → Steam**. Renamed **Settings → Brewing → Brew behavior → Purge duration** to **`Group purge`** for clarity.
+**What's new in `v0.7.6e` — Auto-Scaled Dual-Axis Charts, Free-Glide Wand Purge Sliders & ScaleRunner `v1.4.1c` (Display `v0.7.6e` + Power `12.73`):**
+- **Unified Auto-Scaled Dual-Axis Charts (Display `v0.7.6e`):** Post-shot Summary, Shot History, and Profile Preview (both v2 Flow/Pressure and Classic profiles) now share crisp dual Y-axes with explicit **`bar`** (orange, left) and **`ml/s`** (blue, right) headers, subtle horizontal gridlines, and independent clean ceilings (`4 / 6 / 8 / 10 / 12 / 16 bar` and `4 / 6 / 8 / 10 / 12 ml/s`) so low-pressure blooming and filter pulls fill the chart cleanly.
+- **Free-Glide Wand Purge Sliders & Edge-Swipe Lockout (Display `v0.7.6e`):** Both sliders on the **Wand purge** sheet (`Delay after steaming` `2–15 s` and `Purge burst` `0.5–1.5 s`) are symmetrically inset from the screen edges, glide freely at 1 px resolution while dragging (zero step snapping or deadzone), and lock out left-edge back-swipe strictly inside the slider band while keeping edge-swipe back active above/below.
+- **ScaleRunner `v1.4.1c` Hydraulic Drift Calibration:** Raised the post-saturation hydraulic drift base threshold (`0.85 ml/s` + `20%` K-factor tolerance) to eliminate false `[Leak?]` alerts from normal 9-bar Hall-impeller micro-ripples on healthy machines, and clarified the 15 s blind-basket check (watch the group exhaust into the drip tray).
+
+**Included from `v0.7.6d` — Streamlined 2-Slider Wand Purge & Settings Placement (Display `v0.7.6d` + Power `12.73`):**
+- **Settings & Search Placement:** Added **`Steam wand purge`** directly under **Settings → Machine & water** (right next to **Auto-backflush**) and indexed it in **Settings Search** (`steam`, `wand`, `purge`), while keeping the quick shortcut on **Home → Steam**. Renamed **Settings → Brewing → Brew behavior → Purge duration** to **`Group purge`**.
 
 **Included from `v0.7.6c` — Group Cold-Start Overshoot Fix ([Issue #50](https://github.com/heytchap/YOUmod/issues/50), Power `12.73` — Pure Sector-4, Zero Tier-2 Harvest):**
 - **Earlier Group Cold-Start Braking Handoff (Power `12.73`):** Keeps fast cold-start heating through `~target - 8.8 °C`, then hands off back to the stock Group PID braking curve much earlier (at `target - 7.0 °C` instead of `target - 2.0 °C`), giving the E61 brass grouphead a full `7.0 °C` braking runway to settle cleanly on target without cold-start overshoot.
@@ -352,7 +356,7 @@ YOUmod firmware updates are distributed as closed-source binary delta patches (`
 1. Open the **[YOUmod Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** in your browser.
 2. Download the official Sanremo **D2.13 / P3.10** firmware ZIP directly from Sanremo (linked on the builder page — keep a copy as your stock rollback).
 3. Drop the official ZIP onto the builder page. Everything patches **100% locally in your browser** and verifies SHA-256 hashes for both boards:
-   - **Display `image.bin`** (`YOUmod v0.7.6d`, `1,599,568 B`): `2e989355991451802f01e9a1bdf8052a9d5dac95a1dc0c532225823abd2b0212`
+   - **Display `image.bin`** (`YOUmod v0.7.6e`, `1,599,712 B`): `18b41e35c5d11fbc3da854eab49b4f9d0397666bf603c30c7c12985cf8dc22f9`
    - **Power `Midi.bin`** (`P3.10 v2 12.73`, `98,304 B`): `18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e`
 4. Copy **BOTH** `Midi.bin` and `image.bin` to the root of a **FAT32** USB drive (MBR, ≤ 32 GB) and flash via **Settings → USB update** (or full power-off → insert USB → power-on).
 

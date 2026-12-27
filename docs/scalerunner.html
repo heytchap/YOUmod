@@ -309,7 +309,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">12-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.4.1b &middot; LAN Hub &middot; 12 BLE Scales</span>
+    <span class="badge">v1.4.1c &middot; LAN Hub &middot; 12 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -324,10 +324,10 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.1b)</h3>
+      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.1c)</h3>
       <ul>
         <li>Supports <strong>12 BLE scale protocols</strong> at <strong>10 Hz</strong>: <strong>Acaia Open Protocol v1.0</strong> (Lunar Classic/2021, Pearl/Pearl S, Pyxis/Pyxis2, Cinco, Cosmo, Onyx, <strong>Umbra / Umbra Duo</strong>), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Varia AKU</strong> (Mini/Micro/Pro/Plus), <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Compliance-Adjusted Hydraulic Drift / 3-Way Check (v1.4.1b &amp; v1.5.0-beta.2):</strong> Eliminates false <code>[OPV!]</code> alarms on healthy shots during pressure ramps and fast pulls. Waits for <code>&ge; 10 g</code> cup weight and steady pressure (<code>&ge; 1.5 s</code> plateau), subtracts boiler/line compliance, applies a flow-proportional tolerance for normal flowmeter K-factor variance, ignores low-pressure blooms/pour-overs (<code>&lt; 4 bar</code>), requires a sustained <code>&ge; 2 s</code> exceed over a <code>&ge; 5 s</code> window before flagging <code>[Leak?]</code>, and clarifies the Shot Log UI with a 15 s blind-basket 3-way solenoid test hint.</li>
+        <li><strong>Compliance-Adjusted Hydraulic Drift / 3-Way Check (v1.4.1c &amp; v1.5.0-beta.3):</strong> Eliminates false <code>[Leak?]</code> / <code>[OPV!]</code> alarms on healthy shots during pressure ramps, fast pulls, and 9-bar Hall-impeller micro-ripples (raised base threshold to <code>0.85 ml/s</code> + <code>20%</code> flowmeter K-factor tolerance). Waits for <code>&ge; 10 g</code> cup weight and steady pressure (<code>&ge; 1.5 s</code> plateau), subtracts boiler/line compliance, ignores low-pressure blooms/pour-overs (<code>&lt; 4 bar</code>), requires a sustained <code>&ge; 2 s</code> exceed over a <code>&ge; 5 s</code> window before flagging <code>[Leak?]</code>, and clarifies the 15 s blind-basket check (watch the group exhaust into the drip tray; small 0.2&ndash;0.5 ml/s flowmeter ripples with a dry tray are normal).</li>
         <li><strong>Full-Stack Stability &amp; Protocol Hardening (v1.4.1):</strong> Moves Visualizer HTTPS &amp; MQTT to a dedicated FreeRTOS worker task (eliminating 11 KB stack overflow crashes on ESP32-S3), replaces the blocking Wi-Fi Profile OTA handler with a non-blocking 550 ms paced state machine, fixes `compileV2()` binary encoding to match YOUmod Power v2 byte-for-byte, hardens NimBLE disconnect teardown, gates BBW &amp; trace stepping at strict 10 Hz with fresh-packet checks and mode-switch flow resets, adds 2-sample debounce + 1.8 s cooldown to multi-stage weight exits, adds post-stop cup-bump protection, restricts CORS to explicit trusted origins, and scrubs hardcoded home LAN defaults.</li>
         <li><strong>LAN Companion Hub, Wi-Fi Profile OTA, 12-Shot Journal, OPV Leak Monitor &amp; First-Drop Stage-Advance (v1.4.0):</strong> Upgrades the web UI to a 3-tab LAN Companion Hub (<strong>ScaleRunner | Profiles OTA | Shot Log &amp; OPV</strong>). Push custom profile JSON directly to Power board slots <code>0&ndash;15</code> over Wi-Fi (no USB stick needed), review a 12-shot journal with 1-click <strong>Visualizer JSON</strong> export and 1-click <strong>Open in AI Shot Coach</strong> links, monitor live post-saturation OPV leak slope (<code>opv_slope_mlps</code>), and optionally enable <strong>First-Drop Stage-Advance</strong> (requires Power <code>12.62+</code>) to automatically advance Stage 1 &rarr; Stage 2 the moment espresso drops hit the scale.</li>
         <li><strong>Stepdown &amp; 41 mm LM1 Basket Mode Isolated Learned Loss (v1.3.17):</strong> Decodes active basket diameter (<code>41&ndash;57 mm</code>, including 41 mm LM1 singles) live from YOUmod Power <code>12.59</code> TDM telemetry and maintains an independent Stepdown learned water-loss EMA (<code>learned_loss_sd_ml</code>, seeded with a physics-adjusted headspace prior) separate from your 58 mm EMA &mdash; so swapping between 58 mm, 49/51 mm stepdown, and 41 mm LM1 baskets never corrupts volumetric fallback or triggers false OPV/high-loss alerts.</li>
@@ -366,14 +366,14 @@
 
     <div class="flash-box">
       <div class="ch-tabs" role="tablist" aria-label="ScaleRunner release channel">
-        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1b</button>
-        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Early Access &middot; v1.5.0-beta.2</button>
+        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1c</button>
+        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Early Access &middot; v1.5.0-beta.3</button>
       </div>
       <div class="beta-banner" id="srBetaBanner">
-        <strong>Early Access (v1.5.0-beta.2):</strong> Includes all <code>v1.4.1</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, plus <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code>), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Pair with YOUmod <code>v0.8.0-beta.4</code> (Power <code>12.72</code>) for full support. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.
+        <strong>Early Access (v1.5.0-beta.3):</strong> Includes all <code>v1.4.1c</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, plus <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code>), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Pair with YOUmod <code>v0.8.0-beta.7</code> (Power <code>12.75</code>) for full support. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.
       </div>
       <esp-web-install-button id="srInstallBtn" manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1b (ESP32-S3)</button>
+        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1c (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -390,8 +390,8 @@
         <a class="btn" href="scalerunner/bootloader.bin" download>bootloader.bin (0x0)</a>
         <a class="btn" href="scalerunner/partitions.bin" download>partitions.bin (0x8000)</a>
         <a class="btn" href="scalerunner/boot_app0.bin" download>boot_app0.bin (0xe000)</a>
-        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1b Stable (0x10000)</a>
-        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.2 (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1c Stable (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.3 (0x10000)</a>
       </div>
       <pre>esptool.py --chip esp32s3 --baud 460800 write_flash -z \
   0x0 bootloader.bin \
@@ -399,8 +399,8 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin v1.4.1b Stable (1,265,680 B) SHA-256: 6dd45e951192c473fa4b355dd6b6ef21bc77568e36a3a7b0c69538c3d894c682<br>
-        firmware_beta.bin v1.5.0-beta.2 Early Access (1,265,760 B) SHA-256: daf01c3f9c7171612b15af378896a550cd29e8f4c2b1199a68ea1a15967fdde1<br>
+        firmware.bin v1.4.1c Stable (1,265,920 B) SHA-256: d75c32a8d0bc86f2dd65275a1e042a1dc7b5d64ea7243eef9d9dafb45c4ba601<br>
+        firmware_beta.bin v1.5.0-beta.3 Early Access (1,266,000 B) SHA-256: 141f78912026bb0e457f9885a1619859e15d52c224cf22f67b62a25d8bbf918b<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
         boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
@@ -546,8 +546,8 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
     banner.classList.toggle("show", isBeta);
     inst.setAttribute("manifest", isBeta ? "scalerunner/manifest_beta.json" : "scalerunner/manifest.json");
     lbl.textContent = isBeta
-      ? "Install YOUmod ScaleRunner v1.5.0-beta.2 (Early Access)"
-      : "Install YOUmod ScaleRunner v1.4.1b (ESP32-S3)";
+      ? "Install YOUmod ScaleRunner v1.5.0-beta.3 (Early Access)"
+      : "Install YOUmod ScaleRunner v1.4.1c (ESP32-S3)";
   }
   bStable.addEventListener("click", () => setCh("stable"));
   bBeta.addEventListener("click", () => setCh("beta"));
