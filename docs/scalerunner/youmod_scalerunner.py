@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1b).
 
 Supports 12 BLE espresso scale protocols: Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco/
 Cosmo/Onyx/Umbra), Felicita (Arc/Parallel/Incline), Bookoo (Themis/Mini/Ultra), Decent Scale,
@@ -799,9 +799,15 @@ class ScaleRunner:
         self.stage_adv_fired = 0
         self.viz_last = "idle"
         self._fd_seen = False
+        self._p_stab_seen = False
+        self._p_stab_ref = 0.0
+        self._p_stab_t0 = 0.0
         self._sat_seen = False
         self._sat_t0 = 0.0
         self._sat_loss0 = 0.0
+        self._sat_w0 = 0.0
+        self._drift_over_t0: Optional[float] = None
+        self._drift_warn = False
         self.last_weight_ts = 0.0
         self.last_connected_ts = 0.0
         self.weight_mode = "offline"  # "live" | "predicted_anchor" | "predicted_prior" | "offline"
@@ -1107,7 +1113,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.4.1",
+                "version": "1.4.1b",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1201,7 +1207,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.4.1",
+            "version": "1.4.1b",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -1395,9 +1401,15 @@ class ScaleRunner:
                 self.opv_slope_mlps = 0.0
                 self.first_drop_ms = 0
                 self._fd_seen = False
+                self._p_stab_seen = False
+                self._p_stab_ref = 0.0
+                self._p_stab_t0 = 0.0
                 self._sat_seen = False
                 self._sat_t0 = 0.0
                 self._sat_loss0 = 0.0
+                self._sat_w0 = 0.0
+                self._drift_over_t0 = None
+                self._drift_warn = False
                 self._settle_pending = False
                 self._settle_bbw_stopped = False
                 self._settle_seen = False
@@ -1664,16 +1676,43 @@ class ScaleRunner:
                 if (not self._fd_seen) and w_rel >= 0.3 and dt_shot >= 1.2:
                     self._fd_seen = True
                     self.first_drop_ms = int(round(dt_shot * 1000.0))
-                if w_rel >= 5.0 and self._rt_v_valid and self.v_in_ml > w_rel:
-                    cur_loss = self.v_in_ml - w_rel
+                # Compliance-adjusted post-saturation hydraulic drift / 3-way solenoid weep monitor (v1.4.1b)
+                has_p = self.p_bar >= 0.5
+                c_eff = max(0.5, min(1.5, float(self.you_c_ml_per_bar or 0.8)))
+                if has_p:
+                    if not self._p_stab_seen:
+                        self._p_stab_seen = True
+                        self._p_stab_ref = self.p_bar
+                        self._p_stab_t0 = now
+                    elif self.p_bar > self._p_stab_ref + 0.35 or self.p_bar < self._p_stab_ref - 0.50:
+                        self._p_stab_ref = self.p_bar
+                        self._p_stab_t0 = now
+                if w_rel < 10.0 or not self._rt_v_valid or self.v_in_ml <= w_rel:
+                    self._drift_over_t0 = None
+                else:
+                    comp_loss = (self.v_in_ml - w_rel) - (c_eff * self.p_bar if has_p else 0.0)
                     if not self._sat_seen:
-                        self._sat_seen = True
-                        self._sat_t0 = now
-                        self._sat_loss0 = cur_loss
-                    elif (now - self._sat_t0) >= 3.0:
-                        self.opv_slope_mlps = max(-1.0, min(5.0, (cur_loss - self._sat_loss0) / (now - self._sat_t0)))
-                        if self.opv_slope_mlps > 0.45:
-                            self.opv_warn = True
+                        if (not has_p) or (now - self._p_stab_t0) >= 1.5:
+                            self._sat_seen = True
+                            self._sat_t0 = now
+                            self._sat_loss0 = comp_loss
+                            self._sat_w0 = w_rel
+                            self._drift_over_t0 = None
+                    elif (now - self._sat_t0) >= 5.0:
+                        dt_sat = now - self._sat_t0
+                        slope = max(-1.0, min(5.0, (comp_loss - self._sat_loss0) / dt_sat))
+                        self.opv_slope_mlps = slope
+                        avg_cup_flow = max(0.0, (w_rel - self._sat_w0) / dt_sat)
+                        warn_thr = 0.55 + 0.15 * avg_cup_flow
+                        p_ok = (not has_p) or (self.p_bar >= 4.0)
+                        if p_ok and slope > warn_thr:
+                            if self._drift_over_t0 is None:
+                                self._drift_over_t0 = now
+                            elif (now - self._drift_over_t0) >= 2.0:
+                                self._drift_warn = True
+                                self.opv_warn = True
+                        else:
+                            self._drift_over_t0 = None
             elif has_model:
                 # Smooth intra-poll extrapolation (capped +1.0 g, <= 0.5 s) between /api/runtime frames (only post-drip)
                 dt_rt = min(0.5, max(0.0, now - self._rt_ts))
@@ -1827,7 +1866,8 @@ class ScaleRunner:
                     opv_warn = True
                     self.opv_warn = True
                 elif settled_g >= 15.0 and 15.0 <= obs_loss <= 120.0:
-                    self.opv_warn = False
+                    opv_warn = self._drift_warn
+                    self.opv_warn = self._drift_warn
                     new_l = round(obs_loss, 1) if cur_loss < 15.0 else round(0.7 * cur_loss + 0.3 * obs_loss, 1)
                     if is_sd:
                         self.learned_loss_sd_ml = new_l
@@ -2945,7 +2985,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.4.1" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.4.1b" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -3066,26 +3106,62 @@ def run_self_test() -> int:
     rsd.you_dose_g = 7.5
     assert abs(rsd._effective_loss_prior_locked() - (7.5 * 2.0 + 8.0 + 13.0)) < 0.1
 
-    # Test P (v1.4.0): First-Drop detection (>= 0.3g) & post-saturation OPV slope monitor
+    # Test P (v1.4.1b): First-Drop detection (>= 0.3g) & compliance-adjusted Hydraulic Drift monitor
     r_v14 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v14.json")
     r_v14.update_config(first_drop_adv=True)
     assert r_v14.snapshot()["first_drop_adv"] is True
     r_v14.set_scale_connected(True, "LUNAR-V14", "Lunar 2021")
     r_v14.update_weight(0.0, now=100.0)
-    r_v14.ingest_you_runtime(100.0, True, True, 1, 1, vol_ml=0.0, you_tg=40.0)
+    r_v14.ingest_you_runtime(100.0, True, True, 1, 1, vol_ml=0.0, p_bar=3.0, you_tg=40.0)
     r_v14.step_bbw_sample(104.0, 0.5, scale_live=True)
     assert r_v14.first_drop_ms == 4000, f"expected 4000ms first drop, got {r_v14.first_drop_ms}"
-    r_v14.ingest_you_runtime(108.0, True, True, 1, 1, vol_ml=45.0, you_tg=40.0)
-    r_v14.step_bbw_sample(108.0, 6.0, scale_live=True)  # sat_loss0 = 39.0 ml
-    r_v14.ingest_you_runtime(112.0, True, True, 1, 1, vol_ml=60.0, you_tg=40.0)
-    r_v14.step_bbw_sample(112.0, 14.0, scale_live=True)  # loss = 46.0 ml -> +7 ml / 4 s = 1.75 ml/s -> opv_warn!
-    assert r_v14.opv_slope_mlps > 1.0 and r_v14.opv_warn, f"OPV slope monitor failed: {r_v14.opv_slope_mlps}"
+    # P1: Healthy 3->9 bar ramp with C=0.8 compliance (+4.8 ml) MUST NOT false-alarm!
+    w_p, v_p, p_p = 5.0, 45.0, 3.0
+    for st in range(160):
+        ts = 112.0 + st * 0.1
+        if st < 40:
+            p_p = 3.0 + (st + 1) * (6.0 / 40.0)
+            v_p += 0.2 + 0.8 * (6.0 / 40.0)
+        else:
+            p_p = 9.0
+            v_p += 0.2
+        w_p += 0.2
+        if st % 2 == 0:
+            r_v14.ingest_you_runtime(ts, True, True, 1, 3, vol_ml=v_p, p_bar=p_p, you_tg=40.0)
+        r_v14.step_bbw_sample(ts, w_p, scale_live=True)
+    assert not r_v14.opv_warn and abs(r_v14.opv_slope_mlps) < 0.10, f"Healthy ramp false-alarmed: {r_v14.opv_slope_mlps}"
+    # P2: Healthy fast 3.0 g/s shot with benign +16% flowmeter K-factor MUST NOT false-alarm!
+    r_kf = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_kf.json")
+    r_kf.set_scale_connected(True, "LUNAR-KF", "Lunar 2021")
+    r_kf.update_weight(0.0, now=200.0)
+    r_kf.ingest_you_runtime(200.0, True, True, 1, 3, vol_ml=0.0, p_bar=9.0, you_tg=48.0)
+    w_p, v_p = 6.0, 46.0
+    for st in range(120):
+        ts = 210.0 + st * 0.1
+        w_p += 0.30; v_p += 0.348
+        if st % 2 == 0:
+            r_kf.ingest_you_runtime(ts, True, True, 1, 3, vol_ml=v_p, p_bar=9.0, you_tg=48.0)
+        r_kf.step_bbw_sample(ts, w_p, scale_live=True)
+    assert not r_kf.opv_warn, f"Benign +16% K-factor false-alarmed: {r_kf.opv_slope_mlps}"
+    # P3: Real sustained 0.75 ml/s 3-way weep at steady 9 bar on slow 0.6 g/s choked shot MUST WARN!
+    r_wk = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_wk.json")
+    r_wk.set_scale_connected(True, "LUNAR-WK", "Lunar 2021")
+    r_wk.update_weight(0.0, now=300.0)
+    r_wk.ingest_you_runtime(300.0, True, True, 1, 3, vol_ml=0.0, p_bar=9.0, you_tg=40.0)
+    w_p, v_p = 10.0, 54.0
+    for st in range(120):
+        ts = 310.0 + st * 0.1
+        w_p += 0.06; v_p += 0.06 + 0.075
+        if st % 2 == 0:
+            r_wk.ingest_you_runtime(ts, True, True, 1, 3, vol_ml=v_p, p_bar=9.0, you_tg=40.0)
+        r_wk.step_bbw_sample(ts, w_p, scale_live=True)
+    assert r_wk.opv_warn and 0.70 < r_wk.opv_slope_mlps < 0.80, f"Real 0.75 ml/s 3-way weep missed: {r_wk.opv_slope_mlps}"
 
-    # Test Q (v1.4.1): Config persistence + P0-6 mode-switch spike guard + P1-10 weight bounds
+    # Test Q (v1.4.1b): Config persistence + P0-6 mode-switch spike guard + P1-10 weight bounds
     r_v15 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     r_v15.update_config(stage_weights="1:0.3,2:18.0,3:28.0", viz_en=True, viz_user="u@ex.com", mqtt_en=True, mqtt_host="192.168.1.10", mqtt_prefix="youmod")
     s15 = r_v15.snapshot()
-    assert s15["version"] == "1.4.1" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
+    assert s15["version"] == "1.4.1b" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
     r_v15b = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     assert r_v15b.stage_weights == "1:0.3,2:18.0,3:28.0" and r_v15b.mqtt_host == "192.168.1.10"
     # P1-10: out-of-bounds / NaN weight rejected
@@ -3106,7 +3182,7 @@ def run_self_test() -> int:
     assert r_p6.step_bbw_sample(11.2, None, scale_live=False) is None
     assert r_p6.weight_mode == "predicted_prior" and r_p6.flow_gps < 5.0
 
-    print(f"PASS youmod_scalerunner v1.4.1 self-test (all 12 scale protocols + P0-6/P1-3/P1-10 hardening + First-Drop & OPV slope + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    print(f"PASS youmod_scalerunner v1.4.1b self-test (all 12 scale protocols + P0-6/P1-3/P1-10 hardening + First-Drop & Hydraulic Drift + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 

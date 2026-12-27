@@ -4,8 +4,8 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Stable Firmware (`v0.7.6b`):** Display **`YOUmod v0.7.6b`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.71)`** + optional ScaleRunner **`v1.4.1`**
-> **Early Access (Beta):** Opt-in **`YOUmod v0.8.0-beta.4`** (`Power 12.72` + `Display v0.8.0-b4` + `ScaleRunner v1.5.0-beta.1`) is available via the **Beta (Early Access)** toggle on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**.
+> **Current Stable Firmware (`v0.7.6b`):** Display **`YOUmod v0.7.6b`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.71)`** + optional ScaleRunner **`v1.4.1b`**
+> **Early Access (Beta):** Opt-in **`YOUmod v0.8.0-beta.4`** (`Power 12.72` + `Display v0.8.0-b4` + `ScaleRunner v1.5.0-beta.2`) is available via the **Beta (Early Access)** toggle on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
