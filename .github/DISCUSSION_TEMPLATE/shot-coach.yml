@@ -5,7 +5,7 @@ body:
       value: |
         ### ☕ Welcome to the YOUmod AI Shot Coach
         Share your shot details (and optionally drop a **photo of your YOUmod Shot Summary screen** or a Visualizer link below).
-        **Gemini Shot Coach** will automatically review your curve, match it against your YOUmod preset, and reply with concrete dial-in steps in ~15 seconds.
+        **YOUmod Shot Coach** will automatically review your curve, match it against your YOUmod preset, and reply with concrete dial-in steps (typically within ~1–2 minutes).
 
         *Tip: Reply in this same thread with Shot #2 after making an adjustment for multi-step dial-in!*
 

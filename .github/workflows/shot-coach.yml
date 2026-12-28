@@ -1,32 +1,27 @@
-name: Gemini Shot Coach
+name: YOUmod Shot Coach (Manual Fallback — Runs Locally)
 
+# Primary Shot Coach & feedback triage now run locally on maintainer hardware
+# using a local vision-language model (zero automatic Gemini API token usage).
+# Automatic `discussion` / `discussion_comment` triggers are disabled below;
+# `workflow_dispatch` is retained only as an optional manual cloud fallback.
 on:
-  discussion:
-    types: [created]
-  discussion_comment:
-    types: [created]
+  workflow_dispatch:
+    inputs:
+      discussion_number:
+        description: "Discussion number to coach manually via cloud fallback"
+        required: true
+        type: string
 
 permissions:
   discussions: write
   contents: read
 
 concurrency:
-  group: shot-coach-${{ github.event.discussion.number }}
+  group: shot-coach-${{ inputs.discussion_number }}
   cancel-in-progress: false
 
 jobs:
   coach:
-    if: >-
-      github.event.discussion.category.slug == 'shot-coach' &&
-      !endsWith(github.actor, '[bot]') &&
-      github.actor != 'github-actions' &&
-      (
-        github.event_name == 'discussion' ||
-        (
-          github.event.comment.user.login != 'github-actions[bot]' &&
-          !contains(github.event.comment.body, '<!-- youmod-gemini-shot-coach -->')
-        )
-      )
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -35,16 +30,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run Gemini Shot Coach
+      - name: Run Manual Cloud Fallback Shot Coach
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_SHOTCOACH_API_KEY }}
-          EVENT_NAME: ${{ github.event_name }}
+          EVENT_NAME: discussion
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
           ACTOR_LOGIN: ${{ github.actor }}
-          DISCUSSION_NUMBER: ${{ github.event.discussion.number }}
-          TRIGGER_COMMENT_ID: ${{ github.event.comment.node_id }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          TRIGGER_COMMENT_ID: ""
         run: |
           python3 - <<'PY'
           import base64
