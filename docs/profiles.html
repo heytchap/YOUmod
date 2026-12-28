@@ -1006,7 +1006,9 @@
         <div class="filter-buttons">
           <button type="button" class="filter-btn active" data-roast="all">All</button>
           <button type="button" class="filter-btn" data-roast="Light">Light</button>
+          <button type="button" class="filter-btn" data-roast="Medium-Light">Medium-Light</button>
           <button type="button" class="filter-btn" data-roast="Medium">Medium</button>
+          <button type="button" class="filter-btn" data-roast="Medium-Dark">Medium-Dark</button>
           <button type="button" class="filter-btn" data-roast="Dark">Dark</button>
         </div>
       </div>
@@ -1445,22 +1447,31 @@
     if (styles.length === 0) styles.push("Espresso");
     const primaryStyle = styles[0];
 
-    // 2. Roast Match (Light / Medium / Dark)
-    const roasts = [];
+    // 2. Roast Match (5-level spectrum: Light / Medium-Light / Medium / Medium-Dark / Dark)
+    const ROAST_ORDER = ["Light", "Medium-Light", "Medium", "Medium-Dark", "Dark"];
+    const roastSet = new Set();
     if (prof.roast) {
       const r = String(prof.roast).toLowerCase();
-      if (/light/.test(r)) roasts.push("Light");
-      if (/med/.test(r)) roasts.push("Medium");
-      if (/dark/.test(r)) roasts.push("Dark");
+      if (/med(?:ium)?[- ]?light|light[- ]?med(?:ium)?/.test(r)) roastSet.add("Medium-Light");
+      if (/med(?:ium)?[- ]?dark|dark[- ]?med(?:ium)?/.test(r)) roastSet.add("Medium-Dark");
+      const stripped = r.replace(/med(?:ium)?[- ]?light|light[- ]?med(?:ium)?|med(?:ium)?[- ]?dark|dark[- ]?med(?:ium)?/g, "");
+      if (/light/.test(stripped)) roastSet.add("Light");
+      if (/med/.test(stripped)) roastSet.add("Medium");
+      if (/dark/.test(stripped)) roastSet.add("Dark");
     }
-    if (roasts.length === 0) {
+    if (roastSet.size === 0) {
       const pid = String(prof.id || "").toLowerCase();
       if (pid === "meticulous/exdos" || /\bexdos\b/.test(nameNotes)) {
-        roasts.push("Light");
+        roastSet.add("Light");
+        roastSet.add("Medium-Light");
       } else if (pid === "meticulous/phps" || pid === "meticulous/psph") {
-        roasts.push("Light", "Medium");
+        roastSet.add("Light");
+        roastSet.add("Medium-Light");
+        roastSet.add("Medium");
       } else if (pid === "lever/londinium" || pid === "lever/londinium-r") {
-        roasts.push("Medium", "Dark");
+        roastSet.add("Medium");
+        roastSet.add("Medium-Dark");
+        roastSet.add("Dark");
       } else {
         const darkClassic = /italian|e61|cremina|ristretto|80's|degassed|concentrate/.test(nameNotes);
         const lightSpecialist = isFilterAllonge || /soup|weis|10 to 6|high extraction|decent blooming|substance|low[- ]contact|turbo bloom/.test(nameNotes);
@@ -1469,7 +1480,16 @@
           temp >= 93.5 ||
           (temp >= 92.0 && !darkClassic && (isFilterAllonge || isTurboSoup || isBlooming || /mizen|slayer|adaptive|flow|modern|rao|default|best/.test(nameNotes)))
         ) {
-          roasts.push("Light");
+          roastSet.add("Light");
+        }
+        if (
+          !darkClassic && (
+            (temp >= 91.5 && temp <= 94.5) ||
+            (roastSet.has("Light") && !isFilterAllonge) ||
+            /mizen|slayer|adaptive|flow|modern|rao|default|best|bloom|turbo|substance|lrv|10 to 6/.test(nameNotes)
+          )
+        ) {
+          roastSet.add("Medium-Light");
         }
         if (
           !lightSpecialist && (
@@ -1478,19 +1498,35 @@
             /medium|londinium|e61|italian|default|best|cremina|slayer|adaptive|flow|lrv|gentle|degassed|concentrate|rao/.test(nameNotes)
           )
         ) {
-          roasts.push("Medium");
+          roastSet.add("Medium");
+        }
+        if (
+          !lightSpecialist && (
+            (temp >= 87.0 && temp <= 92.5 && (darkClassic || isLeverDeclining || /medium|londinium|e61|italian|cremina|default|best|gentle|degassed|concentrate|slayer|lrv/.test(nameNotes))) ||
+            darkClassic
+          )
+        ) {
+          roastSet.add("Medium-Dark");
         }
         if (temp <= 91.5 || (temp <= 93.0 && /italian|e61|cremina|ristretto|80's/.test(nameNotes))) {
-          roasts.push("Dark");
+          roastSet.add("Dark");
         }
-        if (/turbo 6-bar|extractamundo|rao allonge/.test(nameNotes) && !roasts.includes("Medium")) {
-          roasts.push("Medium");
+        if (/turbo 6-bar|extractamundo|rao allonge/.test(nameNotes)) {
+          roastSet.add("Medium-Light");
+          roastSet.add("Medium");
         }
-        if (roasts.length === 0) {
-          roasts.push(temp >= 93 ? "Light" : temp <= 89 ? "Dark" : "Medium");
+        if (roastSet.has("Light") && roastSet.has("Medium")) roastSet.add("Medium-Light");
+        if (roastSet.has("Medium") && roastSet.has("Dark")) roastSet.add("Medium-Dark");
+        if (roastSet.size === 0) {
+          roastSet.add(temp >= 93.5 ? "Light" : temp >= 92 ? "Medium-Light" : temp <= 89 ? "Dark" : temp <= 90.5 ? "Medium-Dark" : "Medium");
         }
       }
     }
+    const roasts = ROAST_ORDER.filter((x) => roastSet.has(x));
+    const roastShort = (r) => r === "Medium-Light" ? "Med-Light" : r === "Medium-Dark" ? "Med-Dark" : r === "Medium" ? "Med" : r;
+    const roastBadge = roasts.length <= 2
+      ? roasts.map(roastShort).join("/")
+      : `${roastShort(roasts[0])}–${roastShort(roasts[roasts.length - 1])}`;
 
     // 3. Burr Match
     const burrs = [];
@@ -1512,6 +1548,7 @@
       primaryStyle,
       styles,
       roasts,
+      roastBadge,
       burrs,
       bloom,
       peakP,
@@ -2000,8 +2037,8 @@
             </tr>
             <tr>
               <td class="metric-name">Roast / Burr Match</td>
-              <td>${esc(cmp.metaA.roasts.join("/"))} &middot; ${esc(cmp.metaA.burrs.map(shortBurr).join(", "))}</td>
-              <td>${esc(cmp.metaB.roasts.join("/"))} &middot; ${esc(cmp.metaB.burrs.map(shortBurr).join(", "))}</td>
+              <td>${esc(cmp.metaA.roastBadge)} &middot; ${esc(cmp.metaA.burrs.map(shortBurr).join(", "))}</td>
+              <td>${esc(cmp.metaB.roastBadge)} &middot; ${esc(cmp.metaB.burrs.map(shortBurr).join(", "))}</td>
               <td class="delta-cell delta-same">—</td>
             </tr>
             <tr>
@@ -2464,7 +2501,7 @@
         </div>
         <div class="pcard-tags">
           <span class="micro-tag style">${esc(meta.primaryStyle)}</span>
-          <span class="micro-tag roast">${esc(meta.roasts.join("/"))}</span>
+          <span class="micro-tag roast">${esc(meta.roastBadge)}</span>
           <span class="micro-tag">${esc(meta.burrs.map(shortBurr).join(" · "))}</span>
         </div>
         <div class="chart-box">${renderCurveSVG(p, false)}</div>
