@@ -1,6 +1,6 @@
 {
   "latest": "v0.7.6e",
-  "latest_beta": "v0.8.0-beta.7",
+  "latest_beta": "v0.8.0-beta.8",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +8,30 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.8.0-beta.8",
+      "channel": "beta",
+      "date": "2026-12-28",
+      "scope": "EARLY ACCESS BETA — DISPLAY-ONLY FROM v0.8.0-beta.7 (Display v0.8.0-b8; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4",
+      "display": {
+        "label": "Display YOUmod v0.8.0-b8 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-beta.8/display_v0.8.0-beta.8.ympatch",
+        "sha256": "fe80f80bb064b140a6ecb578c10785a0b08fcd4a5590d955490df21cbb53c8e8",
+        "size": 1599872
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.75",
+        "patch": "patches/v0.8.0-beta.8/power_12.75.ympatch",
+        "sha256": "e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3",
+        "size": 97760
+      },
+      "highlights": [
+        "Transparent QR v1 Partial-Export Warnings (Display v0.8.0-b8 & Web s.html): On-device Profile Share QR now clearly labels QR v1 as a partial preview ('Partial preview only' / 'Partial QR v1: 9 st, 1st exit') on both Standard and Poster themes, and docs/s.html warns clearly and tags downloads with partial: true so users never mistake a QR v1 snapshot for a full multi-exit backup.",
+        "Full Cross-Platform Spring, Pulse & Weight-Exit Recipe Compatibility (Web, ScaleRunner v1.5.0-beta.4, Hub & Companion Apps): Unified Spring Pressure low-entry preview physics, Pulse pause support (0–60 s), distinct stage_weight vs total_weight exits, explicit-zero preservation, and strict invalid-recipe validation across Web (profiles.html, s.html, recipe/index.html), ScaleRunner compileV2, Hub Studio, iOS, and Android.",
+        "ScaleRunner v1.5.0-beta.4 Stage-Advance Hardening: Multi-stage weight exit scheduler now enforces strict final-stop priority, distinguishes HTTP transmission from Power acceptance, allows one bounded pre-commit retry (>1500 ms window) on step 0/1 HTTP errors, and never blindly retries uncertain step-2 delivery failures. Power 12.75 is unchanged from v0.8.0-beta.7."
+      ],
+      "readme": "YOUmod v0.8.0-beta.8 (EARLY ACCESS) — DISPLAY-ONLY FROM v0.8.0-beta.7 (Display v0.8.0-b8 + Power 12.75 unchanged + ScaleRunner v1.5.0-beta.4)\n===========================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.8.0-beta.7: If you already flashed v0.8.0-beta.7 (Power 12.75), you only need image.bin (Display v0.8.0-b8).\n  - BOTH BOARDS FROM v0.8.0-beta.6 OR EARLIER (OR STABLE): Copy BOTH Midi.bin (Power 12.75) and image.bin (Display v0.8.0-b8) to the root of a FAT32 USB drive.\n  - ScaleRunner Early Access updated to v1.5.0-beta.4.\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-b8)     sha256 fe80f80bb064b140a6ecb578c10785a0b08fcd4a5590d955490df21cbb53c8e8\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's new in v0.8.0-beta.8:\n  1. Display v0.8.0-b8 & Web s.html: Clear QR v1 partial-preview warning banner & partial: true export flag (never silently confuses partial QR v1 with a full multi-exit backup).\n  2. Full Spring, Pulse (0–60 s pause), and distinct stage_weight vs total_weight compatibility across Web (profiles.html, s.html, recipe/index.html), ScaleRunner v1.5.0-beta.4 compileV2, Hub, iOS, and Android.\n  3. ScaleRunner v1.5.0-beta.4: Hardened StageWeightPlan state machine (strict final-stop priority, bounded pre-commit retry, no blind retry on uncertain step-2 delivery, distinct transmitted vs confirmed counters).\n  4. Power 12.75 unchanged from v0.8.0-beta.7.\n\nRollback:\n  Flash v0.7.6e Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.7",
       "channel": "beta",

@@ -1170,7 +1170,7 @@
       const st = stages[si];
       const t0 = t, v0 = vol, p0 = p, f0 = f;
       if (si > 0) bounds.push(t);
-      const ramp = Math.max(0, Number(st.ramp_s) || 0);
+      const ramp = Math.max(0, Number(st.ramp_s ?? st.ramp) || 0);
       let stageMaxT = isFilter ? 240 : 60;
       for (const ex of (st.exits || [])) {
         if (ex.kind === "time" && Number(ex.value) > 0) {
@@ -1193,10 +1193,11 @@
         if (st.mode === "pressure") {
           let targetP;
           if (st.shape === "spring") {
-            const spanMl = Math.max(10, ramp || 55);
-            const frac = Math.min(1, Math.max(0, (vol - v0) / spanMl));
-            const pStart = Math.max(p0, pmax * 0.9, targetVal);
-            targetP = pStart + (targetVal - pStart) * frac;
+            // Beta Spring ramps in time at low entry pressure and otherwise follows stage volume.
+            const progress = p0 < 0.5 && targetVal > p0
+              ? ts / 1.5
+              : (vol - v0) / Math.max(5, ramp || 35);
+            targetP = p0 + (targetVal - p0) * Math.min(1, progress);
           } else {
             targetP = p0 + (targetVal - p0) * alpha;
           }
@@ -1211,8 +1212,8 @@
           p += (cmdP - p) * 0.45;
           f += (estF - f) * 0.45;
         } else if (st.mode === "pulse") {
-          const onS = Math.max(1.0, ramp || 2.0);
-          const offS = Math.max(0.5, Number(st.pause_s) || 2.0);
+          const onS = ramp || 3;
+          const offS = Number(st.pause_s ?? st.pause ?? 0);
           const inPulse = (ts % (onS + offS)) < onS;
           const capP = limitVal > 0 ? Math.min(limitVal, pmax) : Math.min(0.3, pmax);
           if (inPulse) {
@@ -1271,7 +1272,8 @@
           else if ((ex.kind === "pressure_under" || ex.kind === "p_lt") && (t - t0) > 1.0 && p <= v) hit = true;
           else if ((ex.kind === "flow_over" || ex.kind === "f_gt") && f >= v) hit = true;
           else if ((ex.kind === "flow_under" || ex.kind === "f_lt") && (t - t0) > 1.0 && f <= v) hit = true;
-          else if ((ex.kind === "weight" || ex.kind === "total_weight") && vol >= v + 22) hit = true;
+          else if (["stage_weight", "weight", "weight_above"].includes(ex.kind) && vol - v0 >= v) hit = true;
+          else if (ex.kind === "total_weight" && vol >= v + 22) hit = true;
           else if ((ex.kind === "dp_flat" || ex.kind === "eq_bloom") && (t - t0) >= Math.max(4.0, v || 6.0) && Math.abs(p - prevP) < 0.04) hit = true;
         }
         if (hit) break;
@@ -2108,8 +2110,10 @@
       pressure_under: `P < ${ex.value}b`,
       flow_over: `F > ${ex.value}ml/s`,
       flow_under: `F < ${ex.value}ml/s`,
-      weight: `wt ≥ ${ex.value}g`,
-      total_weight: `wt ≥ ${ex.value}g`,
+      stage_weight: `stage wt ≥ ${ex.value}g`,
+      weight: `stage wt ≥ ${ex.value}g`,
+      weight_above: `stage wt ≥ ${ex.value}g`,
+      total_weight: `total wt ≥ ${ex.value}g`,
       dp_flat: `eq bloom (${ex.value}s)`,
       eq_bloom: `eq bloom (${ex.value}s)`,
     };
@@ -2117,71 +2121,85 @@
   }
 
   function compileV2Hex(prof) {
-    const st = Array.isArray(prof.stages) ? prof.stages : [];
-    if (!st.length || st.length > 12) throw new Error("Profile needs 1..12 stages");
+    const st = prof?.stages;
+    if (!Array.isArray(st) || !st.length || st.length > 12) throw new Error("Profile needs 1..12 stages");
     const b = new Uint8Array(256);
-    const w16 = (o, v) => {
-      v = Math.max(0, Math.min(65535, Math.round(v)));
-      b[o] = v & 255;
-      b[o + 1] = (v >> 8) & 255;
+    const packedNumber = (value, label, scale = 1, max = 65535, min = 0) => {
+      const num = typeof value === "number" || (typeof value === "string" && value.trim())
+        ? Number(value)
+        : NaN;
+      if (!Number.isFinite(num) || num < min / scale || num > max / scale) {
+        throw new Error(`${label} must be between ${min / scale} and ${max / scale}`);
+      }
+      return Math.round(num * scale);
+    };
+    const w16 = (offset, value, label, scale = 1, max = 65535, min = 0) => {
+      const packed = packedNumber(value, label, scale, max, min);
+      b[offset] = packed & 255;
+      b[offset + 1] = packed >> 8;
+    };
+    const code = (value, labels, max, label) => {
+      const key = typeof value === "string" ? value.trim().toLowerCase() : "";
+      const n = typeof value === "number" ? value : Object.hasOwn(labels, key) ? labels[key] : NaN;
+      if (!Number.isInteger(n) || n < 0 || n > max) throw new Error(`Unsupported ${label}: ${value}`);
+      return n;
     };
     // Canonical 16-byte header matching Power v2 / simv2.py byte-for-byte
     b[0] = 86; // 'V'
     b[1] = st.length;
-    b[2] = Number(prof.armed ?? 2);
-    b[3] = Number(prof.kff ?? 40);
-    w16(4, (Number(prof.pmax_bar ?? prof.max_pressure_bar ?? prof.pmax ?? 10)) * 10);
-    w16(6, Number(prof.max_vol_ml ?? prof.max_volume_ml ?? prof.max_vol ?? 120));
-    w16(8, (Number(prof.max_time_s ?? prof.max_time ?? 90)) * 10);
-    w16(10, Math.round((Number(prof.c_ml_per_bar ?? prof.C ?? 0.8)) * 10));
-    b[12] = Number(prof.kp_p ?? 10);
-    b[13] = Number(prof.ki_p ?? 64);
-    b[14] = Number(prof.kp_f ?? 4);
-    b[15] = Number(prof.ki_f ?? 12);
+    b[2] = packedNumber(prof.armed ?? 2, "armed", 1, 255);
+    b[3] = packedNumber(prof.kff ?? 40, "kff", 1, 255);
+    w16(4, prof.pmax_bar ?? prof.max_pressure_bar ?? prof.pmax ?? 10, "Maximum pressure in bar", 10, 120, 1);
+    w16(6, prof.max_vol_ml ?? prof.max_volume_ml ?? prof.max_vol ?? 120, "Maximum volume in ml");
+    w16(8, prof.max_time_s ?? prof.max_time ?? 90, "Maximum time in seconds", 10);
+    w16(10, prof.c_ml_per_bar ?? prof.C ?? 0.75, "Compliance", 10);
+    b[12] = packedNumber(prof.kp_p ?? 10, "kp_p", 1, 255);
+    b[13] = packedNumber(prof.ki_p ?? 64, "ki_p", 1, 255);
+    b[14] = packedNumber(prof.kp_f ?? 4, "kp_f", 1, 255);
+    b[15] = packedNumber(prof.ki_f ?? 12, "ki_f", 1, 255);
     const M = { pressure: 0, flow: 1, power: 2, duty: 2, pulse: 3 };
+    const S = { step: 0, linear: 1, ramp: 1, spring: 2 };
     const X = {
       none: 0, time: 1, volume: 2,
       p_gt: 3, pressure_over: 3, pressure_above: 3,
       p_lt: 4, pressure_under: 4, pressure_below: 4,
       f_gt: 5, flow_over: 5, flow_above: 5,
       f_lt: 6, flow_under: 6, flow_below: 6,
-      total_volume: 7, weight: 8, total_weight: 9,
+      total_volume: 7, stage_weight: 8, weight: 8, weight_above: 8, total_weight: 9,
       dp_flat: 10, eq_bloom: 10,
     };
-    const lead10 = Math.max(0, Math.min(255, Math.round((Number(prof.weight_lead_s ?? prof.weight_lead ?? 0)) * 10)));
-    const fw10 = Math.round((Number(prof.target_weight_g ?? prof.final_weight ?? prof.fweight ?? 0)) * 10);
+    const lead10 = packedNumber(prof.weight_lead_s ?? prof.weight_lead ?? 0, "Weight lead in seconds", 10, 255);
+    const finalWeight = prof.target_weight_g ?? prof.final_weight ?? prof.fweight ?? 0;
     st.forEach((s, i) => {
       const o = 16 + i * 20;
-      const md = typeof s.mode === "number" ? s.mode : (M[String(s.mode || "pressure").toLowerCase()] ?? 0);
+      const label = `Stage ${i + 1}`;
+      if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error(`${label} must be an object`);
+      const md = code(s.mode ?? "pressure", M, 3, `${label} mode`);
       b[o] = md;
-      let sh = 0;
-      if (md === 3) {
-        sh = Math.max(1, Math.min(20, Math.round((Number(s.pause_s ?? s.pause ?? 2.0)) * 2)));
-      } else if (s.shape === "spring" || s.shape === 2) {
-        sh = 2;
-      } else if (s.shape === "linear" || s.shape === "ramp" || s.shape === 1) {
-        sh = 1;
-      }
+      const sh = md === 3
+        ? packedNumber(s.pause_s ?? s.pause ?? 0, `${label} pulse pause in seconds`, 2, 120)
+        : code(s.shape ?? "step", S, md === 0 ? 2 : 1, `${label} shape`);
       b[o + 1] = sh;
-      const tSc = (md === 2) ? 1 : 10;
-      w16(o + 2, (Number(s.target) || 0) * tSc);
-      const rSc = (md === 0 && sh === 2) ? 1 : 10;
-      w16(o + 4, (Number(s.ramp_s ?? s.ramp ?? 0)) * rSc);
-      w16(o + 6, (Number(s.limit) || 0) * 10);
-      const ex = Array.isArray(s.exits) ? s.exits : [];
-      for (let k = 0; k < 3 && k < ex.length; k++) {
+      w16(o + 2, s.target ?? 0, `${label} target`, md === 2 ? 1 : 10);
+      w16(o + 4, s.ramp_s ?? s.ramp ?? 0, `${label} ramp`, md === 0 && sh === 2 ? 1 : 10);
+      w16(o + 6, s.limit ?? 0, `${label} limit`, 10);
+      const ex = s.exits ?? [];
+      if (!Array.isArray(ex) || ex.length > 3) throw new Error(`${label} needs an array of up to three exits`);
+      for (let k = 0; k < ex.length; k++) {
         const e = ex[k];
-        const rawKind = Array.isArray(e) ? e[0] : (e.kind ?? e.type ?? "none");
+        if (!e || typeof e !== "object") throw new Error(`${label} exit ${k + 1} must be an object or pair`);
+        const rawKind = Array.isArray(e) ? e[0] : (e.kind ?? e.type);
         const rawVal = Array.isArray(e) ? e[1] : (e.value ?? e.val ?? 0);
-        const ek = typeof rawKind === "number" ? rawKind : (X[String(rawKind).toLowerCase()] ?? 0);
+        const ek = code(rawKind, X, 10, `${label} exit ${k + 1} kind`);
         b[o + 8 + k] = ek;
-        w16(o + 12 + k * 2, ek > 0 ? (Number(rawVal) || 0) * 10 : 0);
+        if (ek > 0) w16(o + 12 + k * 2, rawVal ?? 0, `${label} exit ${k + 1} value`, 10);
       }
-      b[o + 11] = (i === 0) ? lead10 : 0;
       if (i === 0) {
-        if (fw10 > 0) w16(o + 18, fw10);
-      } else if (Number(s.temp_c || 0) > 0) {
-        w16(o + 18, Number(s.temp_c) * 10);
+        if (s.temp_c != null) packedNumber(s.temp_c, `${label} temperature (unavailable in the V2 profile)`, 10, 0);
+        b[o + 11] = lead10;
+        w16(o + 18, finalWeight, "Target weight in grams", 10);
+      } else {
+        w16(o + 18, s.temp_c ?? 0, `${label} temperature`, 10);
       }
     });
     return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
@@ -2213,8 +2231,8 @@
       const limUnit = (st.mode === "flow" || st.mode === "pulse") ? "bar" : "ml/s";
       const lim = st.limit > 0 ? `${st.limit} ${limUnit}` : "—";
       const ramp = st.mode === "pulse"
-        ? `${st.ramp_s || 2}s on / ${st.pause_s || 2}s off (pulse)`
-        : (st.shape === "spring" ? `${st.ramp_s || 55}ml (spring)` : (st.ramp_s > 0 ? `${st.ramp_s}s (${st.shape})` : st.shape));
+        ? `${Number(st.ramp_s ?? st.ramp) || 3}s on / ${st.pause_s ?? st.pause ?? 0}s off (pulse)`
+        : (st.shape === "spring" ? `${Math.max(5, Number(st.ramp_s ?? st.ramp) || 35)}ml (spring)` : (st.shape === "linear" && st.ramp_s > 0 ? `${st.ramp_s}s (linear)` : st.shape));
       const temp = st.temp_c ? `${st.temp_c}°C` : "—";
       const exits = (st.exits || []).map(formatExit).join(" OR ") || "—";
       return `<tr>
@@ -2338,15 +2356,22 @@
       const btn = document.getElementById("modalLanSendBtn");
       const host = normalizeLanHost(hostEl.value);
       const slot = Math.max(0, Math.min(15, Number(slotEl.value) || 0));
+      let hex;
+      try {
+        hex = compileV2Hex(prof);
+      } catch (err) {
+        stEl.className = "lan-status err";
+        stEl.textContent = err.message;
+        return;
+      }
       try {
         localStorage.setItem("youmod_sr_host", host);
         localStorage.setItem("youmod_sr_slot", String(slot));
       } catch (_) {}
       btn.disabled = true;
       stEl.className = "lan-status";
-      stEl.textContent = `Compiling ${prof.name} and pushing to http://${host} (Slot ${slot + 1})…`;
+      stEl.textContent = `Sending ${prof.name} to http://${host} (Slot ${slot + 1})…`;
       try {
-        const hex = compileV2Hex(prof);
         const base = `http://${host}`;
         const resp = await fetch(`${base}/api/profile/push`, {
           method: "POST",

@@ -19,6 +19,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
   .title { font-size:26px; font-weight:700; margin:0 0 4px; letter-spacing:-.02em; }
   .sub { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .profile-warning { background:var(--card2); border:1px solid var(--warn); border-radius:10px; padding:10px 12px; margin:0 0 14px; font-size:14px; }
   .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
   .stat { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
   .stat .k { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
@@ -69,8 +70,8 @@ const TASTES = ["None","Sour","Thin","Bitter","Dry","Great","Bright","Sour + Dry
 const REASONS = ["Done","Finished","Stop volume","Max time","Weight target","Stopped","Done","Pressure ceiling"];
 const MODES = ["Pressure","Flow","Duty","Pulse"];
 const MODE_KEYS = ["pressure","flow","duty","pulse"];
-const EXITS = ["None","Time","Volume","P >","P <","F >","F <","Total vol","Weight","Total wt","Eq bloom"];
-const EXIT_KEYS = ["none","time","volume","pressure_over","pressure_under","flow_over","flow_under","total_volume","weight","total_weight","dp_flat"];
+const EXITS = ["None","Time","Volume","P >","P <","F >","F <","Total vol","Stage wt","Total wt","Eq bloom"];
+const EXIT_KEYS = ["none","time","volume","pressure_over","pressure_under","flow_over","flow_under","total_volume","stage_weight","total_weight","dp_flat"];
 
 function b64uToBytes(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -400,6 +401,7 @@ function renderProfile(b) {
   const profObj = {
     schema: "youmod.profile.v1",
     source: "YOUmod QR v1",
+    partial: true,
     name,
     pmax_bar: pmax,
     max_vol_ml: max_vol,
@@ -413,10 +415,11 @@ function renderProfile(b) {
   document.getElementById("root").innerHTML = `
     <h2 class="title">${esc(name)}</h2>
     <p class="sub">${nst} stages &middot; Max ${pmax.toFixed(1)} bar &middot; ${max_vol} ml &middot; ${max_time.toFixed(0)} s${fweight ? ` &middot; Target ${fweight.toFixed(1)} g` : ""}</p>
+    <p class="profile-warning"><strong>Partial profile from QR v1.</strong> This format carries up to nine stages and one exit per stage. Pulse pauses and Spring shapes may differ from the original. Stage temperatures, weight lead, and tuning settings are omitted. Use the full recipe for import or backup.</p>
     <table><thead><tr><th>#</th><th>Mode</th><th>Target</th><th>Limit</th><th>Exit</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="btns" style="margin-top:16px">
       <div class="btn-row">
-        <button class="btn primary" id="dlP">Download JSON</button>
+        <button class="btn primary" id="dlP">Download partial JSON</button>
         <button class="btn" id="cpP">Copy Share Link</button>
       </div>
     </div>`;

@@ -1,6 +1,6 @@
 {
-  "name": "YOUmod ScaleRunner v1.5.0-beta.3 (Early Access — Multi-Stage Weight Exits, Visualizer, Home Assistant MQTT, Web OTA, Hardened Hydraulic Drift)",
-  "version": "1.5.0-beta.3",
+  "name": "YOUmod ScaleRunner v1.5.0-beta.4 (Early Access — Hardened Stage Weight Exits, Strict Recipe Parity, Visualizer, Home Assistant MQTT, Web OTA)",
+  "version": "1.5.0-beta.4",
   "new_install_prompt_erase": true,
   "builds": [
     {
