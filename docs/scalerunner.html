@@ -16,6 +16,7 @@
     --accent: #d98245;
     --accent-hover: #e69257;
     --ok: #3cc68a;
+    --preview: #4ea8de;
     --err: #ef6461;
     --warn: #e5b84b;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -189,6 +190,8 @@
   }
   .ch-tabs {
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 9px;
@@ -201,20 +204,84 @@
     background: transparent;
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 700;
     padding: 7px 14px;
     border-radius: 6px;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
+  .ch-btn:hover { color: var(--text); }
   .ch-btn.active {
-    background: var(--accent);
+    background: var(--ok);
+    color: #0d0f13;
+  }
+  .ch-btn.preview-active {
+    background: var(--preview);
     color: #0d0f13;
   }
   .ch-btn.beta-active {
     background: var(--warn);
     color: #0d0f13;
+  }
+  .ch-guide {
+    display: grid;
+    gap: 6px;
+    text-align: left;
+    max-width: 720px;
+    margin: 0 auto 14px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .ch-guide-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .ch-guide-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .ch-guide-row.is-active {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .ch-pill {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    min-width: 132px;
+    text-align: center;
+  }
+  .ch-pill.stable {
+    background: rgba(60, 198, 138, 0.16);
+    color: var(--ok);
+    border: 1px solid rgba(60, 198, 138, 0.35);
+  }
+  .ch-pill.preview {
+    background: rgba(78, 168, 222, 0.16);
+    color: #82c8f2;
+    border: 1px solid rgba(78, 168, 222, 0.4);
+  }
+  .ch-pill.beta {
+    background: rgba(229, 184, 75, 0.16);
+    color: var(--warn);
+    border: 1px solid rgba(229, 184, 75, 0.4);
   }
   .beta-banner {
     display: none;
@@ -224,11 +291,16 @@
     border-radius: 0 8px 8px 0;
     padding: 10px 14px;
     margin: 0 auto 14px;
-    max-width: 680px;
+    max-width: 720px;
     font-size: 0.85rem;
     color: var(--text);
   }
   .beta-banner.show { display: block; }
+  .beta-banner.preview {
+    border-left-color: var(--preview);
+    background: rgba(78, 168, 222, 0.11);
+    color: #cde9fa;
+  }
   .btn {
     display: inline-flex;
     align-items: center;
@@ -367,11 +439,25 @@
     <div class="flash-box">
       <div class="ch-tabs" role="tablist" aria-label="ScaleRunner release channel">
         <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1c</button>
-        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Early Access &middot; v1.5.0-beta.4</button>
+        <button type="button" class="ch-btn" id="srChPreview" role="tab" aria-selected="false">Preview &middot; v1.5.0-beta.4</button>
+        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Beta &middot; v1.5.0-beta.4</button>
       </div>
-      <div class="beta-banner" id="srBetaBanner">
-        <strong>Early Access (v1.5.0-beta.4):</strong> Includes all <code>v1.4.1c</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong> (Spring/Pulse/EqBloom/PID/weight-exit validation), hardened <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code> with stage-index tracking), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Pair with YOUmod <code>v0.8.0-beta.8</code> (Power <code>12.75</code>) for full support. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.
+      <div class="ch-guide" aria-label="What each ScaleRunner channel pairs with">
+        <div class="ch-guide-title">Which channel should I pick?</div>
+        <div class="ch-guide-row is-active" id="srGuideStable">
+          <span class="ch-pill stable">Stable &middot; v1.4.1c</span>
+          <span>Pairs with YOUmod <strong>Stable (<code>v0.7.6e</code> / Power <code>12.73</code>)</strong> &mdash; recommended for daily brewing with zero experimental changes.</span>
+        </div>
+        <div class="ch-guide-row" id="srGuidePreview">
+          <span class="ch-pill preview">Preview &middot; v1.5.0-beta.4</span>
+          <span>Pairs with YOUmod <strong>Preview (<code>v0.8.0-rc.1</code> / Power <code>12.75</code>)</strong> &mdash; feature-frozen candidate adding hardened Multi-Stage Weight Exits, Visualizer, Home Assistant MQTT &amp; Web Profile OTA.</span>
+        </div>
+        <div class="ch-guide-row" id="srGuideBeta">
+          <span class="ch-pill beta">Beta &middot; v1.5.0-beta.4</span>
+          <span>Pairs with YOUmod <strong>Beta (<code>v0.9.0-beta.1</code> / Power <code>12.75</code>)</strong> &mdash; early-access testing track (currently sharing the validated <code>v1.5.0-beta.4</code> build while <code>v0.9</code> features roll out).</span>
+        </div>
       </div>
+      <div class="beta-banner" id="srBetaBanner"></div>
       <esp-web-install-button id="srInstallBtn" manifest="scalerunner/manifest.json">
         <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1c (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
@@ -391,7 +477,8 @@
         <a class="btn" href="scalerunner/partitions.bin" download>partitions.bin (0x8000)</a>
         <a class="btn" href="scalerunner/boot_app0.bin" download>boot_app0.bin (0xe000)</a>
         <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1c Stable (0x10000)</a>
-        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.4 (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware_preview.bin" download>firmware_preview.bin v1.5.0-beta.4 Preview (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.4 Beta (0x10000)</a>
       </div>
       <pre>esptool.py --chip esp32s3 --baud 460800 write_flash -z \
   0x0 bootloader.bin \
@@ -400,7 +487,8 @@
   0x10000 firmware.bin</pre>
       <div class="hash">
         firmware.bin v1.4.1c Stable (1,265,920 B) SHA-256: d75c32a8d0bc86f2dd65275a1e042a1dc7b5d64ea7243eef9d9dafb45c4ba601<br>
-        firmware_beta.bin v1.5.0-beta.4 Early Access (1,269,184 B) SHA-256: d0ed28263fc8efb2ba5c51982fd46145d216a743d37dbfed8bee470effac62d8<br>
+        firmware_preview.bin v1.5.0-beta.4 Preview (1,269,184 B) SHA-256: d0ed28263fc8efb2ba5c51982fd46145d216a743d37dbfed8bee470effac62d8<br>
+        firmware_beta.bin v1.5.0-beta.4 Beta (1,269,184 B) SHA-256: d0ed28263fc8efb2ba5c51982fd46145d216a743d37dbfed8bee470effac62d8<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
         boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
@@ -533,25 +621,53 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
 <script>
 (() => {
   const bStable = document.getElementById("srChStable");
+  const bPreview = document.getElementById("srChPreview");
   const bBeta = document.getElementById("srChBeta");
+  const gStable = document.getElementById("srGuideStable");
+  const gPreview = document.getElementById("srGuidePreview");
+  const gBeta = document.getElementById("srGuideBeta");
   const banner = document.getElementById("srBetaBanner");
   const inst = document.getElementById("srInstallBtn");
   const lbl = document.getElementById("srInstallLabel");
+
+  const PREVIEW_HTML = "<strong>Preview (v1.5.0-beta.4):</strong> Pairs with YOUmod Preview <code>v0.8.0-rc.1</code> (Power <code>12.75</code>). Includes all <code>v1.4.1c</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong> (Spring/Pulse/EqBloom/PID/weight-exit validation), hardened <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code> with stage-index tracking), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+  const BETA_HTML = "<strong>Beta (v1.5.0-beta.4):</strong> Pairs with YOUmod Beta <code>v0.9.0-beta.1</code> (Power <code>12.75</code>, Lossless QR v2, Hub Golden Shot <code>v1.2</code>). Currently ships the validated <code>v1.5.0-beta.4</code> binary (Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, Visualizer, MQTT, Hydraulic Drift check) while upcoming <code>v0.9</code> telemetry rolls out. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+
   function setCh(ch) {
-    const isBeta = ch === "beta";
-    bStable.className = isBeta ? "ch-btn" : "ch-btn active";
-    bBeta.className = isBeta ? "ch-btn beta-active" : "ch-btn";
-    bStable.setAttribute("aria-selected", String(!isBeta));
-    bBeta.setAttribute("aria-selected", String(isBeta));
-    banner.classList.toggle("show", isBeta);
-    inst.setAttribute("manifest", isBeta ? "scalerunner/manifest_beta.json" : "scalerunner/manifest.json");
-    lbl.textContent = isBeta
-      ? "Install YOUmod ScaleRunner v1.5.0-beta.4 (Early Access)"
-      : "Install YOUmod ScaleRunner v1.4.1c (ESP32-S3)";
+    const mode = (ch === "preview" || ch === "beta") ? ch : "stable";
+    bStable.className = mode === "stable" ? "ch-btn active" : "ch-btn";
+    bPreview.className = mode === "preview" ? "ch-btn preview-active" : "ch-btn";
+    bBeta.className = mode === "beta" ? "ch-btn beta-active" : "ch-btn";
+    bStable.setAttribute("aria-selected", String(mode === "stable"));
+    bPreview.setAttribute("aria-selected", String(mode === "preview"));
+    bBeta.setAttribute("aria-selected", String(mode === "beta"));
+
+    gStable.classList.toggle("is-active", mode === "stable");
+    gPreview.classList.toggle("is-active", mode === "preview");
+    gBeta.classList.toggle("is-active", mode === "beta");
+
+    if (mode === "preview") {
+      banner.innerHTML = PREVIEW_HTML;
+      banner.className = "beta-banner preview show";
+      inst.setAttribute("manifest", "scalerunner/manifest_preview.json");
+      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4 (Preview)";
+    } else if (mode === "beta") {
+      banner.innerHTML = BETA_HTML;
+      banner.className = "beta-banner show";
+      inst.setAttribute("manifest", "scalerunner/manifest_beta.json");
+      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4 (Beta)";
+    } else {
+      banner.className = "beta-banner";
+      banner.innerHTML = "";
+      inst.setAttribute("manifest", "scalerunner/manifest.json");
+      lbl.textContent = "Install YOUmod ScaleRunner v1.4.1c (ESP32-S3)";
+    }
   }
   bStable.addEventListener("click", () => setCh("stable"));
+  bPreview.addEventListener("click", () => setCh("preview"));
   bBeta.addEventListener("click", () => setCh("beta"));
-  if (new URLSearchParams(location.search).get("channel") === "beta") setCh("beta");
+  const req = (new URLSearchParams(location.search).get("channel") || "").toLowerCase();
+  if (req === "preview" || req === "beta") setCh(req);
 })();
 </script>
 </body>

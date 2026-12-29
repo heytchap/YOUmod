@@ -15,6 +15,7 @@
     --accent: #d98245;
     --accent-hover: #e69257;
     --ok: #3cc68a;
+    --preview: #4ea8de;
     --err: #ef6461;
     --warn: #e5b84b;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -308,13 +309,74 @@
     transition: background 0.15s, color 0.15s;
   }
   .chan-btn:hover { color: var(--text); }
-  .chan-btn.active {
-    background: var(--accent);
+  .chan-btn.stable.active {
+    background: var(--ok);
+    color: #0d0f13;
+  }
+  .chan-btn.preview.active {
+    background: var(--preview);
     color: #0d0f13;
   }
   .chan-btn.beta.active {
     background: var(--warn);
     color: #0d0f13;
+  }
+  .chan-guide {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .chan-guide-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .chan-guide-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .chan-guide-row.is-active {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .chan-pill {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    min-width: 118px;
+    text-align: center;
+  }
+  .chan-pill.stable {
+    background: rgba(60, 198, 138, 0.16);
+    color: var(--ok);
+    border: 1px solid rgba(60, 198, 138, 0.35);
+  }
+  .chan-pill.preview {
+    background: rgba(78, 168, 222, 0.16);
+    color: #82c8f2;
+    border: 1px solid rgba(78, 168, 222, 0.4);
+  }
+  .chan-pill.beta {
+    background: rgba(229, 184, 75, 0.16);
+    color: var(--warn);
+    border: 1px solid rgba(229, 184, 75, 0.4);
   }
   .beta-banner {
     display: none;
@@ -327,6 +389,11 @@
     font-size: 0.85rem;
   }
   .beta-banner.show { display: block; }
+  .beta-banner.preview {
+    border-left-color: var(--preview);
+    background: rgba(78, 168, 222, 0.11);
+    color: #cde9fa;
+  }
   select {
     background: var(--surface-2);
     color: var(--text);
@@ -674,10 +741,26 @@
     <p>All patching runs 100% locally in your browser using closed-source binary delta patches (<code>.ympatch</code>) licensed strictly for <strong>personal, non-commercial use</strong> by Sanremo YOU owners (<a href="https://github.com/heytchap/YOUmod/blob/main/LICENSE" target="_blank" rel="noopener">see LICENSE</a>). Zero Sanremo firmware bytes are hosted or uploaded.</p>
     <div class="chan-bar">
       <div class="chan-seg" role="tablist" aria-label="Release channel">
-        <button type="button" class="chan-btn active" id="chanStableBtn" role="tab" aria-selected="true">Stable</button>
-        <button type="button" class="chan-btn beta" id="chanBetaBtn" role="tab" aria-selected="false">Beta (Early Access)</button>
+        <button type="button" class="chan-btn stable active" id="chanStableBtn" role="tab" aria-selected="true">Stable</button>
+        <button type="button" class="chan-btn preview" id="chanPreviewBtn" role="tab" aria-selected="false">Preview (RC)</button>
+        <button type="button" class="chan-btn beta" id="chanBetaBtn" role="tab" aria-selected="false">Beta</button>
       </div>
       <span id="chanSummary" style="font-size:0.82rem;color:var(--muted);">Recommended for daily brewing</span>
+    </div>
+    <div class="chan-guide" aria-label="What each release channel means">
+      <div class="chan-guide-title">What each channel means</div>
+      <div class="chan-guide-row is-active" id="guideStable">
+        <span class="chan-pill stable" id="guideStablePill">Stable &middot; v0.7.6e</span>
+        <span>Recommended for daily brewing &mdash; hardware-proven firmware with no experimental changes.</span>
+      </div>
+      <div class="chan-guide-row" id="guidePreview">
+        <span class="chan-pill preview" id="guidePreviewPill">Preview &middot; v0.8.0-rc.1</span>
+        <span>Feature-frozen release candidate for the next Stable &mdash; bug fixes and polish only while completing final validation.</span>
+      </div>
+      <div class="chan-guide-row" id="guideBeta">
+        <span class="chan-pill beta" id="guideBetaPill">Beta &middot; v0.9.0-beta.1</span>
+        <span>Early access for testers &mdash; brand-new features in active development (Lossless QR v2, Hub Golden Shot, upcoming <code>v0.9</code> telemetry). Expect rapid updates; keep a Stable FAT32 USB rollback stick handy.</span>
+      </div>
     </div>
     <div class="beta-banner" id="betaBanner"></div>
     <select id="releaseSelect"></select>
@@ -1076,7 +1159,9 @@
   }
 
   function releaseChannel(r) {
-    return (r && r.channel === "beta") ? "beta" : "stable";
+    if (r && r.channel === "preview") return "preview";
+    if (r && r.channel === "beta") return "beta";
+    return "stable";
   }
 
   function selectRelease(ver) {
@@ -1087,8 +1172,10 @@
     const pool = manifest.releases.filter(r => releaseChannel(r) === activeChannel);
     const fallbackPool = pool.length ? pool : manifest.releases;
     currentRelease = fallbackPool.find(r => r.version === ver) || fallbackPool[0];
-    const isBeta = releaseChannel(currentRelease) === "beta";
-    $("verBadge").textContent = isBeta ? `${currentRelease.version} · BETA` : currentRelease.version;
+    const ch = releaseChannel(currentRelease);
+    $("verBadge").textContent = ch === "preview"
+      ? `${currentRelease.version} · PREVIEW`
+      : (ch === "beta" ? `${currentRelease.version} · BETA` : currentRelease.version);
     const hl = $("highlights");
     hl.textContent = "";
     for (const h of currentRelease.highlights) {
@@ -1105,26 +1192,43 @@
   }
 
   function setChannel(ch, preferredVer) {
-    activeChannel = ch === "beta" ? "beta" : "stable";
+    activeChannel = (ch === "preview" || ch === "beta") ? ch : "stable";
     $("chanStableBtn").classList.toggle("active", activeChannel === "stable");
     $("chanStableBtn").setAttribute("aria-selected", activeChannel === "stable" ? "true" : "false");
+    $("chanPreviewBtn").classList.toggle("active", activeChannel === "preview");
+    $("chanPreviewBtn").setAttribute("aria-selected", activeChannel === "preview" ? "true" : "false");
     $("chanBetaBtn").classList.toggle("active", activeChannel === "beta");
     $("chanBetaBtn").setAttribute("aria-selected", activeChannel === "beta" ? "true" : "false");
+
+    $("guideStable").classList.toggle("is-active", activeChannel === "stable");
+    $("guidePreview").classList.toggle("is-active", activeChannel === "preview");
+    $("guideBeta").classList.toggle("is-active", activeChannel === "beta");
 
     const list = manifest.releases.filter(r => releaseChannel(r) === activeChannel);
     const banner = $("betaBanner");
     const sel = $("releaseSelect");
     sel.innerHTML = "";
 
-    if (activeChannel === "beta") {
+    if (activeChannel === "preview") {
+      $("chanSummary").textContent = list.length
+        ? `Feature-frozen release candidate (${list.length} build${list.length > 1 ? "s" : ""})`
+        : "No preview builds active";
+      if (list.length) {
+        banner.innerHTML = "<strong>Preview (Release Candidate) Channel:</strong> Feature-frozen candidate for the next Stable release — bug fixes and polish only while completing final validation. Pairs with ScaleRunner Preview (<code>v1.5.0-beta.4</code>). You can switch back to Stable via FAT32 USB anytime.";
+        banner.className = "beta-banner preview show";
+      } else {
+        banner.innerHTML = "<strong>No active Preview builds right now</strong> — the latest release candidate has graduated to <strong>Stable</strong>. Showing Stable releases below.";
+        banner.className = "beta-banner preview show";
+      }
+    } else if (activeChannel === "beta") {
       $("chanSummary").textContent = list.length
         ? `${list.length} early-access build${list.length > 1 ? "s" : ""} available`
         : "No beta builds active";
       if (list.length) {
-        banner.innerHTML = "<strong>Early-Access Beta Channel:</strong> New features are SIL-verified before release, but may change before reaching Stable. Keep your official Sanremo D2.13/P3.10 USB backup handy — you can switch back to Stable anytime.";
+        banner.innerHTML = "<strong>Early-Access Beta Channel:</strong> Brand-new features in active development (Lossless QR v2, Hub Golden Shot, upcoming <code>v0.9</code> telemetry). Expect rapid updates and keep a Stable <code>v0.7.6e</code> (or stock D2.13/P3.10) FAT32 USB rollback stick handy — you can switch back anytime.";
         banner.className = "beta-banner show";
       } else {
-        banner.innerHTML = "<strong>No active beta builds right now</strong> — all recent features have been promoted to <strong>Stable</strong>. Showing the latest Stable releases below.";
+        banner.innerHTML = "<strong>No active beta builds right now</strong> — all recent features have been promoted to <strong>Preview / Stable</strong>. Showing the latest Stable releases below.";
         banner.className = "beta-banner show";
       }
     } else {
@@ -1136,15 +1240,19 @@
     for (const r of populate) {
       const opt = document.createElement("option");
       opt.value = r.version;
-      const tag = releaseChannel(r) === "beta" ? "[BETA] " : "";
+      const rch = releaseChannel(r);
+      const tag = rch === "preview" ? "[PREVIEW] " : (rch === "beta" ? "[BETA] " : "");
       opt.textContent = `${tag}${r.version} (${r.date}) — ${r.scope}`;
       sel.appendChild(opt);
     }
 
+    const channelLatest = activeChannel === "preview"
+      ? manifest.latest_preview
+      : (activeChannel === "beta" ? manifest.latest_beta : manifest.latest);
     const want = preferredVer && populate.some(r => r.version === preferredVer)
       ? preferredVer
-      : (activeChannel === "stable" && populate.some(r => r.version === manifest.latest)
-          ? manifest.latest
+      : (channelLatest && populate.some(r => r.version === channelLatest)
+          ? channelLatest
           : (populate[0] ? populate[0].version : manifest.latest));
     sel.value = want;
     selectRelease(want);
@@ -1158,13 +1266,19 @@
       `Expected stock <code>image.bin</code>: ${manifest.stock.display_sha256}<br>` +
       `Expected stock <code>Midi.bin</code>: ${manifest.stock.power_sha256}`;
 
+    if (manifest.latest) $("guideStablePill").textContent = `Stable · ${manifest.latest}`;
+    if (manifest.latest_preview) $("guidePreviewPill").textContent = `Preview · ${manifest.latest_preview}`;
+    if (manifest.latest_beta) $("guideBetaPill").textContent = `Beta · ${manifest.latest_beta}`;
+
     const sel = $("releaseSelect");
     sel.addEventListener("change", () => selectRelease(sel.value));
     $("chanStableBtn").addEventListener("click", () => setChannel("stable"));
+    $("chanPreviewBtn").addEventListener("click", () => setChannel("preview"));
     $("chanBetaBtn").addEventListener("click", () => setChannel("beta"));
 
     const params = new URLSearchParams(location.search);
-    const reqCh = params.get("channel") === "beta" ? "beta" : "stable";
+    const pCh = (params.get("channel") || "").toLowerCase();
+    const reqCh = (pCh === "preview" || pCh === "beta") ? pCh : "stable";
     const reqVer = params.get("version") || null;
     setChannel(reqCh, reqVer);
 

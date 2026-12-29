@@ -1,6 +1,7 @@
 {
   "latest": "v0.7.6e",
-  "latest_beta": "v0.8.0-beta.8",
+  "latest_preview": "v0.8.0-rc.1",
+  "latest_beta": "v0.9.0-beta.1",
   "stock": {
     "name": "Sanremo YOU Stock D2.13 / P3.10 (March 2026)",
     "url": "https://www.sanremomachines.com/wp-content/uploads/2026/03/YOU_CHANGELOG-fw-D2.13P3.10-1.zip",
@@ -8,6 +9,54 @@
     "power_sha256": "d28c958be544c2f22227e9d5bafcf0038a97ca3f16c6076d2f025d635df6fcb1"
   },
   "releases": [
+    {
+      "version": "v0.9.0-beta.1",
+      "channel": "beta",
+      "date": "2026-12-28",
+      "scope": "ACTIVE EARLY ACCESS BETA — DISPLAY-ONLY FROM v0.8.0-beta.7/8 or v0.8.0-rc.1 (Display v0.9.0-b1 with Lossless QR v2; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4",
+      "display": {
+        "label": "Display YOUmod v0.9.0-b1 (D2.13 smooth2)",
+        "patch": "patches/v0.9.0-beta.1/display_v0.9.0-beta.1.ympatch",
+        "sha256": "056cb6f49ed85ca20d378772be8c22b57ef3b555b6ca00718819d5de4bef854c",
+        "size": 1600032
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.75",
+        "patch": "patches/v0.9.0-beta.1/power_12.75.ympatch",
+        "sha256": "e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3",
+        "size": 97760
+      },
+      "highlights": [
+        "Lossless Profile Share QR v2 (Display v0.9.0-b1 & Web s.html): Replaces partial QR v1 previews with canonical binary QR v2 (v2.0-rc3, CRC-16/CCITT-FALSE, exact Base64url) encoding all 12 stages, all 3 exits per stage, Spring Pressure, Pulse pause, stage temperatures, and shot limits losslessly — with an explicit V8 overflow safeguard instead of silent truncation.",
+        "Hub Golden Shot v1.2 & Active v0.9 Development: Active early-access track for testers validating upcoming v0.9 features (Lossless QR v2 cross-platform recipe round-trip, Hub Golden Shot v1.2, and upcoming v0.9 telemetry). Expect rapid updates — keep a Stable v0.7.6e FAT32 USB rollback stick handy.",
+        "Power 12.75 & ScaleRunner v1.5.0-beta.4 Unchanged: Reuses the hardware-validated Power 12.75 board image (Spring Stage-1/low-entry safety fix + full v0.8.0 feature set) and pairs with ScaleRunner v1.5.0-beta.4."
+      ],
+      "readme": "YOUmod v0.9.0-beta.1 (EARLY ACCESS BETA) — Active Development (Display v0.9.0-b1 + Power 12.75 unchanged + ScaleRunner v1.5.0-beta.4)\n======================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nChannel notice:\n  - ACTIVE EARLY-ACCESS BETA: Brand-new v0.9 features in active development. Expect rapid updates.\n  - Keep a Stable v0.7.6e (or stock D2.13 / P3.10) FAT32 USB rollback stick handy.\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.8.0-beta.7 / v0.8.0-beta.8 / v0.8.0-rc.1: If you already flashed Power 12.75, you only need image.bin (Display v0.9.0-b1).\n  - BOTH BOARDS FROM STABLE OR EARLIER: Copy BOTH Midi.bin (Power 12.75) and image.bin (Display v0.9.0-b1) to the root of a FAT32 USB drive.\n  - Pairs with ScaleRunner Beta (v1.5.0-beta.4).\n\nFiles:\n  image.bin  (Display YOUmod v0.9.0-b1)     sha256 056cb6f49ed85ca20d378772be8c22b57ef3b555b6ca00718819d5de4bef854c\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's new in v0.9.0-beta.1:\n  1. Display v0.9.0-b1: Lossless Profile Share QR v2 (binary v2.0-rc3 with CRC-16/CCITT-FALSE, full 12-stage / 3-exit / Spring / Pulse / stage-temp fidelity, explicit V8 capacity overflow screen instead of silent truncation).\n  2. Hub Golden Shot v1.2 & early v0.9 companion/web integration.\n  3. Power 12.75 unchanged from v0.8.0-rc.1 / v0.8.0-beta.8; pairs with ScaleRunner v1.5.0-beta.4.\n\nRollback:\n  Flash v0.8.0-rc.1 Preview, v0.7.6e Stable, or official stock D2.13 / P3.10 via FAT32 USB at any time.\n"
+    },
+    {
+      "version": "v0.8.0-rc.1",
+      "channel": "preview",
+      "date": "2026-12-28",
+      "scope": "PREVIEW (RELEASE CANDIDATE) — Feature-frozen v0.8.0 candidate built from hardware-validated beta.8 (Display v0.8.0-rc1 + Power 12.75 + ScaleRunner v1.5.0-beta.4)",
+      "display": {
+        "label": "Display YOUmod v0.8.0-rc1 (D2.13 smooth2)",
+        "patch": "patches/v0.8.0-rc.1/display_v0.8.0-rc.1.ympatch",
+        "sha256": "a9e2396aa07ce3fc829adc909b70be0d9d93dacf18f3d5a95706e6f375b9b927",
+        "size": 1599872
+      },
+      "power": {
+        "label": "Power P3.10 v2 12.75",
+        "patch": "patches/v0.8.0-rc.1/power_12.75.ympatch",
+        "sha256": "e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3",
+        "size": 97760
+      },
+      "highlights": [
+        "Feature-Frozen v0.8.0 Release Candidate (Display v0.8.0-rc1 + Power 12.75): Promoted directly from hardware-validated v0.8.0-beta.8 with zero new experimental features — only bug fixes and polish while completing final pre-Stable soak validation.",
+        "Complete v0.8.0 Feature Set: True Volume-Driven Lever Spring (M_SPRING with Stage-1 / low-entry smooth ramp guard), Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard (Water filter L/cap bar, Backflush & Gasket counters), Est. hot water (~ml), Unified Auto-Scaled Dual-Axis Charts, Free-Glide Steam Wand Purge Sliders, and transparent QR v1 partial-preview labels.",
+        "Full Cross-Platform Compatibility & ScaleRunner Preview (v1.5.0-beta.4): Pairs with ScaleRunner v1.5.0-beta.4 (hardened Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, compliance-adjusted Hydraulic Drift / 3-Way Check, idle-only Visualizer.coffee upload, Home Assistant MQTT). Display-only update if already running Power 12.75; flash both boards from v0.7.6e Stable or earlier."
+      ],
+      "readme": "YOUmod v0.8.0-rc.1 (PREVIEW / RELEASE CANDIDATE) — Feature-Frozen v0.8.0 Candidate (Display v0.8.0-rc1 + Power 12.75 + ScaleRunner v1.5.0-beta.4)\n==================================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nChannel notice:\n  - PREVIEW (RELEASE CANDIDATE): Feature-frozen candidate for the upcoming v0.8.0 Stable release, built directly from hardware-validated v0.8.0-beta.8.\n  - Only bug fixes and final polish land on Preview before promotion to Stable.\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.8.0-beta.7 / v0.8.0-beta.8: If you already flashed Power 12.75, you only need image.bin (Display v0.8.0-rc1).\n  - BOTH BOARDS FROM v0.7.6e STABLE OR EARLIER: Copy BOTH Midi.bin (Power 12.75) and image.bin (Display v0.8.0-rc1) to the root of a FAT32 USB drive.\n  - Pairs with ScaleRunner Preview (v1.5.0-beta.4).\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-rc1)    sha256 a9e2396aa07ce3fc829adc909b70be0d9d93dacf18f3d5a95706e6f375b9b927\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's included in v0.8.0-rc.1:\n  1. Promoted directly from hardware-validated v0.8.0-beta.8 (feature-frozen for v0.8.0 Stable release validation).\n  2. True Volume-Driven Lever Spring (M_SPRING) with Stage-1 / low-entry 1.5 s smooth ramp guard, Puck Resistance R(t) curve + 1-Tap Coach Quick Apply & Undo, System | Health Preventive Maintenance Dashboard, Est. hot water (~ml), Unified Auto-Scaled Dual-Axis Charts, Free-Glide Wand Purge sliders, and transparent QR v1 partial-preview labels.\n  3. Full Spring / Pulse / stage_weight / total_weight parity across Web, ScaleRunner v1.5.0-beta.4, Hub, iOS, and Android.\n\nRollback:\n  Flash v0.7.6e Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
+    },
     {
       "version": "v0.8.0-beta.8",
       "channel": "beta",

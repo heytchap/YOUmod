@@ -4,8 +4,13 @@ Welcome to **YOUmod** — custom Display and Power firmware for the **Sanremo YO
 
 Whether you just flashed YOUmod five minutes ago or you're ready to build your first multi-stage espresso or pour-over profile, this guide explains everything in plain English: where to find every setting, what each option actually does, how to pull great shots, how to use the 47-preset library, and how to make your own profiles.
 
-> **Current Stable Firmware (`v0.7.6e`):** Display **`YOUmod v0.7.6e`** (`D2.13 smooth2`) + Power **`P3.10 v2 (12.73)`** + optional ScaleRunner **`v1.4.1c`**
-> **Early Access (Beta):** Opt-in **`YOUmod v0.8.0-beta.8`** (`Power 12.75` + `Display v0.8.0-b8` + `ScaleRunner v1.5.0-beta.4`) is available via the **Beta (Early Access)** toggle on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)**.
+> **Release Channels:** Choose your track on the **[Web Firmware Builder](https://heytchap.github.io/YOUmod/#builder)** and **[ScaleRunner Flasher](https://heytchap.github.io/YOUmod/scalerunner.html)**:
+>
+> | Channel | YOUmod Firmware | ScaleRunner | What It Means |
+> | --- | --- | --- | --- |
+> | **Stable *(Default)*** | **`v0.7.6e`** (`Display v0.7.6e` + `Power 12.73`) | **`v1.4.1c`** | Recommended for daily brewing — hardware-proven firmware with no experimental changes ([Builder](https://heytchap.github.io/YOUmod/?channel=stable#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=stable)). |
+> | **Preview *(RC)*** | **`v0.8.0-rc.1`** (`Display v0.8.0-rc1` + `Power 12.75`) | **`v1.5.0-beta.4`** | Feature-frozen release candidate for the next Stable — bug fixes and polish only while completing final validation ([Builder](https://heytchap.github.io/YOUmod/?channel=preview#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=preview)). |
+> | **Beta *(Early Access)*** | **`v0.9.0-beta.1`** (`Display v0.9.0-b1` + `Power 12.75`) | **`v1.5.0-beta.4`** | Early access for testers — active development (Lossless QR v2, Hub Golden Shot `v1.2`, upcoming `v0.9` telemetry). Expect rapid updates; keep a Stable FAT32 USB rollback stick handy ([Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)). |
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
