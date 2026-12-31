@@ -8,9 +8,9 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 >
 > | Channel | YOUmod Firmware | ScaleRunner | What It Means |
 > | --- | --- | --- | --- |
-> | **Stable *(Default)*** | **`v0.7.6e`** (`Display v0.7.6e` + `Power 12.73`) | **`v1.4.1c`** | Recommended for daily brewing — hardware-proven firmware with no experimental changes ([Builder](https://heytchap.github.io/YOUmod/?channel=stable#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=stable)). |
-> | **Preview *(RC)*** | **`v0.8.0-rc.1`** (`Display v0.8.0-rc1` + `Power 12.75`) | **`v1.5.0-beta.4`** | Feature-frozen release candidate for the next Stable — bug fixes and polish only while completing final validation ([Builder](https://heytchap.github.io/YOUmod/?channel=preview#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=preview)). |
-> | **Beta *(Early Access)*** | **`v0.9.0-beta.1`** (`Display v0.9.0-b1` + `Power 12.75`) | **`v1.5.0-beta.4`** | Early access for testers — active development (Lossless QR v2, Hub Golden Shot `v1.2`, upcoming `v0.9` telemetry). Expect rapid updates; keep a Stable FAT32 USB rollback stick handy ([Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)). |
+> | **Stable *(Default)*** | **`v0.7.6f`** (`Display v0.7.6f` + `Power 12.73`) | **`v1.4.1c`** | Recommended for daily brewing — hardware-proven firmware with no experimental changes ([Builder](https://heytchap.github.io/YOUmod/?channel=stable#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=stable)). |
+> | **Preview *(RC)*** | **`v0.8.0-rc.2`** (`Display v0.8.0-rc2` + `Power 12.75`) | **`v1.5.0-beta.4`** | Feature-frozen release candidate for the next Stable — bug fixes and polish only while completing final validation ([Builder](https://heytchap.github.io/YOUmod/?channel=preview#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=preview)). |
+> | **Beta *(Early Access)*** | **`v0.9.0-beta.1b`** (`Display v0.9.0-b1b` + `Power 12.75`) | **`v1.5.0-beta.4`** | Early access for testers — active development (Lossless QR v2, Hub Golden Shot `v1.2`, upcoming `v0.9` telemetry). Expect rapid updates; keep a Stable FAT32 USB rollback stick handy ([Builder](https://heytchap.github.io/YOUmod/?channel=beta#builder) · [ScaleRunner](https://heytchap.github.io/YOUmod/scalerunner.html?channel=beta)). |
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F3G72BQ3S9)
 
@@ -36,7 +36,7 @@ Whether you just flashed YOUmod five minutes ago or you're ready to build your f
 
 If you just finished flashing YOUmod and want to pull a great shot right away, do these 5 quick things:
 
-1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.7.6e** and `Power` shows **P3.10 v2 (12.73)**.
+1. **Check your versions:** Go to **Settings (`≡`) → System & info → System info** and confirm `Firmware` shows **YOUmod v0.7.6f** and `Power` shows **P3.10 v2 (12.73)**.
 2. **Pick your look:** Visit **Settings → Display** to choose your **UI style** (`YOUmod` default or opt-in `Poster` typographic instrument UI), theme (`Carbon`, `Graphite`, or `Warm Stone`), accent color (`Ink`, `Copper`, `Cobalt`, `Deep teal`, `Burgundy`, or `Olive`), and (in `YOUmod` style) Home picker (`4 Quick slots`, `Profile slide`, or `Carousel`), Home bar (`Icons` or `Text`), and layout (`Pro`, `Subdued`, or `Standard Wide`). You can also long-press the **Home top status bar or nav bar** to cycle between `4 Quick slots`, `Profile slide`, and `Carousel` anytime.
 3. **Set your water supply (plumbed-in users):** Go to **Settings → Machine & water → Water supply** (`Tank` or `Plumbed`). If you're plumbed in, open **Line pressure** right below it and leave it on **Auto (Sensor)** (or set a manual pressure).
 4. **Run Pump Calibration (takes ~18 seconds):** Go to **Settings → Brewing → Smart Brew → Pump calibration**, lock in a **blind basket** (no coffee), and tap **Start**. When `Calibrated: C=...` appears, make sure **Use calibration** is ON and tap **Done**. This teaches YOUmod your exact pump curve for super-smooth pressure and flow control.
@@ -53,7 +53,7 @@ If you just finished flashing YOUmod and want to pull a great shot right away, d
    - Plug the USB drive into the machine's USB port, open **Settings → USB update**, and tap **Restart** (or power OFF completely at the rear switch, insert the USB drive, and power ON).
    - Wait patiently for **BOTH** boards (Power `Midi.bin` and Display `image.bin`) to finish flashing and return to Home. Do not turn off power while flashing.
 4. **Verify:** Open **Settings → System & info → System info** and check:
-   - `Firmware`: **YOUmod v0.7.6e**
+   - `Firmware`: **YOUmod v0.7.6f**
    - `Display`: **D2.13 smooth2**
    - `Power`: **P3.10 v2 (12.73)**
 
@@ -343,7 +343,7 @@ Tap **`≡` (Settings)** on the Home screen to find everything organized into 7 
 - **My plumbed-in machine skips Preinfusion immediately!**
   If your house water line is higher than a profile's Preinfusion exit pressure, Preinfusion finishes instantly. Install an inline pressure regulator set to **2.0–2.5 bar**, enable **Settings → Machine & water → Line pressure → Auto (Sensor)**, or raise the profile's Preinfusion pressure exit threshold.
 - **The screen stayed at `XPV43 BOOT PROGRESS: 100%` during a USB update.**
-  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.7.6e` and `P3.10 v2 (12.73)` appear in **Settings → System & info → System info**.
+  Power-cycle the machine and re-flash using a small (**≤ 32 GB**) freshly formatted **FAT32 / MBR** USB 2.0 flash drive plugged directly into the machine (avoid USB extension cables), then confirm both `YOUmod v0.7.6f` and `P3.10 v2 (12.73)` appear in **Settings → System & info → System info**.
 - **The screen registers random taps when steaming or wiping it down.**
   Go to **Settings → Display → Touch duration** and select **`Low (filter)`**.
 - **My Bluetooth scale won't connect to ScaleRunner.**

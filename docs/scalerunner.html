@@ -446,15 +446,15 @@
         <div class="ch-guide-title">Which channel should I pick?</div>
         <div class="ch-guide-row is-active" id="srGuideStable">
           <span class="ch-pill stable">Stable &middot; v1.4.1c</span>
-          <span>Pairs with YOUmod <strong>Stable (<code>v0.7.6e</code> / Power <code>12.73</code>)</strong> &mdash; recommended for daily brewing with zero experimental changes.</span>
+          <span>Pairs with YOUmod <strong>Stable (<code>v0.7.6f</code> / Power <code>12.73</code>)</strong> &mdash; recommended for daily brewing with zero experimental changes.</span>
         </div>
         <div class="ch-guide-row" id="srGuidePreview">
           <span class="ch-pill preview">Preview &middot; v1.5.0-beta.4</span>
-          <span>Pairs with YOUmod <strong>Preview (<code>v0.8.0-rc.1</code> / Power <code>12.75</code>)</strong> &mdash; feature-frozen candidate adding hardened Multi-Stage Weight Exits, Visualizer, Home Assistant MQTT &amp; Web Profile OTA.</span>
+          <span>Pairs with YOUmod <strong>Preview (<code>v0.8.0-rc.2</code> / Power <code>12.75</code>)</strong> &mdash; feature-frozen candidate adding hardened Multi-Stage Weight Exits, Visualizer, Home Assistant MQTT &amp; Web Profile OTA.</span>
         </div>
         <div class="ch-guide-row" id="srGuideBeta">
           <span class="ch-pill beta">Beta &middot; v1.5.0-beta.4</span>
-          <span>Pairs with YOUmod <strong>Beta (<code>v0.9.0-beta.1</code> / Power <code>12.75</code>)</strong> &mdash; early-access testing track (currently sharing the validated <code>v1.5.0-beta.4</code> build while <code>v0.9</code> features roll out).</span>
+          <span>Pairs with YOUmod <strong>Beta (<code>v0.9.0-beta.1b</code> / Power <code>12.75</code>)</strong> &mdash; early-access testing track (currently sharing the validated <code>v1.5.0-beta.4</code> build while <code>v0.9</code> features roll out).</span>
         </div>
       </div>
       <div class="beta-banner" id="srBetaBanner"></div>
@@ -630,8 +630,8 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
   const inst = document.getElementById("srInstallBtn");
   const lbl = document.getElementById("srInstallLabel");
 
-  const PREVIEW_HTML = "<strong>Preview (v1.5.0-beta.4):</strong> Pairs with YOUmod Preview <code>v0.8.0-rc.1</code> (Power <code>12.75</code>). Includes all <code>v1.4.1c</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong> (Spring/Pulse/EqBloom/PID/weight-exit validation), hardened <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code> with stage-index tracking), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
-  const BETA_HTML = "<strong>Beta (v1.5.0-beta.4):</strong> Pairs with YOUmod Beta <code>v0.9.0-beta.1</code> (Power <code>12.75</code>, Lossless QR v2, Hub Golden Shot <code>v1.2</code>). Currently ships the validated <code>v1.5.0-beta.4</code> binary (Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, Visualizer, MQTT, Hydraulic Drift check) while upcoming <code>v0.9</code> telemetry rolls out. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+  const PREVIEW_HTML = "<strong>Preview (v1.5.0-beta.4):</strong> Pairs with YOUmod Preview <code>v0.8.0-rc.2</code> (Power <code>12.75</code>). Includes all <code>v1.4.1c</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong> (Spring/Pulse/EqBloom/PID/weight-exit validation), hardened <strong>Multi-Stage Weight Exits</strong> (<code>cmd 15</code> with stage-index tracking), idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+  const BETA_HTML = "<strong>Beta (v1.5.0-beta.4):</strong> Pairs with YOUmod Beta <code>v0.9.0-beta.1b</code> (Power <code>12.75</code>, Lossless QR v2, Hub Golden Shot <code>v1.2</code>). Currently ships the validated <code>v1.5.0-beta.4</code> binary (Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, Visualizer, MQTT, Hydraulic Drift check) while upcoming <code>v0.9</code> telemetry rolls out. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
 
   function setCh(ch) {
     const mode = (ch === "preview" || ch === "beta") ? ch : "stable";

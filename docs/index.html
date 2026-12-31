@@ -750,15 +750,15 @@
     <div class="chan-guide" aria-label="What each release channel means">
       <div class="chan-guide-title">What each channel means</div>
       <div class="chan-guide-row is-active" id="guideStable">
-        <span class="chan-pill stable" id="guideStablePill">Stable &middot; v0.7.6e</span>
+        <span class="chan-pill stable" id="guideStablePill">Stable &middot; v0.7.6f</span>
         <span>Recommended for daily brewing &mdash; hardware-proven firmware with no experimental changes.</span>
       </div>
       <div class="chan-guide-row" id="guidePreview">
-        <span class="chan-pill preview" id="guidePreviewPill">Preview &middot; v0.8.0-rc.1</span>
+        <span class="chan-pill preview" id="guidePreviewPill">Preview &middot; v0.8.0-rc.2</span>
         <span>Feature-frozen release candidate for the next Stable &mdash; bug fixes and polish only while completing final validation.</span>
       </div>
       <div class="chan-guide-row" id="guideBeta">
-        <span class="chan-pill beta" id="guideBetaPill">Beta &middot; v0.9.0-beta.1</span>
+        <span class="chan-pill beta" id="guideBetaPill">Beta &middot; v0.9.0-beta.1b</span>
         <span>Early access for testers &mdash; brand-new features in active development (Lossless QR v2, Hub Golden Shot, upcoming <code>v0.9</code> telemetry). Expect rapid updates; keep a Stable FAT32 USB rollback stick handy.</span>
       </div>
     </div>
@@ -1225,7 +1225,7 @@
         ? `${list.length} early-access build${list.length > 1 ? "s" : ""} available`
         : "No beta builds active";
       if (list.length) {
-        banner.innerHTML = "<strong>Early-Access Beta Channel:</strong> Brand-new features in active development (Lossless QR v2, Hub Golden Shot, upcoming <code>v0.9</code> telemetry). Expect rapid updates and keep a Stable <code>v0.7.6e</code> (or stock D2.13/P3.10) FAT32 USB rollback stick handy — you can switch back anytime.";
+        banner.innerHTML = "<strong>Early-Access Beta Channel:</strong> Brand-new features in active development (Lossless QR v2, Hub Golden Shot, upcoming <code>v0.9</code> telemetry). Expect rapid updates and keep a Stable <code>v0.7.6f</code> (or stock D2.13/P3.10) FAT32 USB rollback stick handy — you can switch back anytime.";
         banner.className = "beta-banner show";
       } else {
         banner.innerHTML = "<strong>No active beta builds right now</strong> — all recent features have been promoted to <strong>Preview / Stable</strong>. Showing the latest Stable releases below.";
