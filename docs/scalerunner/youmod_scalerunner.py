@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1b).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1d).
 
 Supports 12 BLE espresso scale protocols: Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco/
 Cosmo/Onyx/Umbra), Felicita (Arc/Parallel/Incline), Bookoo (Themis/Mini/Ultra), Decent Scale,
@@ -715,6 +715,77 @@ class YouHttpClient:
                     pass
 
 
+class ShotTargetSync:
+    """Bounded mid-shot per-profile target-weight sync (Issue #62 fix, 1:1 parity with bbw_model.h)."""
+
+    FIRST_RETRY_S = 1.5
+    CONFIRM_S = 3.5
+    RETRY_INTERVAL_S = 1.2
+    MAX_WINDOW_S = 12.0
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self._active = False
+        self._synced = True
+        self._t0 = 0.0
+        self._next_poll = 0.0
+        self._initial_tg = 0.0
+        self._t0_got_tg = False
+        self._t0_tg = 0.0
+        self.attempts = 0
+
+    def start_shot(self, shot_t0: float, override_active: bool, pre_shot_tg: float):
+        self._active = not override_active
+        self._synced = override_active
+        self._t0 = shot_t0
+        self._next_poll = shot_t0 + self.FIRST_RETRY_S
+        self._initial_tg = pre_shot_tg if pre_shot_tg >= 5.0 else 0.0
+        self._t0_got_tg = False
+        self._t0_tg = 0.0
+        self.attempts = 0
+
+    def note_start_poll(self, got_target: bool, target_g: float):
+        if not self._active:
+            return
+        if got_target:
+            self._t0_got_tg = True
+            self._t0_tg = target_g if target_g >= 5.0 else 0.0
+
+    @property
+    def is_synced(self) -> bool:
+        return self._synced
+
+    def poll_due(self, now: float, override_active: bool, busy: bool = False) -> bool:
+        if not self._active or self._synced or override_active or busy:
+            return False
+        if (now - self._t0) >= self.MAX_WINDOW_S:
+            return False
+        return now >= self._next_poll
+
+    def on_poll_result(self, now: float, got_target: bool, target_g: float) -> bool:
+        if not self._active or self._synced:
+            return self._synced
+        self.attempts += 1
+        dt = now - self._t0
+        if got_target:
+            norm_tg = target_g if target_g >= 5.0 else 0.0
+            changed_pre = abs(norm_tg - self._initial_tg) >= 0.05
+            changed_t0 = (not self._t0_got_tg) or abs(norm_tg - self._t0_tg) >= 0.05
+            if dt >= self.CONFIRM_S or (changed_pre and changed_t0):
+                self._synced = True
+                self._active = False
+                return True
+            self._next_poll = max(now + self.RETRY_INTERVAL_S, self._t0 + self.CONFIRM_S)
+            return False
+        if dt >= self.MAX_WINDOW_S:
+            self._active = False
+            return False
+        self._next_poll = now + self.RETRY_INTERVAL_S
+        return False
+
+
 class ScaleRunner:
     """Instant-Stop BBW engine + idle keyTea heartbeat + SIAM JSON state."""
 
@@ -1113,7 +1184,7 @@ class ScaleRunner:
         with self.lock:
             eff_target = self.override_g if self.override_g >= 5.0 else self.you_target_g
             return {
-                "version": "1.4.1b",
+                "version": "1.4.1d",
                 "you_online": self.you_online,
                 "you_host": self.host,
                 "connected": self.connected,
@@ -1207,7 +1278,7 @@ class ScaleRunner:
         samps = tr.get("samples") or []
         return {
             "schema": "youmod_scalerunner_diag_v1",
-            "version": "1.4.1b",
+            "version": "1.4.1d",
             "firmware": {"power": snap["you_pwr_ver"], "display": snap["you_disp_ver"]},
             "scale": {
                 "connected": snap["connected"],
@@ -1969,7 +2040,7 @@ class ScaleRunner:
         last_sent_pg = -1
         was_scale_conn = False
         was_armed_246 = False
-        shot_tgt_synced = True
+        tgt_sync = ShotTargetSync()
         prev_you_up = False
         last_log = 0.0
         pw_seq: Tuple[int, ...] = ()
@@ -2016,16 +2087,20 @@ class ScaleRunner:
                     # Per-profile target sync at shot start (Power 12.37+ exposes running shot's 24000+eff on /api/doses)
                     with self.lock:
                         need_start_sync = self.override_g < 5.0
-                    shot_tgt_synced = not need_start_sync
+                        pre_shot_tg = self.you_target_g
+                    t0_got_tg = False
                     if need_start_sync:
-                        shot_tgt_synced = self._poll_you_doses_meta()
+                        t0_got_tg = self._poll_you_doses_meta()
+                    now_sync = time.monotonic()
                     with self.lock:
                         if self._auto_tare_retries > 0:
-                            self._auto_tare_t0 = time.monotonic()
+                            self._auto_tare_t0 = now_sync
+                        t0_tg = self.you_target_g
+                        tgt_sync.start_shot(self._shot_t0, not need_start_sync, pre_shot_tg)
+                        tgt_sync.note_start_poll(t0_got_tg, t0_tg)
                         eff_t = self.override_g if self.override_g >= 5.0 else self.you_target_g
                         arm_start = (eff_t >= 5.0 and self.enabled and self._shot_has_w0 and
                                      self.you_pwr_ver >= 154 and not was_armed_246)
-                        disarm_start = (shot_tgt_synced and eff_t < 5.0 and was_armed_246)
                         print(
                             f"[{time.strftime('%H:%M:%S')}] Shot started (gs={gs} ph={ph}, w0={self._shot_w0:.1f}g, live={self._shot_has_w0}, target={eff_t:.1f}g, pwr={self.you_pwr_ver}, disp={self.you_disp_ver})",
                             flush=True,
@@ -2034,13 +2109,8 @@ class ScaleRunner:
                         ok246, _ = self.http.send_keytea(246)
                         if ok246:
                             was_armed_246 = True
-                    elif disarm_start:
-                        ok0, _ = self.http.send_keytea(0)
-                        if ok0:
-                            was_armed_246 = False
-                            was_scale_conn = False
-                            last_sent_pg = -1
                 elif ev == "ended":
+                    tgt_sync.reset()
                     with self.lock:
                         self._auto_tare_retries = 0
                         print(
@@ -2155,24 +2225,29 @@ class ScaleRunner:
             # Active shot: 10 Hz instant-stop tracking (live BLE or Virtual-Scale predictive continuity)
             if sa:
                 now = time.monotonic()
-                # One-shot retry ~1.0 s into the shot if shot-start /api/doses missed or returned cached non-24000 telemetry
-                if not shot_tgt_synced and shot_age >= 1.0:
-                    shot_tgt_synced = True
-                    if self._poll_you_doses_meta():
-                        with self.lock:
-                            eff_r = self.override_g if self.override_g >= 5.0 else self.you_target_g
-                            arm_r = (eff_r >= 5.0 and bbw_en and sc_live and pwr_ver >= 154 and not was_armed_246)
-                            disarm_r = (eff_r < 5.0 and was_armed_246)
-                        if arm_r:
-                            ok246, _ = self.http.send_keytea(246)
-                            if ok246:
-                                was_armed_246 = True
-                        elif disarm_r:
-                            ok0, _ = self.http.send_keytea(0)
-                            if ok0:
-                                was_armed_246 = False
-                                was_scale_conn = False
-                                last_sent_pg = -1
+                with self.lock:
+                    ovr_act = self.override_g >= 5.0
+                    tgt_busy = self._stop_verifying or self.shot_stopped
+                # Bounded mid-shot per-profile target sync (Issue #62 fix): retries /api/doses every 1.2 s up to 12 s
+                if tgt_sync.poll_due(now, ovr_act, tgt_busy):
+                    got_r = self._poll_you_doses_meta()
+                    now = time.monotonic()
+                    with self.lock:
+                        cur_you_tg = self.you_target_g
+                        eff_r = self.override_g if self.override_g >= 5.0 else cur_you_tg
+                        confirmed_r = tgt_sync.on_poll_result(now, got_r, cur_you_tg)
+                        arm_r = (got_r and eff_r >= 5.0 and bbw_en and sc_live and pwr_ver >= 154 and not was_armed_246)
+                        disarm_r = (got_r and confirmed_r and eff_r < 5.0 and was_armed_246)
+                    if arm_r:
+                        ok246, _ = self.http.send_keytea(246)
+                        if ok246:
+                            was_armed_246 = True
+                    elif disarm_r:
+                        ok0, _ = self.http.send_keytea(0)
+                        if ok0:
+                            was_armed_246 = False
+                            was_scale_conn = False
+                            last_sent_pg = -1
                     now = time.monotonic()
                 # Mid-shot disable fail-safe: immediately clear keyTea/0 so Power 12.34+ drops sr_ext & restores Pro Volumetric!
                 if not bbw_en and (was_scale_conn or was_armed_246) and (now - last_disarm_try) >= 2.0:
@@ -2985,7 +3060,7 @@ def run_self_test() -> int:
         pass
     rl.shot_active = False
     diag = rl.diagnostics_snapshot()
-    assert diag["version"] == "1.4.1b" and diag["calibration"]["hub_flow_gain"] == 0.96
+    assert diag["version"] == "1.4.1d" and diag["calibration"]["hub_flow_gain"] == 0.96
 
     # Test N (v1.3.13): auto_tare config + 2x pre-drip retry + negative-drift recovery
     r_at = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_at.json")
@@ -3161,7 +3236,7 @@ def run_self_test() -> int:
     r_v15 = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     r_v15.update_config(stage_weights="1:0.3,2:18.0,3:28.0", viz_en=True, viz_user="u@ex.com", mqtt_en=True, mqtt_host="192.168.1.10", mqtt_prefix="youmod")
     s15 = r_v15.snapshot()
-    assert s15["version"] == "1.4.1b" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
+    assert s15["version"] == "1.4.1d" and s15["stage_weights"] == "1:0.3,2:18.0,3:28.0" and s15["viz_en"] is True and s15["mqtt_en"] is True
     r_v15b = ScaleRunner("127.0.0.1", "/tmp/_test_bbw_v141.json")
     assert r_v15b.stage_weights == "1:0.3,2:18.0,3:28.0" and r_v15b.mqtt_host == "192.168.1.10"
     # P1-10: out-of-bounds / NaN weight rejected
@@ -3182,7 +3257,23 @@ def run_self_test() -> int:
     assert r_p6.step_bbw_sample(11.2, None, scale_live=False) is None
     assert r_p6.weight_mode == "predicted_prior" and r_p6.flow_gps < 5.0
 
-    print(f"PASS youmod_scalerunner v1.4.1b self-test (all 12 scale protocols + P0-6/P1-3/P1-10 hardening + First-Drop & Hydraulic Drift + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    # Test R (v1.4.1d / Issue #62): ShotTargetSync bounded retry past stale 41.0 g ESP32 cache -> 20.0 g
+    ts_py = ShotTargetSync()
+    ts_py.start_shot(100.0, False, 41.0)
+    ts_py.note_start_poll(False, 0.0)
+    assert not ts_py.poll_due(101.0, False, False)
+    assert ts_py.poll_due(101.5, False, False)
+    assert not ts_py.on_poll_result(101.5, False, 0.0) and not ts_py.is_synced
+    assert ts_py.poll_due(102.7, False, False)
+    assert ts_py.on_poll_result(102.7, True, 20.0) and ts_py.is_synced
+    ts_py2 = ShotTargetSync()
+    ts_py2.start_shot(200.0, False, 41.0)
+    ts_py2.note_start_poll(True, 41.0)
+    assert not ts_py2.on_poll_result(201.5, True, 41.0) and not ts_py2.is_synced
+    assert not ts_py2.poll_due(203.0, False, False) and ts_py2.poll_due(203.5, False, False)
+    assert ts_py2.on_poll_result(203.5, True, 20.0) and ts_py2.is_synced
+
+    print(f"PASS youmod_scalerunner v1.4.1d self-test (all 12 scale protocols + Issue #62 ShotTargetSync + P0-6/P1-3/P1-10 hardening + First-Drop & Hydraulic Drift + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 

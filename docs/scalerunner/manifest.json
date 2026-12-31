@@ -1,6 +1,6 @@
 {
   "name": "YOUmod ScaleRunner (LAN Companion Hub + 12-Protocol BLE BBW)",
-  "version": "1.4.1c",
+  "version": "1.4.1d",
   "new_install_prompt_erase": true,
   "builds": [
     {
