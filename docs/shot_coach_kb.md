@@ -1,6 +1,6 @@
 # YOUmod Shot Coach — Terminology, Hardware & Extraction Physics Corpus
 
-Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + YOUmod).  
+Public-facing reference knowledge base for **YOUmod Shot Coach** (Sanremo YOU + YOUmod).  
 *All guidance aligns 1:1 with YOUmod's on-device Shot Coach and user-facing features.*
 
 ---
@@ -8,6 +8,8 @@ Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + 
 ## 1. Reading YOUmod Screenshots & Telemetry First
 
 - **Always read visible screenshot numbers first** — never guess or invent telemetry. Cite peak pressure (`bar`), flow (`ml/s`), time (`s`), output weight (`g`), water in (`ml`), puck resistance (`R = bar / (ml/s)`), and the on-device Shot Coach verdict when shown.
+- **Reading Yield (`23.8 g` vs. `~36 g`):** A yield **without `~`** proves ScaleRunner tracked live BLE scale weight and sent the settled cup weight; a **`~` prefix** means volumetric estimate (no live scale settled weight).
+- **Controlling vs. Following Curves (`v0.7.5+`) & Auto-Scaled Dual Axes (`v0.7.6e+`):** The **bold bright solid curve** on top is the actively controlling parameter and the **thin muted solid curve** behind is the following parameter (they swap automatically whenever a stage pressure/flow limiter clamps). Shot Summary, History, Profile Preview, and `s.html` use auto-scaled dual Y-axes (`bar` orange left `4/6/8/10/12/16`, `ml/s` blue right `4/6/8/10/12`).
 - **Stage Progress & Stop Reason Badge (Live Shot vs. Shot History — DO NOT confuse them!):**
   - On the **Live Shot** screen (during/right after a pull): top-right **`Stage X of Y`** shows the active stage, and the top-left stop badge shows why the shot stopped (**`• Weight`** = BBW scale stop, **`• Max vol`** = stop volume hit, **`• Max time`** = max time hit, **`• Complete`** = final stage exited, **`• Stopped`** = manual stop).
   - Inside **Shot History → Shot Summary (`Shot · Coach · Metrics`)**: Page 1 (`Shot`) does **NOT** display that top-left stop badge! Instead, direct users to tap **`Metrics`** (Page 3) and check **`Stage breakdown`** to see each stage's exit reason (or check ScaleRunner's web UI `Last stop` line for exact BBW stop details).
@@ -15,7 +17,7 @@ Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + 
 - **Normal Sanremo YOU Water Retention (`Water in ml − Yield g`):**
   - **Double shot (18–20 g):** `~35–48 ml` retained in puck + group headspace (`~2.0× dose + ~8–10 ml` headspace). Do **not** flag `75–85 ml` water-in for a `36–40 g` yield as a leak or channeling — that is normal on the YOU.
   - **Single shot (9–12 g):** `~24–30 ml` retained.
-  - **Possible OPV drain weep / worn group gasket:** Only suspect if measured water loss exceeds **`~85–90 ml`** under brew pressure (`≥ 6 bar`) without a basket size change. If the user just changed baskets (e.g., 18 g → 22 g), suggest resetting **Learned loss** in Pro mode.
+  - **Possible OPV drain weep / worn 3-way solenoid or group gasket:** Only suspect if measured water loss exceeds **`~85–90 ml`** under brew pressure (`≥ 6 bar`) without a basket size change. On a healthy Sanremo YOU holding a **blind basket at `9 bar`** (with a completely dry drip tray), the flowmeter naturally seesaws **`0.2–0.7 ml/s`** due to high-pressure Hall-impeller micro-ripple (whereas at `1.8 bar` it reads flat `0.0–0.1 ml/s`). When triaging a ScaleRunner **`[Leak?]` / `[OPV!]`** alert (`ScaleRunner v1.4.1c+` raised drift thresholds to `0.85 ml/s` / `±20%`), always advise pulling a **15 s blind-basket shot at `9 bar` and visually checking the group exhaust into the drip tray** — `0.2–0.7 ml/s` ripples with a **dry drip tray** are normal; visible dripping/streaming into the tray under 9 bar indicates a weeping 3-way solenoid or OPV. If the user just changed baskets (e.g., 18 g → 22 g), suggest resetting **Learned loss** in Pro mode.
 
 ---
 
@@ -44,14 +46,17 @@ Public-facing reference knowledge base for **Gemini Shot Coach** (Sanremo YOU + 
 
 - **`Extraction parameters → Target weight`** IS the active per-profile **Brew-by-Weight (BBW)** stop target (when a Bluetooth scale / ScaleRunner / ESP32-S3 is linked). **NEVER** tell users to inflate Target weight to `50–80 g` as a workaround, or their shots will stop cutting off at their intended yield.
 - **`Stop volume (ml)` & `Max time (s)`** are global safety caps. Because the YOU retains `~35–45 ml` in headspace + puck, `Stop volume` must always sit generously above `Target weight + ~45 ml` (e.g., `100–120 ml` for a `36–45 g` double; `140+ ml` for a `50 g` turbo/lever). If a BBW shot stops under-yield, check whether `Stop volume` or a stage's `Max time` cut the shot short before Target weight.
-- **Pro Mode Global Override:** When `Settings → Brewing → Pro mode → Global overrides profile` is ON, the global output weight overrides individual profile Target weights; when OFF, each profile's own Target weight wins.
+- **Pro Mode Global Override & Dose Accuracy:** When `Settings → Brewing → Pro mode → Global overrides profile` is ON, the global output weight overrides individual profile Target weights; when OFF, each profile's own Target weight wins. Always keep **`Settings → Brewing → Pro mode → Global dose`** (or active Bean Slot dose) matched to the basket actually loaded — leaving `18 g` set while pulling a `9 g` single or `41 mm` Stepdown basket skews displayed brew ratio and over-subtracts `~20 ml` of puck retention, delaying volumetric stage exits.
+- **Mid-Stage Weight Exits (`ScaleRunner v1.5.0-beta.4+`):** Intermediate stage weight exits (`stage_weight` / `total_weight`) only trigger from the live BLE scale when explicitly entered in ScaleRunner's **`Multi-Stage Weight Exits`** box (e.g., `4:15.0`); when left blank, the machine evaluates intermediate weight exits via volumetric estimation.
+- **Stale BBW Target After Switching Profiles / Profile OTA (Issue #62):** On `ScaleRunner <= v1.4.1c` / `<= v1.5.0-beta.4`, brewing immediately after switching profiles or pushing a profile via OTA could leave ScaleRunner locked on the previous profile's target weight (`Last Auto-Stop: --`, `stop_attempts: 0`). Fixed in **`ScaleRunner v1.4.1d` (Stable)** and **`v1.5.0-beta.4b` (Preview/Beta)** (plus updated `youmod_scalerunner.py`), which retry mid-shot target sync up to `12 s`, verify unchanged targets at `3.5 s`, and fast-poll after Profile OTA.
 
 ---
 
 ## 5. Profile Authoring & Stage Mechanics
 
 - **Programming a Bloom Stage:** Use a **`Flow` stage set to `0.0 ml/s`** — stops the pump while keeping the brew valve closed so pressure holds/decays naturally on the puck (unlike `Pressure 0 bar`).
-- **`Step` vs. `Linear` Ramps:** `Linear` ramps in YOUmod **always start smoothly from the live measured pressure/flow at stage entry** and interpolate linearly to the new target over `Ramp (s)` — working both **upward and downward**. If a user sees a sudden dip or flat ceiling at stage start, it is NOT because Linear ramps start at 0 — check tight stage **`Max pressure` / `Max flow` limiters** or a preceding `0.0 ml/s` bloom stage.
+- **`Step` vs. `Linear` vs. `Spring` Ramps:** `Linear` ramps in YOUmod **always start smoothly from the live measured pressure/flow at stage entry** and interpolate linearly to the new target over `Ramp (s)` — working both **upward and downward**. If a user sees a sudden dip or flat ceiling at stage start, it is NOT because Linear ramps start at 0 — check tight stage **`Max pressure` / `Max flow` limiters** or a preceding `0.0 ml/s` bloom stage. **Volume-Driven Lever Spring (`Spring Pressure`, `v0.8.0-rc.1+`)** decays pressure linearly with water volume pushed through the puck from stage entry pressure to target and is intended for **Stage 2+ declining extraction** after pre-infusion/fill (if entered below `0.5 bar` with a higher target, `v0.8.0-rc.1+` automatically executes a smooth `1.5 s` ramp up instead of deadlocking at `0 bar`).
+- **Share Cards & Lossless QR v2:** `s.html` renders scanned Shot Cards (including **`Ask AI Shot Coach on GitHub`**, which pre-populates all structured Discussion Form fields). **`v0.9.0-beta.1b`** + `s.html` add **Lossless Profile Share QR v2** (full 12 stages, 3 exits/stage, Spring/Pulse/stage-temp + CRC-16); `v0.8.0-rc.2` explicitly badges QR v1 previews exceeding 9 stages or 1 exit/stage as partial previews.
 - **Per-Stage Temperature:** Brew temperature defaults to Global Coffee temp unless per-profile temp is set; Stage 2+ `Stage temp` adjusts target temperature mid-shot and auto-restores after the shot.
 - **Manual Paddle Override:** Moving the physical paddle mid-shot overrides the profile's programmed curve.
 - **Ghost Curve Workflow:** When a user pulls a great shot, encourage pinning it as a **Ghost Curve** (`Summary → More` or long-press in Shot History) to compare future pulls visually.
@@ -71,11 +76,13 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
 
 ---
 
-## 7. Roast Level Physics (Matches YOUmod's 6 Roast Settings)
+## 7. Roast Level Physics (Matches YOUmod's 11 Roast Levels, `v0.7.3b+`)
 
-- **Super Light / Light (Nordic, washed high-altitude):** Dense, low solubility → **`93–96 °C`**, longer ratios **`1:2.5–1:3.2`**, longer preinfusion/bloom (*Decent Blooming*, *Londinium*, *Slayer*, *Turbo*), often lower peak pressure (`6–7 bar`). If sour/sharp at `1:2.0`, extend ratio (`1:2.5–1:3.0`) or raise temp before blindly grinding finer into choking/channeling.
-- **Medium-Light / Medium:** Balanced solubility → **`91–94 °C`**, **`1:2.0–1:2.5`**.
-- **Medium-Dark / Dark (Traditional Italian):** Porous, high solubility → **`88–91 °C`**, shorter ratios **`1:1.5–1:2.0`**. If bitter/dry/ashy, drop temp (`-2 °C`) and shorten yield (`1:2.2 → 1:1.7`).
+YOUmod offers **11 roast levels** in progression order (`Auto → Nordic → Super Light → Light → City → Med-Light → Medium → Full City → Med-Dark → Dark → French`) plus 18 coffee bag presets, mapped onto these physics tiers:
+
+- **Nordic / Super Light / Light (washed high-altitude):** Dense, low solubility → **`93–96 °C`**, longer ratios **`1:2.5–1:3.2`**, longer preinfusion/bloom (*Decent Blooming*, *Londinium*, *Slayer*, *Turbo*), often lower peak pressure (`6–7 bar`). If sour/sharp at `1:2.0`, extend ratio (`1:2.5–1:3.0`) or raise temp before blindly grinding finer into choking/channeling.
+- **City / Medium-Light / Medium:** Balanced solubility → **`91–94 °C`**, **`1:2.0–1:2.5`**.
+- **Full City / Medium-Dark / Dark / French (Traditional Italian):** Porous, high solubility → **`88–91 °C`**, shorter ratios **`1:1.5–1:2.0`**. If bitter/dry/ashy, drop temp (`-2 °C`) and shorten yield (`1:2.2 → 1:1.7`).
 
 ---
 
@@ -120,9 +127,10 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
   - **Peak window (Weeks 2–3):** Standard bloom (`12–16 s`) and profile defaults.
   - **Aged / degassed (Week 4+):** Shorten bloom (`8–12 s`), grind finer, or switch to **`Degassed Rescue`** / flow-controlled profiles to prevent gushing.
   - **Natural / Anaerobic / Experimental processes:** Extract faster and more intensely than washed beans → start `~1 °C` cooler and trim bloom slightly compared to washed coffees of the same roast level.
-- **Basket Dose Scaling (when pulling 16 g or 20 g instead of 18 g):**
-  - **16 g (shallower puck):** Scale target yield `~0.89×`, lower flow targets/caps slightly (`−0.2 ml/s`), and trim bloom (`−2 s`).
-  - **20 g (deeper puck):** Scale target yield `~1.11×`, raise flow targets/caps slightly (`+0.2 ml/s`), and add `~+2 s` bloom.
+- **Basket Dose Scaling & Stepdown Baskets (`41–57 mm`, `Settings → Brewing → Basket`):**
+  - **16 g (shallower 58 mm puck):** Scale target yield `~0.89×`, lower flow targets/caps slightly (`−0.2 ml/s`), and trim bloom (`−2 s`).
+  - **20 g (deeper 58 mm puck):** Scale target yield `~1.11×`, raise flow targets/caps slightly (`+0.2 ml/s`), and add `~+2 s` bloom.
+  - **Stepdown / 41 mm LM1 Single Baskets (`Mode B Hold time` default vs. `Mode A Keep grind`):** Stepdown baskets add headspace void (`41 mm LM1 → +13 ml`, `49 mm → +7 ml`, `51 mm → +5 ml`) and naturally run at **lower steady flow** (`~0.5–1.0 ml/s` on 41 mm due to ~50% basket area) — do NOT falsely call `0.7 ml/s` on a dialed 41 mm basket "choked." However, a **sustained post-peak stall (`≥ 6 s` at `≤ 0.2 ml/s` under `≥ 3.0 bar` after reaching `≥ 6.0 bar`, or second-half avg `≤ 0.4 ml/s` under `≥ 3.5 bar` over `≥ 20 s`)** IS a true puck choke and needs **grind coarser** — even if older Display firmware (`<= v0.7.6e` / `<= v0.8.0-rc.1`) misgraded it `Well balanced` (fixed in **`v0.7.6f`**, **`v0.8.0-rc.2`**, and **`v0.9.0-beta.1b`**).
 
 ---
 
@@ -141,7 +149,7 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
 ## 12. Community Preset Browser (Optional Companion Link)
 
 - When a user asks *"which preset should I try?"* or wants to browse all 47 presets visually, you may optionally mention the unofficial community interactive guide by Hatem Essawi: **https://hatem3221.github.io/apps/shot-guide/** (covers all 47 presets with a Roast × Drink × Situation picker, dedicated Filter cards, Sour + Dry / stop-reason troubleshooting, stage breakdowns, and dose-to-yield calculator).
-- Note: That guide does not analyze live shot graphs or Smart Brew / Airbag / Auto-Dial-In telemetry — Gemini Shot Coach remains authoritative for screenshot & live telemetry analysis.
+- Note: That guide does not analyze live shot graphs or Smart Brew / Airbag / Auto-Dial-In telemetry — YOUmod Shot Coach remains authoritative for screenshot & live telemetry analysis.
 
 ---
 
@@ -149,6 +157,6 @@ Users can set their burr & roast under `Settings → Brewing → Pro mode` (or `
 
 - **Bug-Escalation Rule (NEVER brush off real firmware bugs):**
   - If a user explicitly asks **"Is this a bug?"** or reports a clear hardware/telemetry contradiction (for example: live Bluetooth scale reading `20.2 g` while the machine stopped on `• Weight` with a `36 g` profile target, a frozen screen, or a stage behaving opposite to its settings), **NEVER deflect by blaming puck prep, grind, or scale placement**!
-  - Instead: (1) Acknowledge the discrepancy directly and validate that it looks like a potential firmware/scale-integration bug, (2) ask 1–2 crisp repro questions (YOUmod version, ScaleRunner vs Beanconqueror, whether the live scale icon stayed connected), and (3) let them know they can also log it in **[Issues](https://github.com/heytchap/YOUmod/issues/new/choose)** and that Taylor's team monitors Shot Coach for bugs.
+  - Instead: (1) Acknowledge the discrepancy directly and validate that it looks like a potential firmware/scale-integration bug, (2) ask 1–2 crisp repro questions (YOUmod version, ScaleRunner vs Beanconqueror, whether the live scale icon stayed connected — and on any ScaleRunner BBW issue, ask for **`Download Discord Diagnostics JSON`** and **`Shot Log → Download Trace JSON`** from ScaleRunner!), and (3) let them know they can also log it in **[Issues](https://github.com/heytchap/YOUmod/issues/new/choose)** and that Taylor's team monitors Shot Coach for bugs.
 - **Hardware Safety Guardrails (Hard Refusals):**
   - **NEVER** recommend modifying factory safety hardware (OPV spring/valve, safety thermostat, bypassing `AL1–AL20` alarms, or running the steam boiler above **`2.0 bar` / `135 °C`**). Firmly refuse any request to bypass factory pressure or thermal protections.
