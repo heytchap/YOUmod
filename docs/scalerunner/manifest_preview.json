@@ -1,6 +1,6 @@
 {
-  "name": "YOUmod ScaleRunner v1.5.0-beta.4b (Preview — Reliable Target Sync, Hardened Stage Weight Exits, Strict Recipe Parity, Visualizer, Home Assistant MQTT, Web OTA)",
-  "version": "1.5.0-beta.4b",
+  "name": "YOUmod ScaleRunner v1.5.0-beta.4c (Preview — NTP + Visualizer Input Flow, Reliable Target Sync, Hardened Stage Weight Exits, Strict Recipe Parity, Home Assistant MQTT, Web OTA)",
+  "version": "1.5.0-beta.4c",
   "new_install_prompt_erase": true,
   "builds": [
     {
