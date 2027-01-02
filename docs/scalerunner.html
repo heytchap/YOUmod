@@ -381,7 +381,7 @@
       <h1><span>YOUmod</span> ScaleRunner (Instant-Stop BLE BBW)</h1>
       <p class="subtitle">12-protocol 10 Hz Brew-by-Weight bridge &mdash; run on a dedicated Seeed XIAO ESP32-S3 or any Linux / Raspberry Pi / macOS / Meticulous host.</p>
     </div>
-    <span class="badge">v1.4.1f &middot; LAN Hub &middot; 12 BLE Scales</span>
+    <span class="badge">v1.4.1g &middot; LAN Hub &middot; 12 BLE Scales</span>
   </header>
 
   <nav class="topnav" aria-label="ScaleRunner Navigation">
@@ -396,10 +396,10 @@
 
   <div class="two-col">
     <div class="card">
-      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.1f)</h3>
+      <h3>1. LAN Companion Hub &amp; 12-Protocol BLE ScaleRunner (v1.4.1g)</h3>
       <ul>
         <li>Supports <strong>12 BLE scale protocols</strong> at <strong>10 Hz</strong>: <strong>Acaia Open Protocol v1.0</strong> (Lunar Classic/2021, Pearl/Pearl S, Pyxis/Pyxis2, Cinco, Cosmo, Onyx, <strong>Umbra / Umbra Duo</strong>), <strong>Bookoo</strong> (Themis/Mini/Ultra), <strong>Felicita</strong> (Arc/Parallel/Incline), <strong>Decent Scale</strong>, <strong>Timemore Black Mirror</strong>, <strong>DiFluid Microbalance</strong>, <strong>Varia AKU</strong> (Mini/Micro/Pro/Plus), <strong>Eureka Precisa / CFS-9002</strong>, <strong>Skale 2</strong>, and <strong>Hiroia Jimmy</strong>.</li>
-        <li><strong>Visualizer.coffee Real UTC Clock &amp; Smooth Input + Weight Flow Export (v1.4.1f &amp; v1.5.0-beta.4d &mdash; Fixes GitHub Issue #66):</strong> Adds automatic NTP clock sync on Wi-Fi connect (with HTTPS <code>Date</code> fallback on LANs blocking UDP 123) so Visualizer.coffee uploads record the exact shot date/time, upgrades both auto-upload and manual JSON export to full multi-series Visualizer JSON capturing smooth knot-interpolated <strong>grouphead input flow</strong> (<code>ml/s</code>, eliminating 2 Hz Wi-Fi poll staircase ripples while preserving bloom pauses), <strong>scale weight flow</strong> (<code>g/s</code>), <strong>cumulative weight</strong>, and properly scaled <strong>water dispensed</strong> (<code>10 mL</code> Visualizer units).</li>
+        <li><strong>Visualizer.coffee Real UTC Clock &amp; Smooth Input + Weight Flow Export (v1.4.1g &amp; v1.5.0-beta.4e &mdash; Fixes GitHub Issue #66):</strong> Adds automatic NTP clock sync on Wi-Fi connect (with HTTPS <code>Date</code> fallback on LANs blocking UDP 123) so Visualizer.coffee uploads record the exact shot date/time, upgrades both auto-upload and manual JSON export to full multi-series Visualizer JSON capturing smooth knot-interpolated <strong>grouphead input flow</strong> (<code>ml/s</code>, eliminating 2 Hz Wi-Fi poll staircase ripples while preserving bloom pauses), <strong>scale weight flow</strong> (<code>g/s</code>), <strong>cumulative weight</strong>, and properly scaled <strong>water dispensed</strong> (<code>10 mL</code> Visualizer units).</li>
         <li><strong>Reliable Mid-Shot Profile Target Sync (v1.4.1d &amp; v1.5.0-beta.4b &mdash; Fixes GitHub Issue #62):</strong> Fixes an issue where switching to a different profile (or uploading a new profile) right before pressing Brew could leave ScaleRunner locked onto the previous profile's target weight for that entire shot if the machine's Wi-Fi cache hadn't refreshed within the first second. ScaleRunner now retries target sync cleanly past initial cache lag (up to 12 s while yielding to stops and stage commands) and confirms unchanged targets at 3.5 s, plus fast-polls right after Profile OTA upload.</li>
         <li><strong>Compliance-Adjusted Hydraulic Drift / 3-Way Check (v1.4.1c &amp; v1.5.0-beta.4):</strong> Eliminates false <code>[Leak?]</code> / <code>[OPV!]</code> alarms on healthy shots during pressure ramps, fast pulls, and 9-bar Hall-impeller micro-ripples (raised base threshold to <code>0.85 ml/s</code> + <code>20%</code> flowmeter K-factor tolerance). Waits for <code>&ge; 10 g</code> cup weight and steady pressure (<code>&ge; 1.5 s</code> plateau), subtracts boiler/line compliance, ignores low-pressure blooms/pour-overs (<code>&lt; 4 bar</code>), requires a sustained <code>&ge; 2 s</code> exceed over a <code>&ge; 5 s</code> window before flagging <code>[Leak?]</code>, and clarifies the 15 s blind-basket check (watch the group exhaust into the drip tray; small 0.2&ndash;0.5 ml/s flowmeter ripples with a dry tray are normal).</li>
         <li><strong>Full-Stack Stability &amp; Protocol Hardening (v1.4.1):</strong> Moves Visualizer HTTPS &amp; MQTT to a dedicated FreeRTOS worker task (eliminating 11 KB stack overflow crashes on ESP32-S3), replaces the blocking Wi-Fi Profile OTA handler with a non-blocking 550 ms paced state machine, fixes `compileV2()` binary encoding to match YOUmod Power v2 byte-for-byte, hardens NimBLE disconnect teardown, gates BBW &amp; trace stepping at strict 10 Hz with fresh-packet checks and mode-switch flow resets, adds 2-sample debounce + 1.8 s cooldown to multi-stage weight exits, adds post-stop cup-bump protection, restricts CORS to explicit trusted origins, and scrubs hardcoded home LAN defaults.</li>
@@ -440,28 +440,28 @@
 
     <div class="flash-box">
       <div class="ch-tabs" role="tablist" aria-label="ScaleRunner release channel">
-        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1f</button>
-        <button type="button" class="ch-btn" id="srChPreview" role="tab" aria-selected="false">Preview &middot; v1.5.0-beta.4d</button>
-        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Beta &middot; v1.5.0-beta.4d</button>
+        <button type="button" class="ch-btn active" id="srChStable" role="tab" aria-selected="true">Stable &middot; v1.4.1g</button>
+        <button type="button" class="ch-btn" id="srChPreview" role="tab" aria-selected="false">Preview &middot; v1.5.0-beta.4e</button>
+        <button type="button" class="ch-btn" id="srChBeta" role="tab" aria-selected="false">Beta &middot; v1.5.0-beta.4e</button>
       </div>
       <div class="ch-guide" aria-label="What each ScaleRunner channel pairs with">
         <div class="ch-guide-title">Which channel should I pick?</div>
         <div class="ch-guide-row is-active" id="srGuideStable">
-          <span class="ch-pill stable">Stable &middot; v1.4.1f</span>
+          <span class="ch-pill stable">Stable &middot; v1.4.1g</span>
           <span>Pairs with YOUmod <strong>Stable (<code>v0.7.6f</code> / Power <code>12.73</code>)</strong> &mdash; recommended for daily brewing with zero experimental changes.</span>
         </div>
         <div class="ch-guide-row" id="srGuidePreview">
-          <span class="ch-pill preview">Preview &middot; v1.5.0-beta.4d</span>
+          <span class="ch-pill preview">Preview &middot; v1.5.0-beta.4e</span>
           <span>Pairs with YOUmod <strong>Preview (<code>v0.8.0-rc.2</code> / Power <code>12.75</code>)</strong> &mdash; feature-frozen candidate adding NTP + Visualizer input/weight flow, reliable mid-shot target sync, hardened Multi-Stage Weight Exits, Home Assistant MQTT &amp; Web Profile OTA.</span>
         </div>
         <div class="ch-guide-row" id="srGuideBeta">
-          <span class="ch-pill beta">Beta &middot; v1.5.0-beta.4d</span>
-          <span>Pairs with YOUmod <strong>Beta (<code>v0.9.0-beta.1b</code> / Power <code>12.75</code>)</strong> &mdash; early-access testing track (currently sharing the validated <code>v1.5.0-beta.4d</code> build while <code>v0.9</code> features roll out).</span>
+          <span class="ch-pill beta">Beta &middot; v1.5.0-beta.4e</span>
+          <span>Pairs with YOUmod <strong>Beta (<code>v0.9.0-beta.1b</code> / Power <code>12.75</code>)</strong> &mdash; early-access testing track (currently sharing the validated <code>v1.5.0-beta.4e</code> build while <code>v0.9</code> features roll out).</span>
         </div>
       </div>
       <div class="beta-banner" id="srBetaBanner"></div>
       <esp-web-install-button id="srInstallBtn" manifest="scalerunner/manifest.json">
-        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1f (ESP32-S3)</button>
+        <button slot="activate" class="btn primary" id="srInstallLabel">Install YOUmod ScaleRunner v1.4.1g (ESP32-S3)</button>
         <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">Your browser does not support Web Serial. Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash directly from the browser.</span>
         <span slot="not-allowed" style="color:var(--err);font-size:0.9rem;">Web Serial requires HTTPS (works on <code>https://heytchap.github.io/YOUmod/scalerunner.html</code>).</span>
       </esp-web-install-button>
@@ -478,9 +478,9 @@
         <a class="btn" href="scalerunner/bootloader.bin" download>bootloader.bin (0x0)</a>
         <a class="btn" href="scalerunner/partitions.bin" download>partitions.bin (0x8000)</a>
         <a class="btn" href="scalerunner/boot_app0.bin" download>boot_app0.bin (0xe000)</a>
-        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1f Stable (0x10000)</a>
-        <a class="btn" href="scalerunner/firmware_preview.bin" download>firmware_preview.bin v1.5.0-beta.4d Preview (0x10000)</a>
-        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.4d Beta (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware.bin" download>firmware.bin v1.4.1g Stable (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware_preview.bin" download>firmware_preview.bin v1.5.0-beta.4e Preview (0x10000)</a>
+        <a class="btn" href="scalerunner/firmware_beta.bin" download>firmware_beta.bin v1.5.0-beta.4e Beta (0x10000)</a>
       </div>
       <pre>esptool.py --chip esp32s3 --baud 460800 write_flash -z \
   0x0 bootloader.bin \
@@ -488,9 +488,9 @@
   0xe000 boot_app0.bin \
   0x10000 firmware.bin</pre>
       <div class="hash">
-        firmware.bin v1.4.1f Stable (1,281,680 B) SHA-256: f5e79798fa9f162cca9caf64e6721e77473e6428f2a0ac36e20ff81346a49b51<br>
-        firmware_preview.bin v1.5.0-beta.4d Preview (1,281,776 B) SHA-256: 98881e6879e767565acc7e7be8a4eb001155a4a40162f1d726c5c27a545898fd<br>
-        firmware_beta.bin v1.5.0-beta.4d Beta (1,281,776 B) SHA-256: 98881e6879e767565acc7e7be8a4eb001155a4a40162f1d726c5c27a545898fd<br>
+        firmware.bin v1.4.1g Stable (1,282,880 B) SHA-256: 832d8743e4482f779803b6ce9c862eb4cd5b58f9ceb6e032ba31f45b22acd572<br>
+        firmware_preview.bin v1.5.0-beta.4e Preview (1,282,960 B) SHA-256: 56794ec67cf6cb109a37ea657d43d00dfbb61412434138dd836da684b3af9616<br>
+        firmware_beta.bin v1.5.0-beta.4e Beta (1,282,960 B) SHA-256: 56794ec67cf6cb109a37ea657d43d00dfbb61412434138dd836da684b3af9616<br>
         bootloader.bin (15,104 B) SHA-256: 1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343<br>
         partitions.bin (3,072 B) SHA-256: 6deccb06a4f2b447d595d9402c7d23d333716f276aadfe7e91388a7e5da49fe9<br>
         boot_app0.bin (8,192 B) SHA-256: f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0
@@ -632,8 +632,8 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
   const inst = document.getElementById("srInstallBtn");
   const lbl = document.getElementById("srInstallLabel");
 
-  const PREVIEW_HTML = "<strong>Preview (v1.5.0-beta.4d):</strong> Pairs with YOUmod Preview <code>v0.8.0-rc.2</code> (Power <code>12.75</code>). Includes the Issue #66 <strong>NTP UTC Clock + Visualizer Input &amp; Weight Flow</strong> fix + Issue #62 <strong>Reliable Mid-Shot Target Sync</strong> + all <code>v1.4.1f</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong>, hardened <strong>Multi-Stage Weight Exits</strong>, idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
-  const BETA_HTML = "<strong>Beta (v1.5.0-beta.4d):</strong> Pairs with YOUmod Beta <code>v0.9.0-beta.1b</code> (Power <code>12.75</code>, Lossless QR v2, Hub Golden Shot <code>v1.2</code>). Currently ships the validated <code>v1.5.0-beta.4d</code> binary (Issue #66 NTP clock + Visualizer input &amp; weight flow, Issue #62 reliable target sync, Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, MQTT, Hydraulic Drift check) while upcoming <code>v0.9</code> telemetry rolls out. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+  const PREVIEW_HTML = "<strong>Preview (v1.5.0-beta.4e):</strong> Pairs with YOUmod Preview <code>v0.8.0-rc.2</code> (Power <code>12.75</code>). Includes the Issue #66 <strong>NTP UTC Clock + Visualizer Input &amp; Weight Flow</strong> fix + Issue #62 <strong>Reliable Mid-Shot Target Sync</strong> + all <code>v1.4.1g</code> stability hardening + the compliance-adjusted <strong>Hydraulic Drift / 3-Way Check</strong>, full <strong>Web/Hub v2 Recipe Compiler Parity</strong>, hardened <strong>Multi-Stage Weight Exits</strong>, idle-only <strong>Visualizer.coffee</strong> auto-upload, <strong>Home Assistant MQTT</strong> auto-discovery, a 4th <strong>Integrations</strong> tab, and 1-click <strong>Web Profile Library &rarr; YOU LAN OTA</strong>. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
+  const BETA_HTML = "<strong>Beta (v1.5.0-beta.4e):</strong> Pairs with YOUmod Beta <code>v0.9.0-beta.1b</code> (Power <code>12.75</code>, Lossless QR v2, Hub Golden Shot <code>v1.2</code>). Currently ships the validated <code>v1.5.0-beta.4e</code> binary (Issue #66 NTP clock + Visualizer input &amp; weight flow, Issue #62 reliable target sync, Multi-Stage Weight Exits, strict Spring/Pulse/weight-exit Web LAN OTA parity, MQTT, Hydraulic Drift check) while upcoming <code>v0.9</code> telemetry rolls out. Roll back anytime by switching back to <strong>Stable</strong> and clicking Install.";
 
   function setCh(ch) {
     const mode = (ch === "preview" || ch === "beta") ? ch : "stable";
@@ -652,17 +652,17 @@ sudo systemctl enable --now youmod-scalerunner.service</pre>
       banner.innerHTML = PREVIEW_HTML;
       banner.className = "beta-banner preview show";
       inst.setAttribute("manifest", "scalerunner/manifest_preview.json");
-      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4d (Preview)";
+      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4e (Preview)";
     } else if (mode === "beta") {
       banner.innerHTML = BETA_HTML;
       banner.className = "beta-banner show";
       inst.setAttribute("manifest", "scalerunner/manifest_beta.json");
-      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4d (Beta)";
+      lbl.textContent = "Install YOUmod ScaleRunner v1.5.0-beta.4e (Beta)";
     } else {
       banner.className = "beta-banner";
       banner.innerHTML = "";
       inst.setAttribute("manifest", "scalerunner/manifest.json");
-      lbl.textContent = "Install YOUmod ScaleRunner v1.4.1f (ESP32-S3)";
+      lbl.textContent = "Install YOUmod ScaleRunner v1.4.1g (ESP32-S3)";
     }
   }
   bStable.addEventListener("click", () => setCh("stable"));

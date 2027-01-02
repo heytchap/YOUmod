@@ -1,6 +1,6 @@
 {
-  "name": "YOUmod ScaleRunner v1.5.0-beta.4d (Preview — Smooth Visualizer Input Flow & 10mL Scale, NTP Clock, Reliable Target Sync, Stage Weight Exits, MQTT, Web OTA)",
-  "version": "1.5.0-beta.4d",
+  "name": "YOUmod ScaleRunner v1.5.0-beta.4e (Preview — Smooth OLS Visualizer Input Flow & 10mL Scale, NTP Clock, Reliable Target Sync, Stage Weight Exits, MQTT, Web OTA)",
+  "version": "1.5.0-beta.4e",
   "new_install_prompt_erase": true,
   "builds": [
     {

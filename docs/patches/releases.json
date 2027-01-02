@@ -13,7 +13,7 @@
       "version": "v0.9.0-beta.1b",
       "channel": "beta",
       "date": "2026-12-30",
-      "scope": "ACTIVE EARLY ACCESS BETA — DISPLAY-ONLY FROM v0.9.0-beta.1 / v0.8.0-rc.1 (Display v0.9.0-b1b; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4d",
+      "scope": "ACTIVE EARLY ACCESS BETA — DISPLAY-ONLY FROM v0.9.0-beta.1 / v0.8.0-rc.1 (Display v0.9.0-b1b; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4e",
       "display": {
         "label": "Display YOUmod v0.9.0-b1b (D2.13 smooth2)",
         "patch": "patches/v0.9.0-beta.1b/display_v0.9.0-beta.1b.ympatch",
@@ -28,7 +28,7 @@
       },
       "highlights": [
         "On-Device Shot Coach Stepdown Choke & Stall Detection Fix (Display v0.9.0-b1b — Fixes GitHub Issue #60): Fixed a bug where severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) could be misgraded as Well balanced instead of Grind coarser. Extraction windowing now preserves post-peak 0.0 ml/s choked tails on declining-pressure profiles (while still ignoring early pump-off blooms), and Shot Coach now catches sustained post-peak stalls (<= 0.2 ml/s raw flow under >= 3.0 bar after reaching >= 6.0 bar) across all basket sizes without over-triggering on dialed Stepdown shots.",
-        "Display-Only from v0.9.0-beta.1 / v0.8.0-rc.1: Includes Lossless Profile Share QR v2 (12 stages, 3 exits/stage, Spring/Pulse/stage-temp with CRC-16 and V8 overflow safeguard) and all v0.8.0 Preview features; Power 12.75 unchanged; paired with ScaleRunner v1.5.0-beta.4d (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync)."
+        "Display-Only from v0.9.0-beta.1 / v0.8.0-rc.1: Includes Lossless Profile Share QR v2 (12 stages, 3 exits/stage, Spring/Pulse/stage-temp with CRC-16 and V8 overflow safeguard) and all v0.8.0 Preview features; Power 12.75 unchanged; paired with ScaleRunner v1.5.0-beta.4e (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync)."
       ],
       "readme": "YOUmod v0.9.0-beta.1b (BETA — EARLY ACCESS) — DISPLAY-ONLY FROM v0.9.0-beta.1 / v0.8.0-rc.1 (Display v0.9.0-b1b + Power 12.75 unchanged)\n========================================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.9.0-b1b)    sha256 b74c3267be396b6b80c48633155d582db825c1209d37558aa184a5ab210d363e\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's new in v0.9.0-beta.1b (Display-only bugfix from v0.9.0-beta.1):\n  1. Fixes GitHub Issue #60: On-device Shot Coach now accurately flags severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) as Grind coarser instead of Well balanced, preserving post-peak 0.0 ml/s choked tails on declining-pressure profiles.\n  2. Includes Lossless Profile Share QR v2 and all v0.8.0-rc.2 features; Power 12.75 and ScaleRunner v1.5.0-beta.4 unchanged.\n\nRollback:\n  Flash v0.7.6f Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
     },
@@ -36,7 +36,7 @@
       "version": "v0.8.0-rc.2",
       "channel": "preview",
       "date": "2026-12-30",
-      "scope": "PREVIEW RELEASE CANDIDATE — DISPLAY-ONLY FROM v0.8.0-rc.1 / v0.8.0-beta.7/8 (Display v0.8.0-rc2; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4d",
+      "scope": "PREVIEW RELEASE CANDIDATE — DISPLAY-ONLY FROM v0.8.0-rc.1 / v0.8.0-beta.7/8 (Display v0.8.0-rc2; Power 12.75 unchanged); BOTH BOARDS FROM EARLIER + ScaleRunner v1.5.0-beta.4e",
       "display": {
         "label": "Display YOUmod v0.8.0-rc2 (D2.13 smooth2)",
         "patch": "patches/v0.8.0-rc.2/display_v0.8.0-rc.2.ympatch",
@@ -51,7 +51,7 @@
       },
       "highlights": [
         "On-Device Shot Coach Stepdown Choke & Stall Detection Fix (Display v0.8.0-rc2 — Fixes GitHub Issue #60): Fixed a bug where severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) could be misgraded as Well balanced instead of Grind coarser. Extraction windowing now preserves post-peak 0.0 ml/s choked tails on declining-pressure profiles, and Shot Coach catches sustained post-peak stalls across all basket sizes without over-triggering on dialed Stepdown shots.",
-        "Feature-Frozen Preview Candidate (Display-Only from v0.8.0-rc.1): Power 12.75 unchanged; paired with ScaleRunner v1.5.0-beta.4d (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync + Volume-Driven Lever Spring M_SPRING with low-entry guard, Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, and unified Option C dual-axis charts)."
+        "Feature-Frozen Preview Candidate (Display-Only from v0.8.0-rc.1): Power 12.75 unchanged; paired with ScaleRunner v1.5.0-beta.4e (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync + Volume-Driven Lever Spring M_SPRING with low-entry guard, Puck Resistance R(t) overlay + 1-Tap Coach Quick Apply & Undo, System | Health Dashboard, Est. hot water ~ml, and unified Option C dual-axis charts)."
       ],
       "readme": "YOUmod v0.8.0-rc.2 (PREVIEW RC) — DISPLAY-ONLY FROM v0.8.0-rc.1 (Display v0.8.0-rc2 + Power 12.75 unchanged)\n=============================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nFiles:\n  image.bin  (Display YOUmod v0.8.0-rc2)    sha256 0b2d51bc845e7235fcc5dc293674758f855bb9292eb77a62e170c67182f70816\n  Midi.bin   (Power P3.10 v2 12.75)         sha256 e01e51771e4f8e5e93dc72c343a7429c755b61978f81e13ab9d5ffbaa320dca3\n\nWhat's new in v0.8.0-rc.2 (Display-only bugfix from v0.8.0-rc.1):\n  1. Fixes GitHub Issue #60: On-device Shot Coach now accurately flags severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) as Grind coarser instead of Well balanced, preserving post-peak 0.0 ml/s choked tails on declining-pressure profiles.\n  2. Feature-frozen v0.8.0 release candidate; Power 12.75 and ScaleRunner v1.5.0-beta.4 unchanged.\n\nRollback:\n  Flash v0.7.6f Stable (or official stock D2.13 / P3.10) via FAT32 USB at any time.\n"
     },
@@ -59,7 +59,7 @@
       "version": "v0.7.6f",
       "channel": "stable",
       "date": "2026-12-30",
-      "scope": "DISPLAY-ONLY FROM v0.7.6c/d/e (Display v0.7.6f; Power 12.73 unchanged); BOTH BOARDS FROM v0.7.6b OR EARLIER + ScaleRunner v1.4.1f",
+      "scope": "DISPLAY-ONLY FROM v0.7.6c/d/e (Display v0.7.6f; Power 12.73 unchanged); BOTH BOARDS FROM v0.7.6b OR EARLIER + ScaleRunner v1.4.1g",
       "display": {
         "label": "Display YOUmod v0.7.6f (D2.13 smooth2)",
         "patch": "patches/v0.7.6f/display_v0.7.6f.ympatch",
@@ -74,7 +74,7 @@
       },
       "highlights": [
         "On-Device Shot Coach Stepdown Choke & Stall Detection Fix (Display v0.7.6f — Fixes GitHub Issue #60): Fixed a bug where severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) could be misgraded as Well balanced instead of Grind coarser. Extraction windowing now preserves post-peak 0.0 ml/s choked tails on declining-pressure profiles (while still excluding early pump-off blooms), and Shot Coach catches sustained post-peak stalls (<= 0.2 ml/s raw flow under >= 3.0 bar after reaching >= 6.0 bar) across all basket sizes without over-triggering on dialed Stepdown shots.",
-        "Display-Only from v0.7.6c/d/e: Power 12.73 (Issue #50 earlier Group cold-start braking handoff, pure sector-4 build) unchanged; paired with ScaleRunner v1.4.1f (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync). Includes all v0.7.6e upgrades (unified auto-scaled dual-axis bar / ml/s charts across Shot Summary, History & Profile Preview, free-glide inset Wand purge sliders with slider-band edge-swipe lockout, and Issue #49 verified settings sync)."
+        "Display-Only from v0.7.6c/d/e: Power 12.73 (Issue #50 earlier Group cold-start braking handoff, pure sector-4 build) unchanged; paired with ScaleRunner v1.4.1g (Issue #66 NTP clock + Visualizer input & weight flow; Issue #62 reliable mid-shot target sync). Includes all v0.7.6e upgrades (unified auto-scaled dual-axis bar / ml/s charts across Shot Summary, History & Profile Preview, free-glide inset Wand purge sliders with slider-band edge-swipe lockout, and Issue #49 verified settings sync)."
       ],
       "readme": "YOUmod v0.7.6f Stable — Shot Coach Stepdown Choke Fix (Display v0.7.6f + Power 12.73 [unchanged] + ScaleRunner v1.4.1c)\n=======================================================================================================================\n\nLicense: All Rights Reserved — personal, non-commercial use only by Sanremo YOU owners.\nSee LICENSE in https://github.com/heytchap/YOUmod\n\nUpdate scope:\n  - DISPLAY-ONLY FROM v0.7.6c / v0.7.6d / v0.7.6e: If you already flashed v0.7.6c–v0.7.6e (Power 12.73), you only need image.bin (Display v0.7.6f).\n  - BOTH BOARDS FROM v0.7.6b OR EARLIER: Copy BOTH Midi.bin (Power 12.73) and image.bin (Display v0.7.6f) to the root of a FAT32 USB drive.\n  - ScaleRunner v1.4.1c is unchanged.\n\nFiles:\n  image.bin  (Display YOUmod v0.7.6f)      sha256 b04cefbd6c8d85aeb0e459bb392b94dd3d72878bbe0555585f94c41a405e6e3d\n  Midi.bin   (Power P3.10 v2 12.73)        sha256 18b6cc6be6f65917f9d2defc4b0e3dc97a0c0f989f2d7b9090f8816679430c1e\n\nWhat's new in v0.7.6f (Display-only bugfix from v0.7.6e):\n  1. Fixes GitHub Issue #60: On-device Shot Coach now accurately flags severely choked/stalled shots on small Stepdown baskets (e.g., 41mm) as Grind coarser instead of Well balanced, preserving post-peak 0.0 ml/s choked tails on declining-pressure profiles.\n  2. Includes all v0.7.6e–v0.7.6b upgrades (auto-scaled dual-axis charts, free-glide Wand purge sliders, Issue #50 Group braking handoff, Issue #49 verified settings sync, and ScaleRunner v1.4.1c).\n\nRollback:\n  Flash official stock D2.13 / P3.10 (or any earlier YOUmod release) via FAT32 USB at any time.\n"
     },
