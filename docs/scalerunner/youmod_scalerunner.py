@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Taylor Chapman (heytchap) — All Rights Reserved.
 # Licensed solely for personal, non-commercial use by individual Sanremo YOU owners (see LICENSE).
-"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1d).
+"""YOUmod Instant-Stop Multi-Scale BLE ScaleRunner -> Sanremo YOU (v1.4.1h).
 
 Supports 12 BLE espresso scale protocols: Acaia (Lunar Classic & 2021/Pyxis/Pearl/Cinco/
 Cosmo/Onyx/Umbra), Felicita (Arc/Parallel/Incline), Bookoo (Themis/Mini/Ultra), Decent Scale,
@@ -786,6 +786,75 @@ class ShotTargetSync:
         return False
 
 
+class IdleTargetSync:
+    """Idle /api/doses target-sync scheduler (Issue #67 fix, 1:1 parity with bbw_model.h)."""
+
+    STARTUP_WIN_S = 90.0
+    FAST_SYNC_WIN_S = 80.0
+    FAST_POLL_S = 0.75
+    STEADY_POLL_S = 1.40
+    PRE_HB_READ_MIN_S = 0.60
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self._has_basket = False
+        self._last_basket_mm = -1
+        self._has_dose = False
+        self._last_dose_g = -1.0
+        self._fast_until = 0.0
+        self._last_target_rx = 0.0
+
+    def fast_active(self, now: float) -> bool:
+        return self._fast_until > 0.0 and now <= self._fast_until
+
+    def arm_fast_sync(self, now: float, dur_s: float = FAST_SYNC_WIN_S):
+        until = now + dur_s
+        if until > self._fast_until:
+            self._fast_until = until
+
+    def reset_on_reconnect(self, now: float, override_active: bool):
+        if not override_active:
+            self.arm_fast_sync(now)
+
+    def on_basket_mm(self, now: float, bm: int, override_active: bool) -> bool:
+        changed = self._has_basket and (bm != self._last_basket_mm)
+        self._has_basket = True
+        self._last_basket_mm = bm
+        if changed and not override_active:
+            self.arm_fast_sync(now)
+            return True
+        return False
+
+    def on_dose_g(self, now: float, dg: float, override_active: bool) -> bool:
+        changed = self._has_dose and (abs(dg - self._last_dose_g) >= 0.25)
+        self._has_dose = True
+        self._last_dose_g = dg
+        if changed and not override_active:
+            self.arm_fast_sync(now)
+            return True
+        return False
+
+    def on_target_received(self, now: float):
+        self._last_target_rx = now
+        self._fast_until = 0.0
+
+    def on_shot_end(self, now: float, midshot_synced: bool, override_active: bool):
+        if not midshot_synced and not override_active:
+            self.arm_fast_sync(now)
+
+    def poll_interval_s(self, now: float, need_startup_sync: bool) -> float:
+        if self._fast_until > 0.0 and now > self._fast_until:
+            self._fast_until = 0.0
+        if need_startup_sync or self.fast_active(now):
+            return self.FAST_POLL_S
+        return self.STEADY_POLL_S
+
+    def should_read_before_hb(self, now: float, last_doses_poll: float) -> bool:
+        return last_doses_poll <= 0.0 or (now - last_doses_poll) >= self.PRE_HB_READ_MIN_S
+
+
 class ScaleRunner:
     """Instant-Stop BBW engine + idle keyTea heartbeat + SIAM JSON state."""
 
@@ -910,6 +979,7 @@ class ScaleRunner:
         self._stop_ws_sent = False
         self._stop_sweep_sent = False
         self._doses_loss_seen = False
+        self._idle_tgt_sync = IdleTargetSync()
         self._stop_last_try = 0.0
         self._stop_http_ok = False
         self._stop_ts = 0.0
@@ -1373,18 +1443,26 @@ class ScaleRunner:
         except Exception:
             return False
         got_tgt = False
+        now_rx = time.monotonic()
         with self.lock:
+            ovr_act = self.override_g >= 5.0
             if 20000 <= kt <= 20120:
-                self.you_dose_g = (kt - 20000) / 2.0
+                dg = (kt - 20000) / 2.0
+                self.you_dose_g = dg
+                self._idle_tgt_sync.on_dose_g(now_rx, dg, ovr_act)
             elif 22000 <= kt <= 23199:
                 d_idx = (kt - 22000) >> 6
-                self.basket_mm = (44 + d_idx) if 1 <= d_idx <= 13 else (27 + d_idx) if 14 <= d_idx <= 17 else 0
+                bm = (44 + d_idx) if 1 <= d_idx <= 13 else (27 + d_idx) if 14 <= d_idx <= 17 else 0
+                self.basket_mm = bm
+                self._idle_tgt_sync.on_basket_mm(now_rx, bm, ovr_act)
             elif 24000 <= kt <= 25500:
                 tg = (kt - 24000) / 10.0
                 self.you_target_g = tg if tg >= 5.0 else 0.0
+                self._idle_tgt_sync.on_target_received(now_rx)
                 got_tgt = True
             elif 25501 <= kt <= 25700:
                 self.you_target_g = float(kt - 25350)
+                self._idle_tgt_sync.on_target_received(now_rx)
                 got_tgt = True
             elif 26000 <= kt <= 26120:
                 self._doses_loss_seen = True
@@ -2066,6 +2144,8 @@ class ScaleRunner:
                     last_sent_pg = -1  # YOU rebooted / came online: force page re-sync
                     was_armed_246 = False
                     online_since = now
+                    with self.lock:
+                        self._idle_tgt_sync.reset_on_reconnect(now, self.override_g >= 5.0)
                 elif online and online_since == 0.0:
                     online_since = now
                 prev_you_up = online
@@ -2110,8 +2190,10 @@ class ScaleRunner:
                         if ok246:
                             was_armed_246 = True
                 elif ev == "ended":
+                    midshot_ok = tgt_sync.is_synced
                     tgt_sync.reset()
                     with self.lock:
+                        self._idle_tgt_sync.on_shot_end(now, midshot_ok, self.override_g >= 5.0)
                         self._auto_tare_retries = 0
                         print(
                             f"[{time.strftime('%H:%M:%S')}] Shot ended (rel={self.rel_g:.1f}g, mode={self.weight_mode}, stopped={self.shot_stopped}, verified={self.stop_verified}, trace={len(self._trace_cur)} pts)",
@@ -2131,9 +2213,10 @@ class ScaleRunner:
                 disp_ver = self.you_disp_ver
                 bbw_en = self.enabled
                 eff_tgt = self.override_g if self.override_g >= 5.0 else self.you_target_g
-                in_startup_win = (online_since == 0.0 or (now - online_since) < 45.0)
+                in_startup_win = (online_since == 0.0 or (now - online_since) < IdleTargetSync.STARTUP_WIN_S)
                 need_meta = in_startup_win and (pwr_ver == 0 or disp_ver == 0 or not self._doses_loss_seen or
                                                 (self.override_g < 5.0 and self.you_target_g < 5.0))
+                doses_dt = self._idle_tgt_sync.poll_interval_s(now, need_meta)
                 shot_age = (now - self._shot_t0) if sa else 0.0
 
             # Idle metadata sync (/api/doses) & gentle 8 s keyTea heartbeat (skip while settling or syncing post-shot weight!)
@@ -2166,7 +2249,6 @@ class ScaleRunner:
                                     flush=True,
                                 )
                 else:
-                    doses_dt = 0.95 if need_meta else 3.2
                     if now - last_doses_poll >= doses_dt:
                         last_doses_poll = now
                         self._poll_you_doses_meta()
@@ -2178,6 +2260,23 @@ class ScaleRunner:
                     arm_bbw_ext = bbw_en and sc_live and eff_tgt >= 5.0
                     need_disarm = ((not sc_live or not bbw_en) and was_scale_conn) or (was_armed_246 and not arm_bbw_ext)
                     need_arm_now = sc_live and bbw_en and arm_bbw_ext and pwr_ver >= 154 and not was_armed_246
+                    hb_due = sc_live and bbw_en and ((not was_scale_conn and (now - last_hb_fail) >= 2.0) or
+                                                     (need_arm_now and (now - last_hb_fail) >= 2.0) or
+                                                     (now - last_hb) >= 8.0)
+                    if not need_disarm and hb_due and self._idle_tgt_sync.should_read_before_hb(now, last_doses_poll):
+                        last_doses_poll = now
+                        self._poll_you_doses_meta()
+                        now = time.monotonic()
+                        with self.lock:
+                            pwr_ver = self.you_pwr_ver
+                            disp_ver = self.you_disp_ver
+                            eff_tgt = self.override_g if self.override_g >= 5.0 else self.you_target_g
+                        arm_bbw_ext = bbw_en and sc_live and eff_tgt >= 5.0
+                        need_disarm = ((not sc_live or not bbw_en) and was_scale_conn) or (was_armed_246 and not arm_bbw_ext)
+                        need_arm_now = sc_live and bbw_en and arm_bbw_ext and pwr_ver >= 154 and not was_armed_246
+                        hb_due = sc_live and bbw_en and ((not was_scale_conn and (now - last_hb_fail) >= 2.0) or
+                                                         (need_arm_now and (now - last_hb_fail) >= 2.0) or
+                                                         (now - last_hb) >= 8.0)
                     if need_disarm:
                         if (now - last_disarm_try) >= 2.0:
                             last_disarm_try = now
@@ -2188,9 +2287,7 @@ class ScaleRunner:
                                 last_sent_pg = -1
                             else:
                                 print(f"[{time.strftime('%H:%M:%S')}] Disarm keyTea/0 ERR ({b0!r}) — retry in 2s", flush=True)
-                    elif sc_live and bbw_en and ((not was_scale_conn and (now - last_hb_fail) >= 2.0) or
-                                                 (need_arm_now and (now - last_hb_fail) >= 2.0) or
-                                                 (now - last_hb) >= 8.0):
+                    elif hb_due:
                         last_hb = now
                         # v1.3.8: send 0.0 g (page 201 once + fine 1) on idle heartbeat so the YOU lights its green
                         # Scale icon without leaking gross untared cup weight into V2_WT on Manual/Paddle shots.
@@ -3273,7 +3370,23 @@ def run_self_test() -> int:
     assert not ts_py2.poll_due(203.0, False, False) and ts_py2.poll_due(203.5, False, False)
     assert ts_py2.on_poll_result(203.5, True, 20.0) and ts_py2.is_synced
 
-    print(f"PASS youmod_scalerunner v1.4.1d self-test (all 12 scale protocols + Issue #62 ShotTargetSync + P0-6/P1-3/P1-10 hardening + First-Drop & Hydraulic Drift + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
+    # Test S (v1.4.1h / Issue #67): IdleTargetSync 1.4s steady 4s-burst capture, 0.75s/80s fast-sync on basket/dose/post-shot, pre-HB guard
+    its = IdleTargetSync()
+    assert abs(its.poll_interval_s(100.0, False) - 1.40) < 1e-6
+    assert not its.on_basket_mm(100.0, 0, False) and not its.fast_active(100.0)
+    assert its.on_basket_mm(105.0, 41, False) and its.fast_active(105.0)
+    assert abs(its.poll_interval_s(105.0, False) - 0.75) < 1e-6
+    assert abs(its.poll_interval_s(184.5, False) - 0.75) < 1e-6
+    its.on_target_received(140.0)
+    assert not its.fast_active(140.0) and abs(its.poll_interval_s(140.0, False) - 1.40) < 1e-6
+    assert not its.on_dose_g(200.0, 18.0, False)
+    assert its.on_dose_g(202.0, 9.0, False) and its.fast_active(202.0)
+    its.on_target_received(205.0)
+    its.on_shot_end(250.0, False, False)
+    assert its.fast_active(250.0)
+    assert not its.should_read_before_hb(10.5, 10.0) and its.should_read_before_hb(10.65, 10.0)
+
+    print(f"PASS youmod_scalerunner v1.4.1h self-test (all 12 scale protocols + Issue #62/67 TargetSync + P0-6/P1-3/P1-10 hardening + First-Drop & Hydraulic Drift + Stepdown + loss learning {r6.learned_loss_ml:.1f}ml / {rl.learned_loss_ml:.1f}ml / sd={rsd.learned_loss_sd_ml:.1f}ml)")
     return 0
 
 
